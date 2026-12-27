@@ -509,6 +509,8 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 
 /* ===== BUILD 08: combat damage feedback and molecular descriptor readout ===== */
 .atom-label.bromine{fill:#d5a0ed}
+.player-panel{position:relative}
+.dossier-model-note{margin:9px 2px 0;color:#9fada8;font-size:9px;line-height:1.5}
 .damage-floats{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden}
 .damage-pop{position:absolute;left:50%;top:43%;font:900 clamp(25px,3vw,38px) Georgia,serif;color:#fff1d5;text-shadow:0 2px 5px #370d18,0 0 18px #ff7288;transform:translate(-50%,0);animation:damageFloat .95s cubic-bezier(.18,.72,.3,1) forwards;white-space:nowrap}
 .damage-pop.critical{font-size:clamp(31px,3.6vw,46px);color:#ffe08a;text-shadow:0 2px 5px #3e2000,0 0 22px #ffc34d}
@@ -710,6 +712,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <div class="dossier-stat"><small>LONE-PAIR REPULSION</small><strong id="dossier-lp">0</strong></div>
     </div>
     <div class="dossier-trait" id="dossier-trait">SYNERGY —</div>
+  <p class="dossier-model-note">分子量は構成原子の原子量合計。ATK・HP・DEF、共役・歪み・立体混雑・電子対反発は、分子グラフから算出するゲーム内評価指標です。3D構造最適化、実測物性、量子化学計算を表すものではありません。</p>
   </div>
 </div>
 <footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
@@ -842,7 +845,7 @@ function graphStats(m=molecule){
   if(aromaticCount){synergy=synergy==="—"?"芳香族π系":synergy+" + Ar";bonus+=aromaticCount*4}
   const attack=3+Math.floor(carbon*.55)+doubles*2+triples*4+nitrogen*2+fluorine+branches+bonus+Math.floor(conjugation/22)-Math.floor(strain/35);
   const hp=30+carbon*2+oxygen*2+nitrogen+sulfur+Math.floor(mass/100)+aromaticCount*2;
-  const defense=Math.max(0,Math.round(rings+aromaticCount*2+(100-strain)/24-steric/28-lpRepulsion/30));
+  const defense=Math.max(0,Math.min(6,Math.round(rings*.5+aromaticCount*1.8-strain/30-steric/40-lpRepulsion/50)));
   return {carbon,oxygen,nitrogen,fluorine,sulfur,bromine,doubles,triples,rings,branches,attack,hp,defense,synergy,bonus,mass,aromatic:aromaticCount,aromaticRings:aromatic,conjugation,conjugatedPairs,strain,steric,lpRepulsion,threeRings,fourRings};
 }
 
@@ -1529,10 +1532,12 @@ function enemyTurn(){
   let damage=0;
   for(let hit=0;hit<intent.hits;hit++)damage+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
   guarding=false;guardFactor=0.5;
+  const defense=graphStats().defense;
+  damage=Math.max(1,damage-defense);
   playerHP=Math.max(0,playerHP-damage);
   if(damage>0)showCombatFloat("player",damage,"damage");
   const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;
-  $("battle-log").textContent=poisonMessage+intent.name+"！ "+damage+" ダメージ"+(drained?"、ENを"+drained+"失った":"")+"。";
+  $("battle-log").textContent=poisonMessage+intent.name+"！ "+damage+" ダメージ"+(defense?"（分子DEF −"+defense+"適用）":"")+(drained?"、ENを"+drained+"失った":"")+"。";
   updateHud();
   if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);showScreen("dead");return}
   battleTurn++;actionPoints=MAX_ACTION_POINTS;enemy.intentIndex++;
@@ -1630,7 +1635,7 @@ function openEditor(){
   };
   $("target-instruction").textContent=instructions[reward.type];
   $("target-status").textContent="候補位置を選択";
-  $("editor-help").textContent=pairReactionTypes().includes(reward.type)?"反応可能な2点を順番に選択してください.":reward.type==="phenol"||reward.type==="arylBr"?"芳香環上の緑色の炭素を選択してください。":["double","triple","reduce","epoxide","cleave"].includes(reward.type)?"対象となる結合を選択してください。":reward.type==="ring"?"炭素を2つ選択します。新しいC–C結合を形成して骨格を組み替えます。":reward.type==="hydrate"?"まずC=C結合を選択し、次にOHを導入する側の炭素も選んでください。":"緑色の輪が付いた原子を選択できます。化学的に導入可能な位置だけが選べます。";
+  $("editor-help").textContent=pairReactionTypes().includes(reward.type)?"反応可能な2点を順番に選択してください。":reward.type==="phenol"||reward.type==="arylBr"?"芳香環上の緑色の炭素を選択してください。":["double","triple","reduce","epoxide","cleave"].includes(reward.type)?"対象となる結合を選択してください。":reward.type==="ring"?"炭素を2つ選択します。新しいC–C結合を形成して骨格を組み替えます。":reward.type==="hydrate"?"まずC=C結合を選択し、次にOHを導入する側の炭素も選んでください。":"緑色の輪が付いた原子を選択できます。化学的に導入可能な位置だけが選べます。";
   renderEditor();showScreen("editor");
 }
 function selectAtom(id){
