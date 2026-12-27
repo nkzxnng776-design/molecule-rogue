@@ -460,10 +460,10 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 /* ---------- Molecular graph ---------- */
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1,S:2};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
-let roomsCleared=0, playerHP=38, maxHP=38, currency=12, guarding=false, guardFactor=0.5;
-const STRUCTURE_TARGET=5;
-let structureChanges=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
-const MAX_ACTION_POINTS=3, MAX_ENERGY=6;
+let roomsCleared=0, totalRoomsCleared=0, sector=1, playerHP=38, maxHP=38, currency=12, guarding=false, guardFactor=0.5;
+const STRUCTURE_TARGET=5, MAX_SECTORS=3, TOTAL_FLOORS=STRUCTURE_TARGET*MAX_SECTORS;
+let structureChanges=0, coreAttackBonus=0, bonusMaxHP=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
+const MAX_ACTION_POINTS=3; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
 
@@ -760,7 +760,7 @@ function showScreen(name){
   const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",shop:"FIELD SHOP",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
   $("phase-label").textContent=labels[name]||"";
   document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
-  $("floor-label").textContent=`STEP ${String(Math.min(roomsCleared+1,5)).padStart(2,"0")} / 05`;
+  $("floor-label").textContent=`AREA ${String(sector).padStart(2,"0")}/${MAX_SECTORS} · ${String(Math.min(roomsCleared+1,STRUCTURE_TARGET)).padStart(2,"0")}/${String(STRUCTURE_TARGET).padStart(2,"0")}`;
   updateHud();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -812,7 +812,7 @@ const MAP_NODE_TYPES={
 function generateDungeonMap(){
   const pool=shuffleArray(["battle","battle","elite","lab","treasure","event","battle","lab","treasure","event","lab","treasure","battle","elite","shop"]);
   dungeonNodes=Array.from({length:STRUCTURE_TARGET},(_,row)=>pool.slice(row*3,row*3+3).map((kind,col)=>({row,col,kind})));
-  mapPath=[];roomsCleared=0;structureChanges=0;activeNode=null;
+  mapPath=[];roomsCleared=0;activeNode=null;
 }
 function mapPoint(row,col){return {x:[150,450,750][col],y:39+90*row}}
 function renderMapPaths(){
@@ -836,11 +836,13 @@ function renderMapPaths(){
 }
 function updateMap(){
   if(!dungeonNodes.length)generateDungeonMap();
-  $("map-title").textContent=roomsCleared>=STRUCTURE_TARGET?"反応迷宮・最深部":"反応迷宮・道程 "+(roomsCleared+1)+" / 5";
-  $("map-subtitle").textContent=roomsCleared>=STRUCTURE_TARGET?"5回の構造変換を終え、最後の反応炉へ。":"分岐する道を選び、1回の探索で5回程度の構造変換を目指そう。";
+  $("map-title").textContent=roomsCleared>=STRUCTURE_TARGET?`反応迷宮・第${sector}区画：最深部`:`反応迷宮・第${sector}区画`;
+  $("map-subtitle").textContent=roomsCleared>=STRUCTURE_TARGET?"5ステップを踏破した。区画ボスを撃破して次の区域へ進もう。":`第${sector}区画（全${MAX_SECTORS}区画）。分岐を選び、分子を育てながら5ステップを踏破しよう。`;
+  $("map-expedition-label").textContent=`THE REACTION DEPTHS · SECTOR 0${sector}`;
+  $("map-location-depth").innerHTML=`<i></i>未踏査区域 — 区画 ${sector}/${MAX_SECTORS}`;
   const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","BOSS"][Math.min(roomsCleared,5)];
-  $("room-progress").textContent=`STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
-  $("map-progress").textContent=`STRUCTURE ${structureChanges} / ${STRUCTURE_TARGET} · STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
+  $("room-progress").textContent=`AREA ${sector}/${MAX_SECTORS} · STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
+  $("map-progress").textContent=`TOTAL STEP ${totalRoomsCleared}/${TOTAL_FLOORS} · STRUCTURE ${structureChanges} · CORE ATK +${coreAttackBonus} / HP +${bonusMaxHP} / EN +${MAX_ENERGY-6}`;
   const layers=$("expedition-layers");layers.innerHTML="";
   const previous=mapPath.length?mapPath[mapPath.length-1].col:null;
   for(let row=0;row<STRUCTURE_TARGET;row++){
