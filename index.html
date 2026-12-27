@@ -1111,7 +1111,7 @@ function svgMarkup(m,opts={}){
   aromaticRings(m).forEach(ring=>{const pts=ring.map(id=>m.atoms.find(a=>a.id===id)),cx=pts.reduce((v,a)=>v+a.x,0)/6,cy=pts.reduce((v,a)=>v+a.y,0)/6,r=pts.reduce((v,a)=>v+Math.hypot(a.x-cx,a.y-cy),0)/6*.56;s+=`<circle class="aromatic-circle" cx="${cx}" cy="${cy}" r="${r}"/>`;});
   m.atoms.forEach(a=>{
     const selected=interactive&&(selectedAtom===a.id||selectedRingAtoms.includes(a.id));
-    const allowed=interactive&&reward&&((reward.type==="ring"&&a.el==="C"&&bondUsage(a.id)<4)||(reward.type==="carbonyl"&&isCarbonylAvailable(a.id))||(reward.type==="hydrate"&&selectedBond!==null&&isCCDoubleBond(selectedBond)&&(a.id===molecule.bonds[selectedBond].a||a.id===molecule.bonds[selectedBond].b))||(["double","triple","reduce","epoxide","cleave"].includes(reward.type)?false:isCarbonAvailable(a.id)));
+    const allowed=interactive&&reward&&editorAtomSelectable(a.id,m);
     if(a.el==="C"){
       if(selected)s+=`<circle cx="${a.x}" cy="${a.y}" r="13" fill="#f1c87520" stroke="#f1c875" stroke-width="2.8" filter="url(#glow)"/>`;
       else if(allowed)s+=`<circle cx="${a.x}" cy="${a.y}" r="10" fill="#63e2bd12" stroke="#63e2bd88" stroke-width="1.8"/>`;
@@ -1606,16 +1606,33 @@ function openEditor(){
     triple:"三重結合に変換するC–C単結合を選択する。",
     aldehyde:"アルデヒド基を導入する炭素を選択する。",
     carboxyl:"カルボキシ基を導入する炭素を選択する。",
-    sh:"チオール基を導入する炭素を選択する。"
+    sh:"チオール基を導入する炭素を選択する。",
+    br:"臭素を導入する炭素を選択する。",
+    phenol:"芳香環上の水素を持つ炭素を選び、フェノール性OHを導入する。",
+    arylBr:"芳香環上の水素を持つ炭素を選び、Ar–Brを導入する。",
+    etherCyclize:"2つのアルコールOHを順に選択し、分子内脱水で環状エーテルを形成する。",
+    thioether:"硫黄で架橋する2つの炭素を選択する。",
+    lactonize:"カルボン酸のカルボニル炭素、次に分子内OHを選択する。",
+    transesterify:"既存エステルのカルボニル炭素、次に交換する分子内OHを選択する。",
+    amide:"カルボン酸のカルボニル炭素、次にアミノ基のNを選択する。",
+    phenoxyCyclize:"フェノール性O、次に分子内Ar–Brの炭素を選択する。",
+    arylCouple:"結合する芳香環のC–Hを、異なる2つの芳香環から1つずつ選ぶ。"
   };
   $("target-instruction").textContent=instructions[reward.type];
   $("target-status").textContent="候補位置を選択";
-  $("editor-help").textContent=["double","triple","reduce","epoxide","cleave"].includes(reward.type)?"対象となる結合を選択してください。":reward.type==="ring"?"炭素を2つ選択します。新しいC–C結合を形成して骨格を組み替えます。":reward.type==="hydrate"?"まずC=C結合を選択し、次にOHを導入する側の炭素を選んでください。":"緑色の輪が付いた炭素を選択できます。化学的に導入可能な位置だけが選べます。";
+  $("editor-help").textContent=pairReactionTypes().includes(reward.type)?"反応可能な2点を順番に選択してください.":reward.type==="phenol"||reward.type==="arylBr"?"芳香環上の緑色の炭素を選択してください。":["double","triple","reduce","epoxide","cleave"].includes(reward.type)?"対象となる結合を選択してください。":reward.type==="ring"?"炭素を2つ選択します。新しいC–C結合を形成して骨格を組み替えます。":reward.type==="hydrate"?"まずC=C結合を選択し、次にOHを導入する側の炭素も選んでください。":"緑色の輪が付いた原子を選択できます。化学的に導入可能な位置だけが選べます。";
   renderEditor();showScreen("editor");
 }
 function selectAtom(id){
   const a=atomById(id);if(!a)return;
-  if(reward.type==="ring"){
+  if(pairReactionTypes().includes(reward.type)){
+    if(selectedRingAtoms.length===0){
+      if(canStartPair(reward.type,id)){selectedRingAtoms=[id];$("target-status").textContent="2つ目の反応点を選択";}
+      else{$("target-status").textContent="この原子は1つ目の反応点にできません";}
+    }else if(selectedRingAtoms[0]===id){selectedRingAtoms=[];$("target-status").textContent="選択を解除";}
+    else if(canCompletePair(reward.type,selectedRingAtoms[0],id)){selectedRingAtoms=[selectedRingAtoms[0],id];$("target-status").textContent="分子内反応が可能";}
+    else{$("target-status").textContent="反応点の組み合わせ、距離、官能基を確認してください";}
+  }else if(reward.type==="ring"){
     if(selectedRingAtoms.length===0){if(a.el!=="C"||bondUsage(id)>=4){$("target-status").textContent="この炭素には結合できません";return}selectedRingAtoms=[id];$("target-status").textContent="2つ目の炭素を選択";}
     else if(selectedRingAtoms[0]===id){selectedRingAtoms=[];$("target-status").textContent="選択を解除";}
     else if(canCloseRing(selectedRingAtoms[0],id)){selectedRingAtoms=[selectedRingAtoms[0],id];$("target-status").textContent="環化可能";}
@@ -1626,7 +1643,7 @@ function selectAtom(id){
     else{$("target-status").textContent="選択したC=Cの端点を選んでください";}
   }else{
     selectedAtom=id;selectedBond=null;
-    $("target-status").textContent=reward.type==="carbonyl"?(isCarbonylAvailable(id)?"C=Oを形成できます":"この炭素には二重結合を作る価数の余裕がありません"):isCarbonAvailable(id)?"接続可能":"この炭素には水素がありません";
+    $("target-status").textContent=reward.type==="carbonyl"?(isCarbonylAvailable(id)?"C=Oを形成できます":"この炭素には二重結合を作る価数の余裕がありません"):isAromaticAtom(id)?"芳香族置換が可能":isCarbonAvailable(id)?"接続可能":"この原子には置換可能な水素がありません";
   }
   renderEditor();
 }
@@ -1640,6 +1657,8 @@ function selectBond(index){
 }
 function canApply(){
   if(!reward)return false;
+  if(pairReactionTypes().includes(reward.type))return selectedRingAtoms.length===2&&canCompletePair(reward.type,selectedRingAtoms[0],selectedRingAtoms[1]);
+  if(reward.type==="phenol"||reward.type==="arylBr")return selectedAtom!==null&&isAromaticAtom(selectedAtom)&&isCarbonAvailable(selectedAtom);
   if(reward.type==="double")return selectedBond!==null&&isBondAvailable(selectedBond);
   if(reward.type==="triple")return selectedBond!==null&&isCCTripleBondAvailable(selectedBond);
   if(reward.type==="ring")return selectedRingAtoms.length===2&&canCloseRing(...selectedRingAtoms);
@@ -1651,6 +1670,16 @@ function canApply(){
 }
 function applySelectedRewardMutation(){
   if(reward.type==="carbon")return extendCarbon(selectedAtom);
+  if(reward.type==="br")return addBromine(selectedAtom);
+  if(reward.type==="phenol")return addPhenol(selectedAtom);
+  if(reward.type==="arylBr")return addArylBromide(selectedAtom);
+  if(reward.type==="etherCyclize")return etherCyclization(...selectedRingAtoms);
+  if(reward.type==="thioether")return thioetherBridge(...selectedRingAtoms);
+  if(reward.type==="lactonize")return intramolecularEsterification(...selectedRingAtoms);
+  if(reward.type==="transesterify")return intramolecularTransesterification(...selectedRingAtoms);
+  if(reward.type==="amide")return intramolecularAmidation(...selectedRingAtoms);
+  if(reward.type==="phenoxyCyclize")return phenoxyCyclization(...selectedRingAtoms);
+  if(reward.type==="arylCouple")return aromaticCoupling(...selectedRingAtoms);
   if(reward.type==="oh")return addHetero(selectedAtom,"O");
   if(reward.type==="nh2")return addHetero(selectedAtom,"N");
   if(reward.type==="f")return addHetero(selectedAtom,"F");
@@ -1702,7 +1731,7 @@ function renderEditor(){
   const stats=graphStats();
   $("edit-formula").textContent=molecularFormula();$("edit-carbon").textContent=stats.carbon;$("edit-unsat").textContent=stats.doubles+stats.triples*2;$("edit-synergy").textContent=stats.synergy;
   renderComparison();
-  $("selected-label").textContent=selectedAtom!==null?`C #${selectedAtom+1}`:selectedBond!==null?`BOND #${selectedBond+1}`:selectedRingAtoms.length?`C #${selectedRingAtoms.map(x=>x+1).join(" → ")}`:"未選択";
+  $("selected-label").textContent=selectedAtom!==null?`${atomById(selectedAtom)?.el||"ATOM"} #${selectedAtom+1}`:selectedBond!==null?`BOND #${selectedBond+1}`:selectedRingAtoms.length?selectedRingAtoms.map(x=>`${atomById(x)?.el||"ATOM"} #${x+1}`).join(" → "):"未選択";
   $("btn-apply").disabled=!canApply()||editApplied;
   if(selectedBond!==null&&["double","triple","reduce","hydrate","epoxide","cleave"].includes(reward.type)){
     const valid=reward.type==="double"?isBondAvailable(selectedBond):reward.type==="triple"?isCCTripleBondAvailable(selectedBond):reward.type==="cleave"?isRingBondCleavable(selectedBond):isCCDoubleBond(selectedBond);
