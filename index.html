@@ -1826,49 +1826,40 @@ function showCombatFloat(target,amount,kind="damage"){
 }
 
 function finishPlayerAction(message,damage=null){
-  $("battle-log").textContent=message;
-  if(damage!==null)showCombatFloat("enemy",damage,damage>=20?"critical":"damage");
-  actionPoints=Math.max(0,actionPoints-1);
-  $("enemy-hp").textContent=enemy.hp;$("enemy-hpbar").style.width=(enemy.hp/enemy.maxHp*100)+"%";
-  if(enemy.hp<=0){$("battle-log").textContent+=" 敵を撃破した！";updateBattleResources();setTimeout(()=>battleVictory(),450);return}
-  updateBattleResources();
-  if(actionPoints<=0)enemyTurn();
+  $("battle-log").textContent=message;if(damage!==null)showCombatFloat("enemy",damage,damage>=20?"critical":"damage");
+  actionPoints=Math.max(0,actionPoints-1);if(enemy&&enemy.hp<=0)focusLivingEnemy();updateEnemyDisplay();
+  if(allEnemiesDefeated()){$("battle-log").textContent+=" 敵編成を全滅させた！";updateBattleResources();setTimeout(()=>battleVictory(),450);return}
+  updateEnemyIntent();updateBattleResources();if(actionPoints<=0)enemyTurn();
 }
 function enemyTurn(){
-  if(!enemy||enemy.hp<=0)return;
-  let poisonMessage="";
-  if(enemy.poisonTurns>0){
-    enemy.hp=Math.max(0,enemy.hp-enemy.poisonDamage);
-    enemy.poisonTurns--;
-    $("enemy-hp").textContent=enemy.hp;$("enemy-hpbar").style.width=(enemy.hp/enemy.maxHp*100)+"%";
-    poisonMessage="毒の継続ダメージ "+enemy.poisonDamage+"！ ";
-    showCombatFloat("enemy",enemy.poisonDamage,"poison");
-    if(enemy.hp<=0){
-      $("battle-log").textContent=poisonMessage+"敵は毒で倒れた！";
-      updateBattleResources();setTimeout(()=>battleVictory(),450);return;
-    }
-  }
-  const intent=enemy.intent||enemyIntentPattern()[0];
-  let damage=0;
-  for(let hit=0;hit<intent.hits;hit++)damage+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
-  guarding=false;guardFactor=0.5;
+  if(!enemies.some(x=>x.hp>0))return;
+  const messages=[];let totalDamage=0,totalDrain=0;
   const defense=graphStats().defense+buildTraitState().defense+objectiveDefenseBonus;
-  damage=Math.max(1,damage-defense);
-  playerHP=Math.max(0,playerHP-damage);
-  if(damage>0)showCombatFloat("player",damage,"damage");
-  const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;
-  $("battle-log").textContent=poisonMessage+intent.name+"！ "+damage+" ダメージ"+(defense?"（分子DEF −"+defense+"適用）":"")+(drained?"、ENを"+drained+"失った":"")+"。";
-  updateHud();
+  for(const foe of enemies.filter(x=>x.hp>0)){
+    const intent=foe.intent||enemyIntentPattern(foe)[0];
+    if(foe.poisonTurns>0){foe.hp=Math.max(0,foe.hp-foe.poisonDamage);foe.poisonTurns--;showCombatFloat("enemy",foe.poisonDamage,"poison");messages.push(foe.name+"に毒 "+foe.poisonDamage);if(foe.hp<=0)continue}
+    if(intent.effect==="heal"){
+      const ally=enemies.filter(x=>x.hp>0&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+      if(ally){const healed=Math.min(intent.amount,ally.maxHp-ally.hp);ally.hp+=healed;messages.push(foe.name+"が"+ally.name+"を"+healed+"回復")}else messages.push(foe.name+"は回復先を探している");
+      continue;
+    }
+    if(intent.effect==="fortify"){enemies.filter(x=>x.hp>0).forEach(x=>x.shield=Math.max(x.shield||0,intent.amount));messages.push(foe.name+"が敵全体にシールド +"+intent.amount);continue}
+    let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
+    const dealt=Math.max(1,raw-defense);totalDamage+=dealt;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;
+    messages.push(foe.name+"の"+intent.name+" "+dealt+"ダメージ");
+  }
+  guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
+  $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
+  updateHud();updateEnemyDisplay();
   if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
-  battleTurn++;actionPoints=MAX_ACTION_POINTS;enemy.intentIndex++;
-  updateEnemyIntent();updateBattleResources();
+  battleTurn++;actionPoints=MAX_ACTION_POINTS;enemies.filter(x=>x.hp>0).forEach(x=>x.intentIndex++);updateEnemyIntent();updateBattleResources();
 }
 function playerAction(kind){
   if(!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
   const st=graphStats();
   if(kind==="attack"){
-    const damage=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);
-    enemy.hp=Math.max(0,enemy.hp-damage);finishPlayerAction("通常攻撃！ "+damage+" ダメージ。",damage);
+    const raw=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);
+    const damage=damageEnemy(enemy,raw);finishPlayerAction(enemy.name+"へ通常攻撃！ "+damage+" ダメージ。",damage);
   }else if(kind==="guard"){
     guarding=true;guardFactor=0.5;finishPlayerAction("防御態勢を取った。次の敵の反撃を半減する。");
   }else if(kind==="charge"){
@@ -1877,14 +1868,18 @@ function playerAction(kind){
   }
 }
 function useMolecularSkill(skillId){
-  if(!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
+  if(!enemies.some(x=>x.hp>0)||playerHP<=0||actionPoints<1)return;
+  focusLivingEnemy();
   const skill=availableMolecularSkills().find(s=>s.id===skillId);
   if(!skill||energy<skill.cost)return;
   energy-=skill.cost;
-  if(skill.effect==="damage"){
-    const power=skill.power+objectiveAttackBonus+buildTraitState().attack;
-    enemy.hp=Math.max(0,enemy.hp-power);
-    finishPlayerAction(skill.name+"！ "+power+" ダメージ。",power);
+  if(skill.effect==="area"){
+    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack;let total=0;const hits=[];
+    enemies.filter(x=>x.hp>0).forEach(foe=>{const dealt=damageEnemy(foe,raw);total+=dealt;hits.push(foe.name+" "+dealt);showCombatFloat("enemy",dealt,dealt>=20?"critical":"damage")});
+    finishPlayerAction(skill.name+"！ 敵全体に攻撃。"+hits.join(" ／ ")+"。合計 "+total+" ダメージ。",null);
+  }else if(skill.effect==="damage"){
+    const power=skill.power+objectiveAttackBonus+buildTraitState().attack,dealt=damageEnemy(enemy,power);
+    finishPlayerAction(skill.name+"！ "+enemy.name+"に"+dealt+" ダメージ。",dealt);
   }else if(skill.effect==="poison"){
     enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power;
     finishPlayerAction(skill.name+"！ "+skill.turns+"ターン、毎回"+skill.power+"ダメージの毒を付与。");
@@ -1898,11 +1893,11 @@ function useMolecularSkill(skillId){
   }
 }
 function endPlayerTurn(){
-  if(!enemy||enemy.hp<=0||playerHP<=0)return;
+  if(!enemies.some(x=>x.hp>0)||playerHP<=0)return;
   actionPoints=0;updateBattleResources();enemyTurn();
 }
 function battleVictory(){
-  const bounty=isBoss?30+(sector-1)*10:enemy?.isElite?16:10;
+  const bounty=isBoss?42+(sector-1)*12:enemies.some(x=>x.isElite)?24:10+Math.max(0,enemies.length-1)*5;
   currency+=bounty;updateHud();
   if(isBoss){
     if(sector>=MAX_SECTORS){
