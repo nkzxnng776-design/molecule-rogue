@@ -807,7 +807,7 @@ const MAP_NODE_TYPES={
   treasure:{icon:"◇",name:"宝箱",desc:"保管試薬を発見",kind:"treasure"},
   event:{icon:"◈",name:"未知の反応",desc:"正体不明の反応イベント",kind:"event"},
   shop:{icon:"⚗",name:"反応試薬商店",desc:"クレジットで薬品や試薬を購入",kind:"shop"},
-  boss:{icon:"♛",name:"最深部：反応炉",desc:"迷宮の主との決戦",kind:"boss"}
+  boss:{icon:"♛",name:"反応炉",desc:"区画ボスとの決戦",kind:"boss"}
 };
 function generateDungeonMap(){
   const pool=shuffleArray(["battle","battle","elite","lab","treasure","event","battle","lab","treasure","event","lab","treasure","battle","elite","shop"]);
@@ -863,7 +863,7 @@ function updateMap(){
   const bossLayer=document.createElement("div");bossLayer.className="map-layer boss-layer";
   const bossMeta=MAP_NODE_TYPES.boss,boss=document.createElement("button");
   boss.type="button";boss.className="map-node boss-slot";boss.dataset.kind="boss";boss.disabled=roomsCleared<STRUCTURE_TARGET;
-  boss.innerHTML=`<span class="node-icon">${bossMeta.icon}</span><span class="node-copy"><strong>${bossMeta.name}</strong><small>${roomsCleared>=STRUCTURE_TARGET?"最終決戦":"5回の構造変換後に解放"}</small></span>`;
+  boss.innerHTML=`<span class="node-icon">${bossMeta.icon}</span><span class="node-copy"><strong>第${sector}区画ボス：${bossMeta.name}</strong><small>${roomsCleared>=STRUCTURE_TARGET?(sector===MAX_SECTORS?"最終決戦":"撃破後に次の区画へ"):"5ステップ踏破後に解放"}</small></span>`;
   if(roomsCleared>=STRUCTURE_TARGET)boss.addEventListener("click",()=>enterRoom("boss",null));
   bossLayer.appendChild(document.createElement("span"));bossLayer.appendChild(boss);bossLayer.appendChild(document.createElement("span"));
   layers.appendChild(bossLayer);
@@ -1007,7 +1007,7 @@ function startBattle(boss=false,elite=false){
   const maxEnemyHp=Math.round(baseHp*(elite?1.55:1));
   enemy={name:boss?`第${sector}区画の主・ポリラジカル`:elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6+(sector-1)*2:elite?5+Math.floor(level/2):3+Math.floor(level/2),isBoss:boss,isElite:elite,intentIndex:0};
   guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
-  $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":elite?"ELITE ENCOUNTER：上位ラジカル":"遭遇：ラジカル";
+  $("battle-heading").textContent=boss?`BOSS BATTLE：第${sector}区画の主`:elite?"ELITE ENCOUNTER：上位ラジカル":"遭遇：ラジカル";
   $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":elite?"通常種より強力な反応種だ。撃破すれば構造変換を獲得できる。":"不対電子を持つ不安定な敵が現れた。";
   $("enemy-name").textContent=enemy.name;
   $("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
