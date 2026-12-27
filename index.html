@@ -671,6 +671,13 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
  #screen-editor .comparison-stats span{min-height:42px;font-size:10px}
  #screen-editor .comparison-stats b{font-size:17px}
 }
+
+/* BUILD 14: sequential enemy turns and tactical action hand */
+.enemy-unit.acting{border-color:#7ff1d0!important;box-shadow:0 0 0 2px #70e7c955,0 0 22px #70e7c955!important;animation:enemyActPulse .55s ease-in-out infinite alternate}
+@keyframes enemyActPulse{from{transform:translateY(0);filter:brightness(1)}to{transform:translateY(-2px);filter:brightness(1.35)}}
+#enemy-panel .enemy-art{min-height:190px}#enemy-panel .enemy-beast{display:block;width:100%;height:230px;max-height:30vh}
+#screen-battle .battle-actions .action-btn{min-height:70px;padding:10px 9px}#screen-battle .battle-actions .action-btn strong{font-size:14px;line-height:1.35}#screen-battle .battle-actions .action-btn small{font-size:10px;line-height:1.4}#screen-battle .battle-actions .action-btn[hidden]{display:none}#screen-battle .battle-log{min-height:46px}
+@media(max-width:680px){#enemy-panel .enemy-art{min-height:140px}#enemy-panel .enemy-beast{height:160px}#screen-battle .battle-actions .action-btn{min-height:64px;padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -733,7 +740,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="panel enemy-panel" id="enemy-panel">
       <div class="damage-floats" id="enemy-damage-floats" aria-hidden="true"></div>
       <div class="arena-caption"><span>HOSTILE LIFEFORM</span><span>✦ UNSTABLE</span></div>
-      <div class="enemy-art" id="enemy-art"><svg class="enemy-beast"/> viewBox="0 0 320 230" role="img" aria-label="ラジカルの怪物">
+      <div class="enemy-art" id="enemy-art"><svg class="enemy-beast" viewBox="0 0 320 230" role="img" aria-label="敵性反応体">
         <defs><radialGradient id="beastCore"><stop stop-color="#ffd1ab"/><stop offset=".28" stop-color="#fa806f"/><stop offset=".7" stop-color="#a83254"/><stop offset="1" stop-color="#401d39"/></radialGradient><filter id="beastGlow"><feGaussianBlur stdDeviation="9"/></filter></defs>
         <ellipse cx="160" cy="184" rx="112" ry="20" fill="#f35d7b" opacity=".2" filter="url(#beastGlow)"/>
         <g class="beast-tendrils" fill="none" stroke="#c34d6c" stroke-width="12" stroke-linecap="round"><path d="M101 115Q48 87 37 37Q35 16 18 13"/><path d="M210 111Q265 72 270 32Q274 13 300 10"/><path d="M111 155Q59 175 52 207"/><path d="M207 157Q259 183 272 210"/><path d="M146 75Q125 39 143 15"/><path d="M180 74Q203 40 190 13"/></g>
@@ -889,7 +896,9 @@ const RESEARCH_STORAGE_KEY="moleculeRogueResearch_v1";
 let researchData=loadResearchData();
 const MAX_ACTION_POINTS=2; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
-let enemy=null,enemies=[],focusedEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle";
+let enemy=null,enemies=[],focusedEnemyId=null,actingEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle",enemyActing=false;
+let actionDeck=[],actionHand=[],actionDiscard=[],nextSkillBonus=0;
+const ACTION_CARDS=[{id:"strike",name:"直接攻撃",symbol:"⚔",desc:"通常ダメージ"},{id:"guard",name:"防御配向",symbol:"◇",desc:"次の反撃を半減"},{id:"charge",name:"エネルギー充填",symbol:"ϟ",desc:"EN +2"},{id:"analyze",name:"反応解析",symbol:"⌬",desc:"次の攻撃 +50%・研究データ +1"},{id:"catalyze",name:"触媒活性化",symbol:"✧",desc:"EN +1・次の分子スキル威力 +4"}];
 
 function startingMolecule(){
   const atoms=[
@@ -1749,7 +1758,7 @@ function createEnemyUnit(kind,level,scale=1){
   return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(3,Math.round((3.5+Math.floor(level/2))*c.damage*(1+(sector-1)*.2))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
 }
 function startBattle(boss=false,elite=false){
-  isBoss=boss;$("enemy-panel").classList.toggle("boss",boss);
+  isBoss=boss;enemyActing=false;actingEnemyId=null;actionDeck=ACTION_CARDS.map(x=>x.id);actionHand=[];actionDiscard=[];nextSkillBonus=0;drawActionHand();$("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1,group=[];
   if(boss){
     const core=createEnemyUnit("boss",level,1.55);core.maxHp=Math.round((76+st.carbon*4+(sector-1)*30)*.86);core.hp=core.maxHp;core.damage=6+(sector-1)*2;group.push(core);
@@ -1779,13 +1788,13 @@ function setFocusedEnemy(id){
   focusedEnemyId=id;enemy=target;updateEnemyDisplay();updateEnemyIntent();
 }
 function renderEnemyFormation(){
-  const root=$("enemy-formation");if(!root)return;
-  root.innerHTML=enemies.map(foe=>{
-    const dead=foe.hp<=0,selected=foe.id===focusedEnemyId,intent=foe.intent||enemyIntentPattern(foe)[0];
-    const label=intent.effect==="heal"?"回復支援":intent.effect==="fortify"?"防御支援":intent.effect==="drain"?"EN妨害":intent.name;
-    return '<button class="enemy-unit '+(selected?"selected ":"")+(dead?"defeated":"")+'" data-foe="'+foe.id+'" '+(dead?"disabled":"")+'><span class="enemy-unit-top"><b>'+foe.icon+" "+foe.name+'</b><i>'+(dead?"DOWN":foe.tag)+'</i></span><span class="enemy-unit-hp"><i style="width:'+(foe.hp/foe.maxHp*100)+'%"></i></span><span class="enemy-unit-bottom">'+(dead?"撃破":foe.hp+" / "+foe.maxHp+" HP")+" · "+(foe.armor?"ARM "+foe.armor+" ":"")+(foe.shield?"SHD "+foe.shield+" ":"")+label+'</span></button>';
-  }).join("");
-  root.querySelectorAll("[data-foe]").forEach(b=>b.addEventListener("click",()=>setFocusedEnemy(b.dataset.foe)));
+ const root=$("enemy-formation");if(!root)return;
+ root.innerHTML=enemies.map(foe=>{
+  const dead=foe.hp<=0,selected=foe.id===focusedEnemyId,acting=foe.id===actingEnemyId,intent=foe.intent||enemyIntentPattern(foe)[0];
+  const label=intent.effect==="heal"?"回復支援":intent.effect==="fortify"?"防御支援":intent.effect==="drain"?"EN妨害":intent.name;
+  return '<button class="enemy-unit '+(acting?"acting ":"")+(selected?"selected ":"")+(dead?"defeated":"")+'" data-foe="'+foe.id+'" '+(dead?"disabled":"")+'><span class="enemy-unit-top"><b>'+foe.icon+" "+foe.name+'</b><i>'+(acting?"ACTION":dead?"DOWN":foe.tag)+'</i></span><span class="enemy-unit-hp"><i style="width:'+(foe.hp/foe.maxHp*100)+'%"></i></span><span class="enemy-unit-bottom">'+(dead?"撃破":foe.hp+" / "+foe.maxHp+" HP")+" · "+(foe.armor?"ARM "+foe.armor+" ":"")+(foe.shield?"SHD "+foe.shield+" ":"")+label+'</span></button>';
+ }).join("");
+ root.querySelectorAll("[data-foe]").forEach(b=>b.addEventListener("click",()=>{if(!enemyActing)setFocusedEnemy(b.dataset.foe)}));
 }
 function updateEnemyDisplay(){
    if(!enemy)return;
@@ -1797,11 +1806,11 @@ function updateEnemyDisplay(){
   renderEnemyFormation();
 }
 function damageEnemy(target,raw){
-  if(!target||target.hp<=0)return 0;
-  const armor=target.armor||0,shield=target.shield||0,afterArmor=Math.max(0,raw-armor);
-  const actual=Math.max(1,Math.round(raw-armor-shield));
-  target.shield=Math.max(0,shield-afterArmor);
-  target.hp=Math.max(0,target.hp-actual);if(target.hp<=0)target.shield=0;return actual;
+ if(!target||target.hp<=0)return 0;
+ const armor=target.armor||0,shield=target.shield||0,adjusted=target.exposedTurns>0?Math.round(raw*1.5):raw,afterArmor=Math.max(0,adjusted-armor);
+ const actual=Math.max(1,Math.round(adjusted-armor-shield));
+ target.shield=Math.max(0,shield-afterArmor);if(target.exposedTurns>0)target.exposedTurns=0;
+ target.hp=Math.max(0,target.hp-actual);if(target.hp<=0)target.shield=0;return actual;
 }
 function allEnemiesDefeated(){return enemies.length>0&&enemies.every(x=>x.hp<=0)}
 function focusLivingEnemy(){if(enemy&&enemy.hp>0)return;const next=enemies.find(x=>x.hp>0);if(next){enemy=next;focusedEnemyId=next.id}}
@@ -1860,20 +1869,22 @@ function updateEnemyIntent(){
   $("intent-turn").textContent="TURN "+battleTurn;renderEnemyFormation();
 }
 function updateBattleResources(){
-  const ap=$("battle-ap"),en=$("battle-energy");
-  if(ap)ap.textContent=actionPoints+" / "+MAX_ACTION_POINTS;
-  if(en)en.textContent=energy+" / "+MAX_ENERGY;
-  const apFill=$("battle-ap-fill"),enFill=$("battle-energy-fill");
-  if(apFill)apFill.style.width=(actionPoints/MAX_ACTION_POINTS*100)+"%";
-  if(enFill)enFill.style.width=(energy/MAX_ENERGY*100)+"%";
-  const hasTargets=enemies.some(x=>x.hp>0);
-  $("btn-attack").disabled=actionPoints<1||!hasTargets;$("btn-guard").disabled=actionPoints<1||!hasTargets;
-  $("btn-charge").disabled=actionPoints<1||energy>=MAX_ENERGY||!hasTargets;$("btn-end-turn").disabled=!hasTargets;
-  document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=actionPoints<1||energy<Number(b.dataset.cost||0)||!hasTargets});
-  $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
-  const atkPreview=$("attack-preview");if(atkPreview){const atk=graphStats().attack+coreAttackBonus;atkPreview.textContent="DMG "+(atk+2)+"–"+(atk+4);}
-  $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
+ renderActionHand();const ap=$("battle-ap"),en=$("battle-energy");
+ if(ap)ap.textContent=actionPoints+" / "+MAX_ACTION_POINTS;if(en)en.textContent=energy+" / "+MAX_ENERGY;
+ const apFill=$("battle-ap-fill"),enFill=$("battle-energy-fill");
+ if(apFill)apFill.style.width=(actionPoints/MAX_ACTION_POINTS*100)+"%";if(enFill)enFill.style.width=(energy/MAX_ENERGY*100)+"%";
+ const hasTargets=enemies.some(x=>x.hp>0);
+ ["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{$(id).disabled=enemyActing||actionPoints<1||!hasTargets||!actionHand[i]});
+ $("btn-end-turn").disabled=enemyActing||!hasTargets;
+ document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=enemyActing||actionPoints<1||energy<Number(b.dataset.cost||0)||!hasTargets});
+ $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
+ const atkPreview=$("attack-preview");if(atkPreview){const atk=graphStats().attack+coreAttackBonus;atkPreview.textContent="DMG "+(atk+2)+"–"+(atk+4)}
+ $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
 }
+function shuffleActionDeck(cards){return cards.slice().sort(()=>Math.random()-.5)}
+function drawActionHand(){actionDiscard.push(...actionHand.filter(Boolean));actionHand=[];if(actionDeck.length<3){actionDeck=shuffleActionDeck(actionDeck.concat(actionDiscard));actionDiscard=[]}for(let i=0;i<3;i++){if(!actionDeck.length){actionDeck=shuffleActionDeck(actionDiscard);actionDiscard=[]}actionHand.push(actionDeck.pop()||"strike")}}
+function renderActionHand(){["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{const b=$(id),card=ACTION_CARDS.find(x=>x.id===actionHand[i]);if(!b)return;b.hidden=!card;if(card){b.dataset.cardId=card.id;b.innerHTML="<strong>"+card.symbol+" "+card.name+"</strong><small>AP 1 · "+card.desc+"</small>"}})}
+function consumeActionCard(kind){const i=actionHand.indexOf(kind);if(i>=0){actionDiscard.push(actionHand[i]);actionHand[i]=null}}
 function renderBattleActions(){
   const root=$("skill-actions");if(!root)return;
   syncSkillLoadout();const all=availableMolecularSkills(),skills=all.filter(x=>equippedSkillIds.includes(x.id));root.innerHTML="";
@@ -1900,46 +1911,49 @@ function finishPlayerAction(message,damage=null){
   if(allEnemiesDefeated()){$("battle-log").textContent+=" 敵編成を全滅させた！";updateBattleResources();setTimeout(()=>battleVictory(),450);return}
   updateEnemyIntent();updateBattleResources();if(actionPoints<=0)enemyTurn();
 }
-function enemyTurn(){
-  if(!enemies.some(x=>x.hp>0))return;
-  const messages=[];let totalDamage=0,totalDrain=0;
-  const defense=graphStats().defense+buildTraitState().defense+objectiveDefenseBonus;
-  for(const foe of enemies.filter(x=>x.hp>0)){
-    const intent=foe.intent||enemyIntentPattern(foe)[0];
-    if(foe.poisonTurns>0){foe.hp=Math.max(0,foe.hp-foe.poisonDamage);foe.poisonTurns--;showCombatFloat("enemy",foe.poisonDamage,"poison");messages.push(foe.name+"に毒 "+foe.poisonDamage);if(foe.hp<=0)continue}
-    if(intent.effect==="heal"){
-      const ally=enemies.filter(x=>x.hp>0&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
-      if(ally){const healed=Math.min(intent.amount,ally.maxHp-ally.hp);ally.hp+=healed;messages.push(foe.name+"が"+ally.name+"を"+healed+"回復")}else messages.push(foe.name+"は回復先を探している");
-      continue;
-    }
-    if(intent.effect==="fortify"){enemies.filter(x=>x.hp>0).forEach(x=>x.shield=Math.max(x.shield||0,intent.amount));messages.push(foe.name+"が敵全体にシールド +"+intent.amount);continue}
-    let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
-    totalDamage+=raw;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;
-    messages.push(foe.name+"の"+intent.name+"（基礎"+raw+"）");
+async function enemyTurn(){
+ if(enemyActing||!enemies.some(x=>x.hp>0))return;
+ enemyActing=true;updateBattleResources();const messages=[];let totalDamage=0,totalDrain=0;
+ const defense=graphStats().defense+buildTraitState().defense+objectiveDefenseBonus,order=enemies.filter(x=>x.hp>0);
+ for(let idx=0;idx<order.length;idx++){
+  const foe=order[idx];if(foe.hp<=0)continue;
+  actingEnemyId=foe.id;enemy=foe;focusedEnemyId=foe.id;
+  const intent=foe.intent||enemyIntentPattern(foe)[0];
+  $("battle-log").textContent="敵行動 "+(idx+1)+" / "+order.length+"："+foe.name+" が行動準備";
+  updateEnemyDisplay();updateEnemyIntent();await new Promise(r=>setTimeout(r,500));
+  if(foe.poisonTurns>0){foe.hp=Math.max(0,foe.hp-foe.poisonDamage);foe.poisonTurns--;showCombatFloat("enemy",foe.poisonDamage,"poison");messages.push(foe.name+"に毒 "+foe.poisonDamage);$("battle-log").textContent=foe.name+"は毒で "+foe.poisonDamage+" ダメージ";updateEnemyDisplay();await new Promise(r=>setTimeout(r,420));if(foe.hp<=0)continue}
+  if(intent.effect==="heal"){
+   const ally=enemies.filter(x=>x.hp>0&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+   if(ally){const healed=Math.min(intent.amount,ally.maxHp-ally.hp);ally.hp+=healed;messages.push(foe.name+"が"+ally.name+"を"+healed+"回復");showCombatFloat("enemy",healed,"heal")}else messages.push(foe.name+"は回復対象なし");
+   $("battle-log").textContent=foe.name+"："+(ally?ally.name+"を回復！":"回復対象なし");updateEnemyDisplay();
+  }else if(intent.effect==="fortify"){
+   enemies.filter(x=>x.hp>0).forEach(x=>x.shield=Math.max(x.shield||0,intent.amount));messages.push(foe.name+"が敵全体にシールド +"+intent.amount);$("battle-log").textContent=foe.name+"：全敵にシールドを展開！";updateEnemyDisplay();
+  }else{
+   let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
+   totalDamage+=raw;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;messages.push(foe.name+"の"+intent.name+"（基礎"+raw+"）");
+   $("battle-log").textContent=foe.name+"："+intent.name+"！ "+(intent.hits>1?intent.hits+"連撃・":"")+"基礎 "+raw+" ダメージ"+(drained?" ／ EN −"+drained:"");updateBattleResources();
   }
-  if(allEnemiesDefeated()){
-    guarding=false;guardFactor=.5;$("battle-log").textContent=messages.join(" ／ ")+"。敵は毒で全滅した！";
-    updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return;
-  }
-  if(totalDamage>0)totalDamage=Math.max(1,totalDamage-defense);
-  guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
-  $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
-  updateHud();updateEnemyDisplay();
-  if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
-  battleTurn++;actionPoints=MAX_ACTION_POINTS;enemies.filter(x=>x.hp>0).forEach(x=>x.intentIndex++);updateEnemyIntent();updateBattleResources();
+  await new Promise(r=>setTimeout(r,620));
+ }
+ actingEnemyId=null;
+ if(allEnemiesDefeated()){enemyActing=false;guarding=false;guardFactor=.5;$("battle-log").textContent=messages.join(" ／ ")+"。敵は毒で全滅した！";updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return}
+ if(totalDamage>0)totalDamage=Math.max(1,totalDamage-defense);
+ guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
+ $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
+ updateHud();updateEnemyDisplay();
+ if(playerHP<=0){enemyActing=false;renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
+ enemyActing=false;battleTurn++;actionPoints=MAX_ACTION_POINTS;enemies.filter(x=>x.hp>0).forEach(x=>x.intentIndex++);drawActionHand();updateEnemyIntent();updateBattleResources();
 }
 function playerAction(kind){
-  if(!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
-  const st=graphStats();
-  if(kind==="attack"){
-    const raw=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);
-    const damage=damageEnemy(enemy,raw);finishPlayerAction(enemy.name+"へ通常攻撃！ "+damage+" ダメージ。",damage);
-  }else if(kind==="guard"){
-    guarding=true;guardFactor=0.5;finishPlayerAction("防御態勢を取った。次の敵の反撃を半減する。");
-  }else if(kind==="charge"){
-    const gained=Math.min(2,MAX_ENERGY-energy);energy+=gained;
-    finishPlayerAction("エナジーチャージ！ ENを"+gained+"回復した。");
-  }
+ if(enemyActing||!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
+ const st=graphStats();
+ if(kind==="attack"||kind==="strike"){const raw=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);const damage=damageEnemy(enemy,raw);finishPlayerAction(enemy.name+"へ通常攻撃！ "+damage+" ダメージ。",damage)}
+ else if(kind==="guard"){guarding=true;guardFactor=.5;finishPlayerAction("防御態勢を取った。次の反撃を半減する。")}
+ else if(kind==="charge"){const gained=Math.min(2,MAX_ENERGY-energy);energy+=gained;finishPlayerAction("エナジーチャージ！ ENを"+gained+"回復した。")}
+ else if(kind==="analyze"){enemy.exposedTurns=1;researchData.researchPoints=(researchData.researchPoints||0)+1;saveResearchData();finishPlayerAction(enemy.name+"を解析。次の攻撃ダメージ +50% ／ 研究データ +1。")}
+ else if(kind==="catalyze"){const gained=Math.min(1,MAX_ENERGY-energy);energy+=gained;nextSkillBonus+=4;finishPlayerAction("触媒を活性化。EN +"+gained+" ／ 次の分子スキル威力 +4。")}
+ else return;
+ consumeActionCard(kind);updateBattleResources();
 }
 function useMolecularSkill(skillId){
   if(!enemies.some(x=>x.hp>0)||playerHP<=0||actionPoints<1)return;
@@ -1956,7 +1970,7 @@ function useMolecularSkill(skillId){
     targets.forEach((foe,i)=>{const dealt=damageEnemy(foe,Math.round(raw*(i===0?1:.65)));total+=dealt;showCombatFloat("enemy",dealt,"damage")});
     finishPlayerAction(skill.name+"！ "+targets.length+"体へ連鎖。合計 "+total+" ダメージ。",null);
   }else if(skill.effect==="damage"){
-    const power=skill.power+objectiveAttackBonus+buildTraitState().attack,dealt=damageEnemy(enemy,power);
+    const power=skill.power+objectiveAttackBonus+buildTraitState().attack+nextSkillBonus,dealt=damageEnemy(enemy,power);nextSkillBonus=0;
     finishPlayerAction(skill.name+"！ "+enemy.name+"に"+dealt+" ダメージ。",dealt);
   }else if(skill.effect==="poison"){
     enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power;
@@ -1970,10 +1984,7 @@ function useMolecularSkill(skillId){
     guarding=true;guardFactor=0.15;finishPlayerAction(skill.name+"！ 次の反撃を大きく軽減する。");
   }
 }
-function endPlayerTurn(){
-  if(!enemies.some(x=>x.hp>0)||playerHP<=0)return;
-  actionPoints=0;updateBattleResources();enemyTurn();
-}
+function endPlayerTurn(){if(enemyActing||!enemies.some(x=>x.hp>0)||playerHP<=0)return;actionPoints=0;updateBattleResources();enemyTurn()}
 function battleVictory(){
   const bounty=isBoss?42+(sector-1)*12:enemies.some(x=>x.isElite)?24:10+Math.max(0,enemies.length-1)*5;
   currency+=bounty;updateHud();
@@ -2191,11 +2202,10 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
+ enemyActing=false;actingEnemyId=null;actionDeck=[];actionHand=[];actionDiscard=[];nextSkillBonus=0;
  molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives();
 }
-$("btn-attack").addEventListener("click",()=>playerAction("attack"));
-$("btn-guard").addEventListener("click",()=>playerAction("guard"));
-$("btn-charge").addEventListener("click",()=>playerAction("charge"));
+["btn-attack","btn-guard","btn-charge"].forEach(id=>$(id).addEventListener("click",()=>playerAction($(id).dataset.cardId)));
 $("btn-end-turn").addEventListener("click",endPlayerTurn);
 $("btn-layout").addEventListener("click",()=>{layoutMolecule(molecule);renderEditor();$("editor-log").textContent="分子骨格を再配置しました。結合関係・分子式は変わりません。"});
 $("btn-apply").addEventListener("click",applyEdit);
