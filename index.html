@@ -325,7 +325,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 /* ---------- Molecular graph ---------- */
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
-let roomsCleared=0, playerHP=38, maxHP=38, guarding=false;
+let roomsCleared=0, playerHP=38, maxHP=38, guarding=false, guardFactor=0.5;
 const MAX_ACTION_POINTS=3, MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
@@ -718,8 +718,8 @@ function finishPlayerAction(message){
 }
 function enemyTurn(){
   if(!enemy||enemy.hp<=0)return;
-  const raw=enemy.damage,damage=guarding?Math.max(1,Math.ceil(raw*.25)):raw;
-  guarding=false;playerHP=Math.max(0,playerHP-damage);
+  const raw=enemy.damage,damage=guarding?Math.max(1,Math.ceil(raw*guardFactor)):raw;
+  guarding=false;guardFactor=0.5;playerHP=Math.max(0,playerHP-damage);
   $("battle-log").textContent+=" 敵の反撃！ "+damage+" ダメージを受けた。";
   updateHud();
   if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);showScreen("dead");return}
@@ -733,7 +733,7 @@ function playerAction(kind){
     const damage=2+st.attack+Math.floor(Math.random()*3);
     enemy.hp=Math.max(0,enemy.hp-damage);finishPlayerAction("通常攻撃！ "+damage+" ダメージ。");
   }else if(kind==="guard"){
-    guarding=true;finishPlayerAction("防御態勢を取った。次の敵の反撃を軽減する。");
+    guarding=true;guardFactor=0.5;finishPlayerAction("防御態勢を取った。次の敵の反撃を半減する。");
   }else if(kind==="charge"){
     const gained=Math.min(2,MAX_ENERGY-energy);energy+=gained;
     finishPlayerAction("エナジーチャージ！ ENを"+gained+"回復した。");
@@ -752,7 +752,7 @@ function useMolecularSkill(skillId){
     finishPlayerAction(skill.name+"！ HPを"+healed+"回復した。");
     updateHud();
   }else if(skill.effect==="guard"){
-    guarding=true;finishPlayerAction(skill.name+"！ 次の反撃を大きく軽減する。");
+    guarding=true;guardFactor=0.15;finishPlayerAction(skill.name+"！ 次の反撃を大きく軽減する。");
   }
 }
 function endPlayerTurn(){
@@ -878,7 +878,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;updateMap();showScreen("map");
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
