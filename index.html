@@ -1,143 +1,680 @@
-<!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101722"><title>MOLECULE ROGUE</title>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1018">
+<title>MOLECULE ROGUE</title>
 <style>
-:root{color-scheme:dark;--bg:#0b111a;--panel:#131e2b;--line:#2a3a4c;--text:#edf4fb;--muted:#91a3b7;--mint:#69e0bd;--blue:#8bbcff;--orange:#ffb36b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#20354b 0,#0b111a 55%);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-.app{width:min(920px,100%);margin:auto;padding:22px 16px 40px}.topbar,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.topbar{margin-bottom:20px}.topbar h1{font-size:clamp(20px,4vw,28px);letter-spacing:.08em;margin:2px 0}.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--mint);font-weight:800;margin:0 0 5px}.version,.step,.enemy-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:99px;white-space:nowrap}
-.panel{background:linear-gradient(145deg,rgba(25,39,55,.96),rgba(16,26,38,.96));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 32px #0002}.section-heading h2{font-size:21px;margin:0}.formula{font-size:24px;font-weight:800;color:var(--mint);background:#0b1720;border:1px solid #31574f;border-radius:12px;padding:8px 12px}.hint{font-size:13px;color:var(--muted);line-height:1.6}.molecule-view{display:flex;align-items:center;gap:0;overflow-x:auto;padding:22px 8px 18px;min-height:112px}.atom-wrap{display:flex;align-items:center;flex:0 0 auto}.atom{width:48px;height:48px;border-radius:50%;border:2px solid #52677c;background:#203144;color:var(--text);font-weight:800;font-size:17px;cursor:pointer;position:relative}.atom.selected{border-color:var(--mint);box-shadow:0 0 0 4px #69e0bd22;background:#17463f}.atom.oxygen{color:#ff9a9a;border-color:#a85c69;background:#482b3a}.atom small{position:absolute;bottom:-19px;left:0;right:0;font-size:9px;color:var(--muted);font-weight:500}.bond{width:25px;height:3px;background:#a8bacb;flex:0 0 auto}.legend{display:flex;gap:16px;align-items:center;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.carbon{background:var(--blue)}.oxygen{background:#ff8585}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:14px 0}.action,.secondary{border:1px solid #3c536a;border-radius:12px;background:#1b2b3c;color:var(--text);padding:12px;text-align:left;font:inherit;cursor:pointer}.action strong{display:block;font-size:13px}.action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.action:disabled{opacity:.35;cursor:not-allowed}.action:not(:disabled):active,.secondary:active{transform:scale(.98)}.empty{font-size:13px;color:var(--muted);grid-column:1/-1}.message{background:#0c1b22;border-left:3px solid var(--mint);padding:10px 12px;border-radius:5px;color:#b9e8db;font-size:12px;min-height:38px}.secondary{font-size:12px;text-align:center;padding:9px 14px}.reset{margin-top:4px}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{margin:0;padding:14px}.stat strong{display:block;font-size:25px;margin:3px 0}.stat small{font-size:10px;color:var(--muted)}.enemy-row{display:flex;align-items:center;gap:12px;padding:12px 0}.enemy-icon{width:48px;height:48px;border-radius:14px;background:#442a3b;color:#ff9ca7;display:grid;place-items:center;font-size:27px}.enemy-info{display:grid;gap:4px;flex:1}.enemy-info small,.enemy-hp span{font-size:11px;color:var(--muted)}.enemy-hp{text-align:right;display:grid;gap:3px}.enemy-hp strong{font-size:20px}footer{text-align:center;color:#65788c;font-size:10px;padding:16px}
-@media(min-width:650px){.app{padding-top:34px}.panel{padding:22px}.molecule-view{justify-content:center}.atom{width:56px;height:56px}.bond{width:38px}}
+:root{
+  --bg:#090f17;--panel:#111c29;--panel2:#172536;--line:#2b4054;
+  --text:#e9f2fb;--muted:#8da3b9;--mint:#63e2bd;--cyan:#65c9e8;
+  --gold:#f1c875;--red:#ff7585;--purple:#b49aff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#20354a 0,#0a1018 52%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit}
+.app{width:min(1120px,100%);margin:0 auto;padding:16px 16px 42px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px 15px;border-bottom:1px solid #243548;margin-bottom:15px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:38px;height:38px;border:1px solid #3c7f79;border-radius:12px;display:grid;place-items:center;color:var(--mint);font-size:22px;background:#102a2b;box-shadow:0 0 22px #63e2bd17}
+.eyebrow{font-size:9px;letter-spacing:.19em;font-weight:800;color:var(--mint);margin:0 0 4px}
+h1{font-size:17px;letter-spacing:.12em;margin:0}
+.header-right{text-align:right}
+.header-right .floor{font-size:11px;color:var(--muted)}
+.header-right strong{display:block;font-size:14px;color:var(--gold)}
+.hud{display:grid;grid-template-columns:1fr 1fr minmax(150px,1.35fr);gap:9px;margin-bottom:14px}
+.hud-item{background:#101a26;border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-width:0}
+.hud-label{display:block;color:var(--muted);font-size:9px;letter-spacing:.14em;margin-bottom:3px}
+.hud-value{font-size:16px;font-weight:800;white-space:nowrap}
+.hpbar{height:4px;background:#344255;border-radius:9px;margin-top:6px;overflow:hidden}
+.hpbar>i{display:block;height:100%;background:var(--mint);width:100%;transition:width .2s}
+.panel{background:linear-gradient(145deg,rgba(20,33,48,.97),rgba(14,24,36,.98));border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 14px 32px #0002}
+.screen{display:none;animation:appear .2s ease-out}
+.screen.active{display:block}
+@keyframes appear{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
+.screen-kicker{font-size:9px;letter-spacing:.19em;color:var(--mint);font-weight:800;margin:0 0 5px}
+h2{font-size:22px;margin:0 0 7px}
+h3{font-size:15px;margin:0}
+.lead{font-size:13px;color:var(--muted);line-height:1.65;margin:0}
+.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:99px;border:1px solid var(--line);font-size:10px;color:var(--muted);white-space:nowrap}
+.pill.gold{border-color:#75613c;color:var(--gold);background:#322817}
+.pill.red{border-color:#75404b;color:#ff9ba5;background:#321d27}
+.pill.mint{border-color:#32675e;color:var(--mint);background:#102b2a}
+.map-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border-radius:13px;background:linear-gradient(100deg,#162b36,#182237);border:1px solid #315064;margin-bottom:15px}
+.map-banner strong{font-size:14px;display:block}
+.map-banner small{font-size:11px;color:var(--muted)}
+.map-icon{font-size:27px;color:var(--gold)}
+.route{display:grid;grid-template-columns:1fr;gap:9px}
+.room{display:flex;align-items:center;gap:13px;text-align:left;width:100%;padding:14px;border:1px solid var(--line);border-radius:13px;background:#142233;color:var(--text);cursor:pointer;transition:.15s}
+.room:hover,.room:focus-visible{border-color:var(--mint);transform:translateY(-1px);outline:none}
+.room-icon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;background:#20394b;display:grid;place-items:center;font-size:21px;color:var(--cyan)}
+.room[data-kind="lab"] .room-icon{background:#29304a;color:var(--purple)}
+.room[data-kind="treasure"] .room-icon{background:#3c321f;color:var(--gold)}
+.room-copy{flex:1;min-width:0}
+.room-copy strong{display:block;font-size:14px;margin-bottom:3px}
+.room-copy small{font-size:11px;line-height:1.45;color:var(--muted);display:block}
+.room-arrow{font-size:19px;color:var(--muted)}
+.route-note{font-size:11px;color:var(--muted);margin-top:13px}
+.battle-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.9fr);gap:13px}
+.enemy-panel{min-height:270px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#402435,#1a202f 62%,#121d2a);border-color:#63404d}
+.enemy-art{height:145px;display:grid;place-items:center;position:relative}
+.radical{width:104px;height:104px;border:2px solid #ff7d8b;border-radius:50%;display:grid;place-items:center;color:#ffb0b8;font-size:60px;box-shadow:0 0 22px #ff657a55,inset 0 0 27px #ff657a28;position:relative}
+.radical:before,.radical:after{content:"";position:absolute;width:145px;height:2px;background:#ff7d8b55;transform:rotate(35deg)}
+.radical:after{transform:rotate(-35deg)}
+.enemy-details{display:grid;gap:7px}
+.enemy-title{display:flex;justify-content:space-between;align-items:center}
+.enemy-title strong{font-size:16px}
+.enemy-hpbar{height:8px;border-radius:8px;background:#432b39;overflow:hidden}
+.enemy-hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ed6477,#ff9c83);transition:width .2s}
+.enemy-sub{font-size:11px;color:#d6adbb}
+.player-panel{display:flex;flex-direction:column;gap:12px}
+.mini-molecule{width:100%;height:152px;background:#0e1925;border:1px solid #2a4051;border-radius:12px;padding:5px}
+.stats-line{display:flex;gap:8px;flex-wrap:wrap}
+.stat-chip{padding:6px 8px;border-radius:8px;background:#1b2c3d;color:#c5d9e9;font-size:10px}
+.battle-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.action-btn{border:1px solid #3c5c72;border-radius:12px;padding:12px 9px;background:#1b3042;color:var(--text);cursor:pointer;text-align:center}
+.action-btn strong{display:block;font-size:13px}
+.action-btn small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.action-btn.primary{background:#153f3a;border-color:#347f70}
+.action-btn.defend{background:#25304a;border-color:#4c5c8a}
+.action-btn:disabled{opacity:.35;cursor:not-allowed}
+.battle-log{margin-top:12px;background:#0d1822;border:1px solid #263b4c;border-radius:11px;padding:11px 12px;color:#b9c9d8;font-size:12px;min-height:42px;line-height:1.5}
+.reward-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:17px}
+.reward-card{min-height:180px;text-align:left;border:1px solid #3d5268;border-radius:14px;padding:14px;background:linear-gradient(155deg,#1b2e42,#142130);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.reward-card:hover,.reward-card:focus-visible{border-color:var(--gold);transform:translateY(-2px);outline:none}
+.reward-symbol{width:41px;height:41px;border-radius:12px;background:#293c4d;color:var(--gold);display:grid;place-items:center;font-size:21px;font-weight:800}
+.reward-card strong{font-size:14px}
+.reward-card small{color:var(--muted);font-size:11px;line-height:1.5}
+.reward-tag{margin-top:auto;font-size:9px;color:var(--gold);letter-spacing:.1em}
+.editor-panel{padding:0;overflow:hidden}
+.editor-top{padding:17px 17px 12px}
+.molecule-stage{margin:0 14px 12px;border:1px solid #2c4357;border-radius:14px;background:radial-gradient(ellipse at center,#1a2b3d,#0d1722 76%);padding:9px;overflow:hidden}
+.molecule-svg{display:block;width:100%;height:clamp(235px,42vw,380px);touch-action:manipulation}
+.bond-line{stroke:#d5e5f0;stroke-width:3.2;stroke-linecap:round}
+.bond-line.secondary{stroke-width:2.5}
+.bond-hit{stroke:transparent;stroke-width:22;cursor:pointer}
+.atom-hit{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer}
+.atom-hit.possible{stroke:#63e2bd55;fill:#63e2bd08}
+.atom-hit.selected{stroke:var(--gold);stroke-width:3;fill:#f1c87518}
+.atom-label{font-size:22px;font-weight:750;text-anchor:middle;dominant-baseline:middle;fill:#eaf5ff;pointer-events:none}
+.atom-label.oxygen{fill:#ff9c9c}.atom-label.nitrogen{fill:#8fc7ff}.atom-label.fluorine{fill:#c4a8ff}
+.bond-hit.selected{stroke:#f1c87588;stroke-width:13}
+.structure-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 5px;color:var(--muted);font-size:10px}
+.editor-bottom{padding:0 17px 17px}
+.target-box{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#132536;border:1px solid #2c455a;border-radius:11px;padding:10px 12px;margin:10px 0}
+.target-box strong{font-size:12px}
+.target-box span{font-size:11px;color:var(--mint)}
+.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.main-btn,.ghost-btn{border:1px solid #3a6e69;background:#17433d;color:#eafff8;padding:11px 15px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer}
+.main-btn:disabled{opacity:.35;cursor:not-allowed}
+.ghost-btn{background:#172434;border-color:#3a4d60;color:#c5d5e3}
+.main-btn.full{width:100%;margin-top:13px}
+.info-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 14px 13px}
+.info-cell{background:#142232;border:1px solid #283d50;border-radius:9px;padding:8px;text-align:center;min-width:0}
+.info-cell small{display:block;font-size:9px;color:var(--muted);margin-bottom:3px}
+.info-cell strong{font-size:13px}
+.editor-help{font-size:11px;color:var(--muted);line-height:1.55;margin:8px 1px}
+.log-panel{margin-top:10px;padding:10px 12px;border-left:3px solid var(--mint);background:#10221f;border-radius:7px;color:#b9e8db;font-size:11px;line-height:1.5}
+.result-panel{text-align:center;padding:28px 18px}
+.result-emblem{font-size:46px;color:var(--gold);margin-bottom:10px}
+.result-panel h2{font-size:26px}
+.result-panel .lead{max-width:520px;margin:0 auto}
+.result-structure{max-width:600px;margin:18px auto 6px;background:#0e1925;border:1px solid var(--line);border-radius:14px;padding:8px}
+.result-structure svg{height:210px}
+footer{text-align:center;color:#647b90;font-size:9px;letter-spacing:.12em;padding:22px 0 0}
+@media(max-width:680px){
+ .app{padding:11px 11px 32px}
+ header{padding-bottom:12px}
+ .hud{grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+ .hud-item{padding:8px}
+ .hud-value{font-size:14px}
+ .panel{padding:14px}
+ .battle-layout{grid-template-columns:1fr}
+ .enemy-panel{min-height:240px}
+ .enemy-art{height:115px}
+ .radical{width:86px;height:86px;font-size:48px}
+ .reward-grid{grid-template-columns:1fr;gap:8px}
+ .reward-card{min-height:0;display:grid;grid-template-columns:42px 1fr;align-items:center;column-gap:10px;padding:11px}
+ .reward-symbol{grid-row:span 2}
+ .reward-card strong{align-self:end}
+ .reward-card small{align-self:start}
+ .reward-tag{grid-column:2;margin:0}
+ .battle-actions{gap:6px}
+ .action-btn{padding:11px 5px}
+ .action-btn strong{font-size:12px}
+ .info-row{grid-template-columns:repeat(4,1fr);gap:5px;margin:0 10px 12px}
+ .info-cell{padding:7px 3px}
+ .info-cell strong{font-size:12px}
+ .molecule-svg{height:270px}
+ .editor-top{padding:14px 13px 10px}
+ .editor-bottom{padding:0 13px 14px}
+ .molecule-stage{margin:0 9px 10px;padding:4px}
+}
+/* ===== V3: adventurous fantasy-science direction ===== */
+:root{--bg:#080d14;--panel:#131d29;--panel2:#1c2b39;--line:#435265;--text:#f4eee2;--muted:#acb4bb;--mint:#7ee0c2;--cyan:#8bc9df;--gold:#e2bd79;--red:#fa7886;--purple:#ba9bdf}
+body{background:#080d14;background-image:radial-gradient(ellipse at 48% -8%,#34505c 0,transparent 40%),radial-gradient(ellipse at 90% 36%,#382c35 0,transparent 32%),linear-gradient(180deg,#0c141d,#080d14 72%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.23'/%3E%3C/svg%3E");z-index:0}
+.app{position:relative;z-index:1;max-width:1180px;padding-top:18px}header{border-bottom:1px solid #59616a55;margin-bottom:12px;padding-bottom:13px}.brand-mark{width:46px;height:46px;border-radius:14px;border:1px solid #a58c5d;background:linear-gradient(145deg,#263c42,#10201f);color:#e5c582;font-size:26px;box-shadow:0 0 30px #7ee0c222,inset 0 0 20px #dcb96a12}
+h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;color:#f2e4c7;text-shadow:0 2px 14px #d8b56b22}.brand-subtitle{display:block;font-size:8px;letter-spacing:.2em;color:#8e9e9f;margin-top:3px}.eyebrow,.screen-kicker{color:#a9d9c7;letter-spacing:.2em}.header-right strong{font-family:Georgia,serif;color:#ebc982;letter-spacing:.08em}
+.hud{gap:8px;margin-bottom:10px}.hud-item{background:linear-gradient(140deg,#1a2935dd,#101923ee);border:1px solid #48586a;border-radius:9px;box-shadow:inset 0 1px #ffffff0b,0 7px 24px #0003}.hud-label{color:#a5aaa8;letter-spacing:.16em}
+.adventure-steps{display:flex;align-items:center;justify-content:center;gap:9px;margin:7px auto 16px;padding:9px 12px;width:max-content;max-width:100%;border:1px solid #46515c88;border-radius:999px;background:#101a24c9;box-shadow:0 8px 24px #0003}.adventure-steps span{display:flex;align-items:center;gap:6px;color:#798894;font-size:10px;white-space:nowrap;transition:.2s}.adventure-steps span i{display:grid;place-items:center;width:20px;height:20px;border:1px solid #52616c;border-radius:50%;font-style:normal;font-size:9px}.adventure-steps span.active{color:#f1d99e;font-weight:800}.adventure-steps span.active i{background:#6c5630;border-color:#e2bd79;color:#fff1cb;box-shadow:0 0 15px #e2bd7940}.adventure-steps b{height:1px;width:24px;background:#58616a;opacity:.7}
+.panel{background:linear-gradient(145deg,rgba(29,41,51,.97),rgba(13,22,31,.98));border:1px solid #465464;border-radius:15px;box-shadow:0 17px 42px #0005,inset 0 1px #ffffff0a}h2{font-family:Georgia,"Yu Mincho",serif;color:#f1e5d0;font-size:25px;letter-spacing:.025em}.lead{color:#bac3c6}.pill{border-color:#586575;background:#192632;color:#c1c6c7}.pill.gold{border-color:#8d7547;background:#382f22;color:#f2d99e}.pill.red{border-color:#8b4e59;background:#3b202b;color:#ffb0b4}.pill.mint{border-color:#47796d;background:#16332e;color:#a1efd7}
+.map-banner{min-height:270px;position:relative;overflow:hidden;padding:0;display:flex;align-items:stretch;border:1px solid #63736e;border-radius:13px;background:#142330;box-shadow:0 18px 45px #0007;margin-bottom:22px}.ruin-art{position:absolute;inset:0;width:100%;height:100%;opacity:.94}.map-banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,19,.97) 0%,rgba(7,14,20,.78) 37%,rgba(7,14,20,.12) 75%),linear-gradient(0deg,rgba(4,9,14,.72),transparent 60%)}.map-copy{position:relative;z-index:1;align-self:flex-end;padding:26px 24px 23px;max-width:560px}.map-copy .eyebrow{font-size:9px;color:#b2d8c7}.map-copy strong{display:block;font-family:Georgia,"Yu Mincho",serif;font-size:clamp(25px,5vw,38px);line-height:1.25;color:#f4e7cc;text-shadow:0 3px 16px #0009;margin:6px 0 8px}.map-copy small{display:block;font-size:12px;color:#d4d9d5;text-shadow:0 2px 9px #000;line-height:1.7}.map-location{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:6px 9px;border:1px solid #b79d6a77;background:#1d292b99;border-radius:4px;color:#e4c98f;font-size:9px;letter-spacing:.12em}.map-location i{width:6px;height:6px;border-radius:50%;background:#83e0be;box-shadow:0 0 9px #83e0be}.map-icon{position:absolute;right:20px;top:17px;color:#f0d28f;font-size:34px;text-shadow:0 0 22px #8af1d6}
+.section-head{align-items:center;margin-bottom:13px}.route{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;padding-top:9px}.room{position:relative;min-height:164px;align-items:flex-start;flex-direction:column;justify-content:flex-end;gap:9px;padding:15px;border-radius:12px;border-color:#526273;background:linear-gradient(160deg,#273b49,#121e2a 78%);overflow:hidden;box-shadow:inset 0 1px #ffffff0b,0 10px 25px #0003}.room:before{content:"";position:absolute;inset:0 0 auto;height:88px;background:radial-gradient(ellipse at 50% 100%,#74d9c522,transparent 66%);pointer-events:none}.room:after{content:"";position:absolute;right:-18px;top:-25px;width:100px;height:100px;border:1px solid #d9c18a22;border-radius:50%;box-shadow:0 0 0 13px #d9c18a09,0 0 0 27px #d9c18a06;pointer-events:none}.room:hover,.room:focus-visible{border-color:#c4a46b;transform:translateY(-3px);box-shadow:0 15px 35px #0006,0 0 20px #d4b16b18;outline:none}.room-icon{width:53px;height:53px;flex:0 0 53px;border:1px solid #668b86;border-radius:16px;background:linear-gradient(145deg,#315b5b,#1b3439);font-size:27px;color:#a9f0d9;box-shadow:0 0 23px #5ad9bd1f}.room[data-kind="lab"] .room-icon{border-color:#8878aa;background:linear-gradient(145deg,#51496b,#282b43);color:#d3b9ff}.room[data-kind="treasure"] .room-icon{border-color:#a48b56;background:linear-gradient(145deg,#65502d,#312719);color:#ffe0a0;box-shadow:0 0 22px #d5a94b25}.room[data-kind="boss"] .room-icon{border-color:#a54b56;background:linear-gradient(145deg,#6e303b,#321923);color:#ffacb2}.room-copy{position:relative;z-index:1}.room-copy strong{font-family:Georgia,"Yu Mincho",serif;font-size:16px;color:#f0e4d1}.room-copy small{font-size:11px;color:#b3c1c2;line-height:1.55}.room-arrow{position:absolute;right:13px;bottom:15px;color:#dfc58e;font-size:20px}.route-note{display:flex;align-items:center;gap:7px;border-top:1px solid #53617055;margin-top:15px;padding-top:12px;color:#aeb8ba;font-size:11px}.route-note>span{color:#e8c879}.route-note-right{margin-left:auto}.route-note-right b{color:#e8c879}
+.battle-layout{grid-template-columns:minmax(0,1.16fr) minmax(260px,.84fr);gap:14px}.enemy-panel{min-height:340px;border-radius:14px;background:radial-gradient(ellipse at 50% 38%,#793849 0,#402738 34%,#1d202d 69%,#111923 100%);border-color:#80505b;box-shadow:inset 0 0 45px #ff657a12,0 16px 36px #0006;position:relative}.enemy-panel:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 27px,#f3bd8a08 28px 29px),radial-gradient(ellipse at 50% 105%,#d88b6122,transparent 45%);pointer-events:none}.arena-caption{position:relative;z-index:1;display:flex;justify-content:space-between;color:#efb6b6;font-size:8px;letter-spacing:.18em}.enemy-art{height:210px;z-index:1}.enemy-beast{height:100%;width:min(100%,340px);overflow:visible;filter:drop-shadow(0 10px 22px #f45a7840)}.beast-tendrils{transform-origin:160px 120px;animation:beastSway 4.5s ease-in-out infinite alternate}@keyframes beastSway{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(-5px)}}.enemy-panel.boss{min-height:390px;background:radial-gradient(ellipse at 50% 38%,#9b3d59 0,#522438 37%,#1e202d 74%,#101722 100%)}.enemy-panel.boss .enemy-beast{transform:scale(1.18)}.enemy-title strong{font-family:Georgia,"Yu Mincho",serif;font-size:18px;color:#f5d6cf}.enemy-hpbar{height:9px;border:1px solid #9d6370;background:#2a1722}.enemy-hpbar i{background:linear-gradient(90deg,#e54e70,#ffad82);box-shadow:0 0 12px #ff687b88}.enemy-sub{color:#e6b2bd}.player-panel{background:linear-gradient(150deg,#1d3036,#101c27);border-color:#55746c}.molecule-pedestal{position:relative;border:1px solid #4b716a;border-radius:12px;padding:7px;background:radial-gradient(ellipse at 50% 100%,#5abf9a20,transparent 65%),#0a151d;box-shadow:inset 0 0 25px #6de7c10c}.pedestal-label{font-size:8px;letter-spacing:.18em;color:#a6d7c4;padding:3px 5px}.mini-molecule{background:transparent;border:0;height:145px}.mini-molecule svg{width:100%;height:100%}.stats-line{gap:6px}.stat-chip{background:#203a3b;border:1px solid #42645f;color:#c4e7d9}.action-btn{border-radius:10px;background:linear-gradient(160deg,#263d50,#182837);border-color:#63788a;box-shadow:0 5px 15px #0003}.action-btn.primary{background:linear-gradient(150deg,#347c68,#174238);border-color:#72b99b;box-shadow:0 5px 20px #1a9c7650}.action-btn.defend{background:linear-gradient(150deg,#465276,#252c46);border-color:#828cb7}.action-btn strong{font-family:Georgia,"Yu Mincho",serif;font-size:14px}.battle-log{background:#111c24;border-color:#59636c;color:#d4d2c8;box-shadow:inset 0 1px #ffffff08}
+.reward-chamber{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#58462b55,transparent 55%),linear-gradient(145deg,#272b32,#111b26);border-color:#806b4b}.reward-intro{display:flex;align-items:center;gap:14px;padding:9px 2px 18px;border-bottom:1px solid #a88b5933;margin-bottom:17px}.relic-chest{width:68px;height:60px;display:grid;place-items:center;position:relative;border:2px solid #c4a367;border-radius:9px;background:linear-gradient(150deg,#86663b,#38291b);box-shadow:0 0 28px #e5b85832,inset 0 0 18px #ffdf8a24;color:#ffe3a2;font-size:30px}.relic-chest:before{content:"";position:absolute;left:-3px;right:-3px;top:14px;height:9px;border-top:3px solid #d3b16f;border-bottom:2px solid #5b4024;background:#9a7843}.relic-chest i{position:absolute;width:8px;height:12px;top:25px;border:1px solid #f3d58d;background:#4d3a25}.reward-whisper{margin:0;color:#c7bca7;font-family:Georgia,"Yu Mincho",serif;font-size:14px}.reward-grid{gap:12px}.reward-card{position:relative;min-height:195px;border-radius:12px;border-color:#88734e;background:linear-gradient(155deg,#3c3429,#1c2630 75%);box-shadow:inset 0 1px #fff1,0 10px 22px #0003}.reward-card:after{content:"";position:absolute;right:-24px;top:-25px;width:90px;height:90px;border:1px solid #e6c47e22;border-radius:50%;box-shadow:0 0 0 12px #e6c47e08,0 0 0 24px #e6c47e05}.reward-card:hover,.reward-card:focus-visible{border-color:#f0d38d;box-shadow:0 0 25px #f0d38d22;transform:translateY(-4px)}.reward-symbol{background:linear-gradient(145deg,#574b37,#2b2c2b);border:1px solid #ad915e;color:#f3d38e;font-family:Georgia,serif;box-shadow:0 0 18px #e9c67a1b}.reward-card strong{font-family:Georgia,"Yu Mincho",serif;font-size:16px;color:#f0e0c3}.reward-card small{color:#bdc1bb}.reward-tag{color:#e4c783}
+.editor-panel{background:linear-gradient(145deg,#26333a,#121b23);border-color:#657063}.editor-top{background:linear-gradient(100deg,#34443f,#1c2a30);border-bottom:1px solid #78806a55}.editor-top h2{font-size:24px}.forge-strip{display:flex;align-items:center;gap:11px;padding:10px 17px;background:linear-gradient(90deg,#51432e,#282c2b 68%,#1a272d);border-bottom:1px solid #9b835b66}.forge-symbol{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#2b2922;border:1px solid #b39a67;color:#f0d59b;font-size:20px}.forge-strip strong{display:block;color:#ebd4a3;font-size:9px;letter-spacing:.18em}.forge-strip small{display:block;color:#c1c2b5;font-size:10px;margin-top:3px}.forge-sparks{margin-left:auto;color:#e8c77d;letter-spacing:.25em}.molecule-stage{position:relative;background:radial-gradient(ellipse at 50% 52%,#233d43,#101a22 74%);border-color:#78836e;box-shadow:inset 0 0 45px #74d6b414,0 7px 20px #0003}.molecule-stage:before{content:"";position:absolute;inset:10px;border:1px solid #d7bb7a16;border-radius:9px;pointer-events:none}.bond-line{stroke:#f3ead8;stroke-width:3.5;filter:drop-shadow(0 0 2px #d8f4e8)}.bond-line.secondary{stroke:#a9e2cf;stroke-width:2.8}.atom-label{fill:#f7efdf;filter:drop-shadow(0 0 5px #d6f5e8aa)}.atom-label.oxygen{fill:#ff9993}.atom-label.nitrogen{fill:#8bd3f1}.atom-label.fluorine{fill:#c3a6fa}.atom-hit.possible{stroke:#8ef0c1aa;fill:#7ee0c225;filter:drop-shadow(0 0 5px #7ee0c2)}.atom-hit.selected{stroke:#f2ce83;fill:#f2ce8325}.target-box{background:#182b2c;border-color:#648a79;box-shadow:inset 0 1px #ffffff0b}.target-box span{color:#9ce9cb}.main-btn{background:linear-gradient(145deg,#367e69,#174539);border-color:#81c5a5;box-shadow:0 5px 18px #0003}.ghost-btn{background:#26323c;border-color:#697783}.log-panel{background:#172b29;border-left-color:#a9d7a1;color:#c5e8d5}.result-panel{background:radial-gradient(ellipse at 50% 0,#53603b55,transparent 50%),linear-gradient(145deg,#26333a,#111c25)}.result-emblem{color:#e9cb88;text-shadow:0 0 28px #e8c47c77}.result-panel h2{font-size:29px}footer{color:#87908d;letter-spacing:.17em}
+@media(max-width:680px){.app{padding:9px 10px 28px}.brand-mark{width:41px;height:41px}.adventure-steps{gap:5px;padding:7px 8px;margin-bottom:12px}.adventure-steps b{width:11px}.adventure-steps span{font-size:9px;gap:4px}.adventure-steps span i{width:18px;height:18px}.map-banner{min-height:240px}.map-copy{padding:20px 17px 19px;max-width:86%}.map-copy strong{font-size:26px}.map-icon{font-size:26px;right:13px}.route{grid-template-columns:1fr;gap:8px}.room{min-height:105px;display:grid;grid-template-columns:53px 1fr;align-items:center;justify-content:initial;flex-direction:row;padding:11px 13px}.room-icon{grid-row:span 1}.room-copy strong{font-size:15px}.room-arrow{right:13px;bottom:auto;top:40px}.route-note{font-size:10px;line-height:1.5}.battle-layout{grid-template-columns:1fr}.enemy-panel{min-height:290px}.enemy-art{height:180px}.enemy-beast{width:min(100%,310px)}.player-panel{gap:9px}.reward-intro{padding-bottom:13px}.reward-grid{grid-template-columns:1fr}.reward-card{min-height:0;display:grid;grid-template-columns:48px 1fr;align-items:center;column-gap:10px;padding:12px}.reward-symbol{grid-row:span 2}.reward-card strong{align-self:end}.reward-card small{align-self:start}.reward-tag{grid-column:2;margin:0}.forge-strip{padding:8px 12px}.molecule-svg{height:270px}.editor-top{padding:14px 13px 10px}.editor-bottom{padding:0 13px 14px}.molecule-stage{margin:0 9px 10px;padding:4px}.info-row{margin-left:9px;margin-right:9px}}
 
-</style></head><body>
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="brand-mark">⌬</div><div><p class="eyebrow">THE REACTION DEPTHS</p><h1>MOLECULE ROGUE</h1><span class="brand-subtitle">A CHEMICAL DUNGEON CHRONICLE</span></div></div>
+  <div class="header-right"><span class="floor" id="floor-label">SECTOR 01</span><strong id="phase-label">DUNGEON ROUTE</strong></div>
+</header>
+<div class="hud" id="hud">
+  <div class="hud-item"><span class="hud-label">MOLECULAR FORMULA</span><span class="hud-value" id="hud-formula">C₄H₁₀</span></div>
+  <div class="hud-item"><span class="hud-label">MOLECULE / ATOMS</span><span class="hud-value" id="hud-atoms">4</span></div>
+  <div class="hud-item"><span class="hud-label">VITALITY</span><span class="hud-value"><span id="hud-hp">38</span><span style="color:var(--muted);font-size:11px"> / </span><span id="hud-maxhp" style="font-size:11px;color:var(--muted)">38</span></span><div class="hpbar"><i id="hud-hpbar"></i></div></div>
+</div>
+<nav class="adventure-steps" aria-label="冒険の進行"><span data-step="map" class="active"><i>Ⅰ</i> 探索</span><b></b><span data-step="battle"><i>Ⅱ</i> 戦闘</span><b></b><span data-step="reward"><i>Ⅲ</i> 発見</span><b></b><span data-step="editor"><i>Ⅳ</i> 錬成</span></nav>
 
-  <main class="app">
-    <header class="topbar">
-      <div><p class="eyebrow">CHEMISTRY ROGUELIKE</p><h1>MOLECULE ROGUE</h1></div>
-      <span class="version">prototype 0.1</span>
-    </header>
+<main>
+<section class="screen active" id="screen-map">
+  <div class="map-banner">
+    <svg class="ruin-art" viewBox="0 0 900 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="caveSky" x2="0" y2="1"><stop stop-color="#172c3c"/><stop offset=".56" stop-color="#182433"/><stop offset="1" stop-color="#080e16"/></linearGradient>
+        <linearGradient id="reactorGlass" x2=".8" y2="1"><stop stop-color="#b9fff0" stop-opacity=".88"/><stop offset=".35" stop-color="#55dfc0" stop-opacity=".45"/><stop offset="1" stop-color="#1b756c" stop-opacity=".1"/></linearGradient>
+        <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#c8a66a"/><stop offset="1" stop-color="#5c4935"/></linearGradient>
+        <radialGradient id="reactorGlow"><stop stop-color="#8dffe0" stop-opacity=".85"/><stop offset=".4" stop-color="#42c9b0" stop-opacity=".28"/><stop offset="1" stop-color="#42c9b0" stop-opacity="0"/></radialGradient>
+        <filter id="softGlow"><feGaussianBlur stdDeviation="15"/></filter>
+      </defs>
+      <rect width="900" height="390" fill="url(#caveSky)"/>
+      <path d="M0 0H900V100Q800 60 725 105T560 92T380 115T190 82T0 120Z" fill="#0b131d" opacity=".78"/>
+      <path d="M0 0L110 0 185 145 150 390H0ZM900 0H790L720 150 760 390H900Z" fill="#09121c"/>
+      <path d="M88 390V155Q90 45 190 45Q290 45 292 155V390" fill="none" stroke="#536477" stroke-width="20" opacity=".35"/>
+      <path d="M610 390V140Q610 35 720 35Q830 35 830 140V390" fill="none" stroke="#627182" stroke-width="18" opacity=".27"/>
+      <g opacity=".55" stroke="url(#brass)" fill="none" stroke-width="9"><path d="M0 115H130V170H205"/><path d="M900 95H790V155H715"/><path d="M45 225H180V275H310"/><path d="M860 220H755V275H620"/></g>
+      <ellipse cx="520" cy="190" rx="230" ry="170" fill="url(#reactorGlow)" filter="url(#softGlow)"/>
+      <g transform="translate(535 185)"><circle r="112" fill="none" stroke="#b69a67" stroke-width="7" opacity=".9"/><circle r="96" fill="none" stroke="#5b816f" stroke-width="3" stroke-dasharray="7 12"/><circle r="70" fill="url(#reactorGlass)" stroke="#8de9d1" stroke-width="3"/><path d="M-45 25Q-60 -28 -19 -52Q22 -73 44 -25Q62 12 23 42Q-15 59 -45 25Z" fill="#9affd9" opacity=".36"/><path d="M-112 0H-78M78 0H112M0 -112V-78M0 78V112" stroke="#d4bd86" stroke-width="9"/><circle r="13" fill="#d2fff2"/><circle r="5" fill="#fff"/></g>
+      <g fill="none" stroke="#a78e60" stroke-width="5" opacity=".7"><path d="M430 285V330H650V275"/><path d="M470 72V28H645V90"/><path d="M390 200H320V320H210"/></g>
+      <g fill="#d7b979" opacity=".8"><circle cx="430" cy="28" r="5"/><circle cx="645" cy="90" r="5"/><circle cx="210" cy="320" r="5"/></g>
+      <path d="M0 330Q160 290 320 330T640 325T900 310V390H0Z" fill="#080e16" opacity=".9"/>
+      <path d="M0 355L190 320 335 360 520 325 700 355 900 315" fill="none" stroke="#536675" stroke-width="3" opacity=".5"/>
+      <g fill="#80e4c8" opacity=".8"><circle cx="330" cy="90" r="2"/><circle cx="380" cy="52" r="3"/><circle cx="690" cy="185" r="2"/><circle cx="745" cy="250" r="3"/><circle cx="280" cy="250" r="2"/><circle cx="600" cy="48" r="2"/></g>
+      <g transform="translate(260 285)" fill="#070d14"><path d="M-9 0L-5-37 0-44 5-37 9 0Z"/><circle cy="-52" r="8"/><path d="M-17 0L-24 17H24L17 0Z"/></g>
+    </svg>
+    <div class="map-banner-shade"></div>
+    <div class="map-copy"><p class="eyebrow">THE REACTION DEPTHS · EXPEDITION 01</p><strong id="map-title">反応迷宮・第1層</strong><small id="map-subtitle">未知の反応炉から、かすかな光が漏れている。</small><span class="map-location"><i></i>未踏査区域 — 深度 001</span></div>
+    <div class="map-icon">⌬</div>
+  </div>
+  <div class="section-head"><div><p class="screen-kicker">CHOOSE YOUR PATH</p><h2>霧の向こうへ進む</h2><p class="lead">崩壊した研究都市の地下には、未知の反応領域が広がっている。道を選び、分子を育てながら最深部を目指せ。</p></div><span class="pill mint" id="room-progress">ROOM 0 / 3</span></div>
+  <div class="route" id="room-options"></div>
+  <div class="route-note"><span>✦</span> 通常区域を3つ突破すると、最深部の反応炉が開く。<span class="route-note-right">危険度 <b id="danger-level">Ⅰ</b></span></div>
+</section>
 
-    <section class="hero panel">
-      <div class="section-heading"><div><p class="eyebrow">YOUR MOLECULE</p><h2 id="molecule-name">ブタン</h2></div><span class="formula" id="formula">C₄H₁₀</span></div>
-      <p class="hint">編集したい炭素原子を選択してください。</p>
-      <div id="molecule-view" class="molecule-view" aria-label="分子構造"></div>
-      <div class="legend"><span><i class="dot carbon"></i> 炭素</span><span><i class="dot oxygen"></i> 酸素</span><span id="atom-count">4 atoms</span></div>
-    </section>
+<section class="screen" id="screen-battle">
+  <div class="section-head"><div><p class="screen-kicker">TURN BASED ENCOUNTER</p><h2 id="battle-heading">遭遇：ラジカル</h2><p class="lead" id="battle-description">不対電子を持つ不安定な敵が現れた。</p></div><span class="pill red">HOSTILE</span></div>
+  <div class="battle-layout">
+    <div class="panel enemy-panel" id="enemy-panel">
+      <div class="arena-caption"><span>HOSTILE LIFEFORM</span><span>✦ UNSTABLE</span></div>
+      <div class="enemy-art"><svg class="enemy-beast" viewBox="0 0 320 230" role="img" aria-label="ラジカルの怪物">
+        <defs><radialGradient id="beastCore"><stop stop-color="#ffd1ab"/><stop offset=".28" stop-color="#fa806f"/><stop offset=".7" stop-color="#a83254"/><stop offset="1" stop-color="#401d39"/></radialGradient><filter id="beastGlow"><feGaussianBlur stdDeviation="9"/></filter></defs>
+        <ellipse cx="160" cy="184" rx="112" ry="20" fill="#f35d7b" opacity=".2" filter="url(#beastGlow)"/>
+        <g class="beast-tendrils" fill="none" stroke="#c34d6c" stroke-width="12" stroke-linecap="round"><path d="M101 115Q48 87 37 37Q35 16 18 13"/><path d="M210 111Q265 72 270 32Q274 13 300 10"/><path d="M111 155Q59 175 52 207"/><path d="M207 157Q259 183 272 210"/><path d="M146 75Q125 39 143 15"/><path d="M180 74Q203 40 190 13"/></g>
+        <g fill="#ff9a9d"><circle cx="18" cy="13" r="6"/><circle cx="300" cy="10" r="6"/><circle cx="52" cy="207" r="5"/><circle cx="272" cy="210" r="5"/></g>
+        <path d="M160 37C207 37 244 77 238 126C233 174 198 192 160 190C117 192 82 166 81 123C78 76 113 38 160 37Z" fill="url(#beastCore)" stroke="#ff9a9c" stroke-width="3"/><path d="M110 84Q160 48 211 87L225 135Q190 176 130 157Q92 134 110 84Z" fill="#5a2045" opacity=".55"/>
+        <g fill="#ffe7c4"><ellipse cx="136" cy="112" rx="12" ry="17"/><ellipse cx="186" cy="112" rx="12" ry="17"/></g><g fill="#35142c"><ellipse cx="139" cy="114" rx="5" ry="10"/><ellipse cx="183" cy="114" rx="5" ry="10"/></g><path d="M143 148Q160 161 180 146" fill="none" stroke="#42162e" stroke-width="6" stroke-linecap="round"/>
+        <g fill="#ffd889" filter="url(#beastGlow)"><circle cx="70" cy="72" r="8"/><circle cx="245" cy="58" r="7"/><circle cx="88" cy="180" r="6"/><circle cx="236" cy="177" r="8"/></g><g fill="#ffc978"><circle cx="70" cy="72" r="3"/><circle cx="245" cy="58" r="3"/><circle cx="88" cy="180" r="2"/><circle cx="236" cy="177" r="3"/></g>
+      </svg></div>
+      <div class="enemy-details"><div class="enemy-title"><strong id="enemy-name">ラジカル</strong><span class="pill red">ENEMY</span></div><div class="enemy-hpbar"><i id="enemy-hpbar" style="width:100%"></i></div><div class="enemy-sub"><span id="enemy-hp">18</span> / <span id="enemy-maxhp">18</span> HP</div></div>
+    </div>
+    <div class="panel player-panel">
+      <div><p class="eyebrow">YOUR MOLECULE</p><h3 id="battle-molecule-name">ブタン</h3></div>
+      <div class="molecule-pedestal"><div class="pedestal-label">YOUR MOLECULAR FORM</div><div class="mini-molecule" id="battle-molecule"></div></div>
+      <div class="stats-line"><span class="stat-chip" id="battle-atk">ATK 5</span><span class="stat-chip" id="battle-trait">SYNERGY —</span></div>
+      <p class="lead" style="font-size:11px">通常攻撃で反応ゲージが増加。満タンになると構造反応を発動できる。</p>
+    </div>
+  </div>
+  <div class="battle-actions">
+    <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>反応ゲージ +1</small></button>
+    <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>次の被ダメージ軽減</small></button>
+    <button class="action-btn" id="btn-reaction" disabled><strong>⌬ 構造反応</strong><small id="reaction-cost">ゲージ 0 / 3</small></button>
+  </div>
+  <div class="battle-log" id="battle-log" role="status">敵がこちらをうかがっている。</div>
+</section>
 
-    <section class="panel editor">
-      <div class="section-heading"><div><p class="eyebrow">MOLECULAR EDITOR</p><h2>構造を成長させる</h2></div><span class="step" id="step-count">STEP 1</span></div>
-      <p class="hint" id="selection-hint">原子を選ぶと、実行できる変換が表示されます。</p>
-      <div id="actions" class="actions"><p class="empty">まず分子の炭素原子を選択してください。</p></div>
-      <p class="message" id="message" role="status">小さな分子から冒険を始めよう。</p>
-      <button class="secondary reset" id="reset">最初の分子に戻す</button>
-    </section>
+<section class="screen" id="screen-reward">
+  <div class="panel reward-chamber">
+    <div class="reward-intro"><div class="relic-chest"><span>✧</span><i></i></div><div><p class="screen-kicker">RELIC VAULT · POST ENCOUNTER</p><p class="reward-whisper">戦利品の封印が解けた。新たな構造を選べ。</p></div></div>
+    <div class="section-head"><div><p class="screen-kicker">POST-ENCOUNTER / REWARD</p><h2 id="reward-title">反応素材を発見</h2><p class="lead" id="reward-lead">獲得する構造変換を1つ選択してください。次の画面で分子の接続位置を指定します。</p></div><span class="pill gold">CHOOSE 1</span></div>
+    <div class="reward-grid" id="reward-options"></div>
+  </div>
+</section>
 
-    <section class="stats-grid">
-      <article class="panel stat"><p class="eyebrow">HP</p><strong id="hp">36</strong><small>分子の耐久力</small></article>
-      <article class="panel stat"><p class="eyebrow">ATTACK</p><strong id="attack">9</strong><small>基礎攻撃力</small></article>
-      <article class="panel stat"><p class="eyebrow">TRAIT</p><strong id="trait">—</strong><small>構造シナジー</small></article>
-    </section>
+<section class="screen" id="screen-editor">
+  <div class="panel editor-panel">
+    <div class="editor-top">
+      <div class="section-head"><div><p class="screen-kicker">MOLECULAR MODIFICATION</p><h2>分子構造を編集する</h2><p class="lead" id="editor-lead">構造式上の原子を選択してください。</p></div><span class="pill mint" id="reagent-pill">REAGENT</span></div>
+    </div>
+    <div class="forge-strip"><span class="forge-symbol">⚗</span><div><strong>THE ALCHEMICAL FORGE</strong><small>反応試薬を構造へ刻み込む</small></div><span class="forge-sparks">✦ ✧ ✦</span></div>
+    <div class="molecule-stage">
+      <svg id="editor-molecule" class="molecule-svg" role="img" aria-label="分子構造式"></svg>
+      <div class="structure-caption"><span>骨格式：炭素は頂点・端点で表記</span><span id="selected-label">未選択</span></div>
+    </div>
+    <div class="info-row">
+      <div class="info-cell"><small>FORMULA</small><strong id="edit-formula">C₄H₁₀</strong></div>
+      <div class="info-cell"><small>CARBON</small><strong id="edit-carbon">4</strong></div>
+      <div class="info-cell"><small>UNSAT.</small><strong id="edit-unsat">0</strong></div>
+      <div class="info-cell"><small>SYNERGY</small><strong id="edit-synergy">—</strong></div>
+    </div>
+    <div class="editor-bottom">
+      <div class="target-box"><strong id="target-instruction">炭素原子を選択</strong><span id="target-status">接続候補を表示中</span></div>
+      <p class="editor-help" id="editor-help">緑色の輪が付いた炭素は、この変換を受け入れられます。化学的に接続できる位置だけを選択できます。</p>
+      <div class="editor-actions"><button class="main-btn" id="btn-apply" disabled>この位置に導入</button><button class="ghost-btn" id="btn-clear">選択をクリア</button></div>
+      <div class="log-panel" id="editor-log">報酬で獲得した変換を分子に組み込もう。</div>
+      <button class="main-btn full" id="btn-finish-edit" hidden>改造完了 → ダンジョンへ戻る</button>
+      <button class="ghost-btn full" id="btn-skip-edit" style="margin-top:8px">今回は導入せず戻る</button>
+    </div>
+  </div>
+</section>
 
-    <section class="panel battle">
-      <div class="section-heading"><div><p class="eyebrow">ENCOUNTER</p><h2>ラジカルの影</h2></div><span class="enemy-tag">ENEMY</span></div>
-      <div class="enemy-row"><div class="enemy-icon">✳</div><div class="enemy-info"><strong>不安定ラジカル</strong><small>分子の成長を阻む敵</small></div><div class="enemy-hp"><span>HP</span><strong>18</strong></div></div>
-      <p class="hint">バトル機能は次の開発段階で接続します。まずは分子編集を試してください。</p>
-    </section>
-    <footer>MOLECULE ROGUE · A tiny molecule, a long adventure.</footer>
-  </main>
-  
+<section class="screen" id="screen-dead">
+  <div class="panel result-panel"><div class="result-emblem" style="color:var(--red)">✕</div><p class="screen-kicker">MOLECULAR COLLAPSE</p><h2>分子構造が崩壊した</h2><p class="lead">今回の探索はここで終了。作り上げた分子は図鑑に記録される（図鑑機能は今後追加）。</p><div class="result-structure" id="dead-structure"></div><button class="main-btn full" id="btn-restart">新しい探索を始める</button></div>
+</section>
+<section class="screen" id="screen-win">
+  <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">分子を成長させ、最後の敵を撃破した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
+</section>
+</main>
+<footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
+</div>
+
 <script>
-// Minimal molecular graph and a deliberately small set of validated transformations.
-function createStartingMolecule(){
-  const atoms=[0,1,2,3].map((id)=>({id,element:"C",substituent:null}));
-  return {atoms,bonds:[[0,1],[1,2],[2,3]],nextId:4};
+"use strict";
+
+/* ---------- Molecular graph ---------- */
+const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1};
+let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
+let roomsCleared=0, playerHP=38, maxHP=38, reactionGauge=0, guarding=false;
+let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
+
+function startingMolecule(){
+  const atoms=[
+    {id:0,el:"C",x:100,y:130},
+    {id:1,el:"C",x:155,y:98},
+    {id:2,el:"C",x:210,y:130},
+    {id:3,el:"C",x:265,y:98}
+  ];
+  return {atoms,bonds:[{a:0,b:1,order:1},{a:1,b:2,order:1},{a:2,b:3,order:1}],nextId:4};
 }
-function neighbors(molecule,id){return molecule.bonds.filter(([a,b])=>a===id||b===id).map(([a,b])=>a===id?b:a)}
-function bondOrderSum(molecule,id){return neighbors(molecule,id).length}
-function validate(molecule){
-  return molecule.atoms.every(atom=>{
-    const used=bondOrderSum(molecule,atom.id)+(atom.substituent==="OH"?1:0);
-    return atom.element==="C"?used<=4:used<=2;
+function cloneMolecule(m){return JSON.parse(JSON.stringify(m))}
+function atomById(id){return molecule.atoms.find(a=>a.id===id)}
+function bondUsage(id,m=molecule){return m.bonds.filter(b=>b.a===id||b.b===id).reduce((s,b)=>s+b.order,0)}
+function atomHydrogens(id,m=molecule){const a=m.atoms.find(x=>x.id===id);return (ELEMENT_VALENCE[a.el]||0)-bondUsage(id,m)}
+function getNeighbors(id,m=molecule){return m.bonds.filter(b=>b.a===id||b.b===id).map(b=>b.a===id?b.b:b.a)}
+function isCarbonAvailable(id){const a=atomById(id);return !!a&&a.el==="C"&&atomHydrogens(id)>0}
+function isBondAvailable(index){const b=molecule.bonds[index];if(!b||b.order!==1)return false;const a=atomById(b.a),c=atomById(b.b);return a.el==="C"&&c.el==="C"&&bondUsage(a.id)<4&&bondUsage(c.id)<4}
+function pathDistance(start,end,m=molecule){
+  const q=[[start,0]],seen=new Set([start]);
+  while(q.length){const [id,d]=q.shift();if(id===end)return d;for(const n of getNeighbors(id,m)){if(!seen.has(n)){seen.add(n);q.push([n,d+1])}}}
+  return Infinity;
+}
+function canCloseRing(a,b){
+  if(a===b)return false;
+  const aa=atomById(a),bb=atomById(b);
+  return aa?.el==="C"&&bb?.el==="C"&&bondUsage(a)<4&&bondUsage(b)<4&&pathDistance(a,b)>=3;
+}
+function validateGraph(m){
+  const ids=new Set(m.atoms.map(a=>a.id));
+  if(ids.size!==m.atoms.length)return false;
+  if(m.bonds.some(b=>!ids.has(b.a)||!ids.has(b.b)||b.a===b.b||![1,2].includes(b.order)))return false;
+  for(const a of m.atoms){if(!(a.el in ELEMENT_VALENCE)||bondUsage(a.id,m)>ELEMENT_VALENCE[a.el])return false}
+  return true;
+}
+function formulaCounts(m=molecule){
+  const counts={C:0,H:0,O:0,N:0,F:0};
+  for(const a of m.atoms){counts[a.el]++;counts.H+=ELEMENT_VALENCE[a.el]-bondUsage(a.id,m)}
+  return counts;
+}
+function subscript(s){return String(s).replace(/[0-9]/g,n=>"₀₁₂₃₄₅₆₇₈₉"[Number(n)])}
+function molecularFormula(m=molecule){
+  const c=formulaCounts(m),parts=[];
+  ["C","H","N","O","F"].forEach(e=>{if(c[e])parts.push(e+(c[e]===1?"":c[e]))});
+  return subscript(parts.join(""));
+}
+function graphStats(m=molecule){
+  const counts=formulaCounts(m),carbon=counts.C,oxygen=counts.O,nitrogen=counts.N,fluorine=counts.F;
+  const doubles=m.bonds.filter(b=>b.order===2).length;
+  const components=m.atoms.length?1:0;
+  const rings=Math.max(0,m.bonds.length-m.atoms.length+components);
+  const branches=m.atoms.filter(a=>a.el==="C"&&getNeighbors(a.id,m).length>=3).length;
+  // Game-only evaluation. This is not a prediction of physical or biological properties.
+  let synergy="—",bonus=0;
+  if(nitrogen>=1&&doubles>=1){synergy="N / π";bonus+=3}
+  if(oxygen>=2){synergy=synergy==="—"?"多点OH":synergy+" + OH";bonus+=2}
+  if(rings>=1){synergy=synergy==="—"?"環状コア":synergy+" + 環";bonus+=2}
+  if(fluorine>=2){synergy=synergy==="—"?"Fクラスター":synergy+" + F";bonus+=2}
+  const attack=3+Math.floor(carbon*.55)+doubles*2+nitrogen*2+fluorine+branches+bonus;
+  const hp=30+carbon*2+oxygen*2+nitrogen;
+  return {carbon,oxygen,nitrogen,fluorine,doubles,rings,branches,attack,hp,synergy,bonus};
+}
+function angleDistance(a,b){let d=Math.abs(a-b)%360;return Math.min(d,360-d)}
+function candidatePosition(id,m=molecule){
+  const a=m.atoms.find(x=>x.id===id),neighbors=getNeighbors(id,m);
+  const vectors=neighbors.map(n=>{const p=m.atoms.find(x=>x.id===n);return (Math.atan2(p.y-a.y,p.x-a.x)*180/Math.PI+360)%360});
+  let best=null,bestScore=Infinity;
+  for(let deg=0;deg<360;deg+=15){
+    let score=0;
+    for(const v of vectors)score+=Math.abs(angleDistance(deg,v)-120);
+    const x=a.x+55*Math.cos(deg*Math.PI/180),y=a.y+55*Math.sin(deg*Math.PI/180);
+    let collision=0;
+    for(const p of m.atoms){if(p.id!==id){const d=Math.hypot(x-p.x,y-p.y);if(d<36)collision+=(36-d)*5}}
+    score+=collision;
+    if(score<bestScore){bestScore=score;best={x,y}}
+  }
+  return best;
+}
+function attachAtom(target,element){
+  if(!isCarbonAvailable(target))return false;
+  const pos=candidatePosition(target),next=cloneMolecule(molecule),id=next.nextId++;
+  next.atoms.push({id,el:element,x:pos.x,y:pos.y});
+  next.bonds.push({a:target,b:id,order:1});
+  if(!validateGraph(next))return false;
+  molecule=next;return true;
+}
+function extendCarbon(target){return attachAtom(target,"C")}
+function addHetero(target,element){return attachAtom(target,element)}
+function upgradeBond(index){
+  const b=molecule.bonds[index];if(!isBondAvailable(index))return false;
+  const next=cloneMolecule(molecule);next.bonds[index].order=2;
+  if(!validateGraph(next))return false;molecule=next;return true;
+}
+function closeRing(a,b){
+  if(!canCloseRing(a,b))return false;
+  const next=cloneMolecule(molecule);next.bonds.push({a,b,order:1});
+  if(!validateGraph(next))return false;molecule=next;return true;
+}
+
+/* ---------- Skeletal formula renderer ---------- */
+function svgMarkup(m,opts={}){
+  const {interactive=false,selectable=true}=opts;
+  const xs=m.atoms.map(a=>a.x),ys=m.atoms.map(a=>a.y);
+  const minX=Math.min(...xs)-48,maxX=Math.max(...xs)+48,minY=Math.min(...ys)-48,maxY=Math.max(...ys)+48;
+  const w=Math.max(340,maxX-minX),h=Math.max(190,maxY-minY);
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${w} ${h}" preserveAspectRatio="xMidYMid meet">`;
+  s+=`<defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  m.bonds.forEach((b,i)=>{
+    const a=m.atoms.find(x=>x.id===b.a),c=m.atoms.find(x=>x.id===b.b);
+    const dx=c.x-a.x,dy=c.y-a.y,len=Math.hypot(dx,dy)||1,ox=-dy/len*4,oy=dx/len*4;
+    s+=`<line class="bond-line" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`;
+    if(b.order===2)s+=`<line class="bond-line secondary" x1="${a.x+ox}" y1="${a.y+oy}" x2="${c.x+ox}" y2="${c.y+oy}"/>`;
+    if(interactive)s+=`<line class="bond-hit ${selectedBond===i?'selected':''}" data-bond="${i}" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`;
+  });
+  m.atoms.forEach(a=>{
+    const selected=interactive&&(selectedAtom===a.id||selectedRingAtoms.includes(a.id));
+    const allowed=interactive&&reward&&((reward.type==="ring"&&a.el==="C"&&bondUsage(a.id)<4)||(reward.type==="double"?false:isCarbonAvailable(a.id)));
+    if(a.el==="C"){
+      if(selected)s+=`<circle cx="${a.x}" cy="${a.y}" r="13" fill="#f1c87520" stroke="#f1c875" stroke-width="2.8" filter="url(#glow)"/>`;
+      else if(allowed)s+=`<circle cx="${a.x}" cy="${a.y}" r="10" fill="#63e2bd12" stroke="#63e2bd88" stroke-width="1.8"/>`;
+    }else{
+      const label=a.el==="O"?(atomHydrogens(a.id,m)===1?"OH":"O"):a.el==="N"?(atomHydrogens(a.id,m)===2?"NH₂":atomHydrogens(a.id,m)===1?"NH":"N"):"F";
+      const cls=a.el==="O"?"oxygen":a.el==="N"?"nitrogen":"fluorine";
+      s+=`<text class="atom-label ${cls}" x="${a.x}" y="${a.y}">${label}</text>`;
+      if(selected)s+=`<circle cx="${a.x}" cy="${a.y}" r="15" fill="none" stroke="#f1c875" stroke-width="2"/>`;
+    }
+    if(interactive&&selectable)s+=`<circle class="atom-hit ${allowed?'possible':''} ${selected?'selected':''}" data-atom="${a.id}" cx="${a.x}" cy="${a.y}" r="19"/>`;
+  });
+  s+="</svg>";return s;
+}
+function renderMolecule(target,m,interactive=false){
+  target.innerHTML=svgMarkup(m,{interactive});
+  if(interactive){
+    target.querySelectorAll("[data-atom]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();selectAtom(Number(el.dataset.atom))}));
+    target.querySelectorAll("[data-bond]").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();selectBond(Number(el.dataset.bond))}));
+  }
+}
+
+/* ---------- Screen and HUD ---------- */
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
+  const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
+  $("phase-label").textContent=labels[name]||"";
+  document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
+  $("floor-label").textContent=`SECTOR ${String(Math.min(roomsCleared+1,4)).padStart(2,"0")}`;
+  updateHud();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function $(id){return document.getElementById(id)}
+function updateHud(){
+  const st=graphStats();
+  $("hud-formula").textContent=molecularFormula();
+  $("hud-atoms").textContent=molecule.atoms.length;
+  $("hud-hp").textContent=Math.max(0,playerHP);
+  $("hud-maxhp").textContent=maxHP;
+  $("hud-hpbar").style.width=`${Math.max(0,playerHP)/maxHP*100}%`;
+}
+function updateMap(){
+  $("map-title").textContent=roomsCleared>=3?"反応迷宮・最深部":"反応迷宮・第"+(roomsCleared+1)+"層";
+  $("map-subtitle").textContent=roomsCleared>=3?"最後の敵が待ち受けている。":"進む部屋を選択してください。";
+  const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ"][Math.min(roomsCleared,3)];
+  $("room-progress").textContent=`ROOM ${roomsCleared} / 3`;
+  const root=$("room-options");root.innerHTML="";
+  const rooms=roomsCleared>=3?[
+    {kind:"boss",icon:"♛",name:"最深部：反応炉",desc:"迷宮の主との決戦。撃破すれば探索クリア。"}
+  ]:[
+    {kind:"battle",icon:"✳",name:"遭遇戦：ラジカル",desc:"敵とターン制バトル。勝利すると構造変換を獲得。"},
+    {kind:"lab",icon:"⌬",name:"研究室",desc:"敵はいない。反応試薬を1つ選び、分子を改造する。"},
+    {kind:"treasure",icon:"◇",name:"隔離保管庫",desc:"宝箱から珍しい構造変換を発見する。"}
+  ];
+  rooms.forEach(r=>{
+    const b=document.createElement("button");b.className="room";b.dataset.kind=r.kind;
+    b.innerHTML=`<span class="room-icon">${r.icon}</span><span class="room-copy"><strong>${r.name}</strong><small>${r.desc}</small></span><span class="room-arrow">›</span>`;
+    b.addEventListener("click",()=>enterRoom(r.kind));root.append(b);
   });
 }
-function formula(molecule){
-  const c=molecule.atoms.filter(a=>a.element==="C").length;
-  const o=molecule.atoms.filter(a=>a.element==="O").length+(molecule.atoms.filter(a=>a.substituent==="OH").length);
-  // All supported structures are neutral, saturated, acyclic alcohols/alkanes.
-  const h=2*c+2-o;
-  return `C${c}H${h}${o?`O${o}`:""}`;
-}
-function addCarbon(molecule,id){
-  const ns=neighbors(molecule,id);
-  if(ns.length!==1||molecule.atoms.find(a=>a.id===id)?.element!=="C") return null;
-  const copy=structuredClone(molecule),newId=copy.nextId++;
-  copy.atoms.push({id:newId,element:"C",substituent:null});copy.bonds.push([id,newId]);
-  return validate(copy)?copy:null;
-}
-function addMethylBranch(molecule,id){
-  const ns=neighbors(molecule,id);
-  if(ns.length!==2||molecule.atoms.find(a=>a.id===id)?.element!=="C") return null;
-  const copy=structuredClone(molecule),newId=copy.nextId++;
-  copy.atoms.push({id:newId,element:"C",substituent:null});copy.bonds.push([id,newId]);
-  return validate(copy)?copy:null;
-}
-function addHydroxyl(molecule,id){
-  const atom=molecule.atoms.find(a=>a.id===id),ns=neighbors(molecule,id);
-  if(!atom||atom.element!=="C"||atom.substituent||ns.length!==1) return null;
-  const copy=structuredClone(molecule);copy.atoms.find(a=>a.id===id).substituent="OH";
-  return validate(copy)?copy:null;
-}
-function stats(molecule){
-  const c=molecule.atoms.filter(a=>a.element==="C").length;
-  const oh=molecule.atoms.filter(a=>a.substituent==="OH").length;
-  return {hp:20+c*4,attack:5+c+oh*2,trait:oh?"ヒドロキシ基":"—"};
-}
-function atomLabel(molecule,id){
-  const a=molecule.atoms.find(x=>x.id===id);
-  if(a.substituent==="OH") return "CH₂OH";
-  const n=neighbors(molecule,id).length;
-  return n===1?"CH₃":n===2?"CH₂":"CH";
-}
 
-
-function renderMolecule(molecule,selected,onSelect,container){
-  container.innerHTML="";
-  // The first playable editor displays the carbon backbone as selectable atom chips.
-  const ordered=[...molecule.atoms].sort((a,b)=>a.id-b.id);
-  ordered.forEach((atom,index)=>{
-    const wrap=document.createElement("div");wrap.className="atom-wrap";
-    if(index){const bond=document.createElement("span");bond.className="bond";wrap.append(bond)}
-    const button=document.createElement("button");button.className="atom"+(selected===atom.id?" selected":"")+(atom.substituent?" oxygen":"");
-    button.textContent=atom.element==="C"?"C":"O";button.type="button";button.setAttribute("aria-label",`原子 ${atom.id+1} を選択`);
-    const small=document.createElement("small");small.textContent=atom.substituent?"OH":`#${atom.id+1}`;button.append(small);
-    button.addEventListener("click",()=>onSelect(atom.id));wrap.append(button);container.append(wrap);
+/* ---------- Roguelike flow ---------- */
+const rewardPool=[
+ {type:"carbon",name:"メチル基導入",symbol:"–CH₃",desc:"炭素–炭素結合を1本追加。分子骨格を成長させる。",tag:"SKELETON"},
+ {type:"oh",name:"ヒドロキシ化",symbol:"–OH",desc:"炭素に酸素を1つ接続。回復系のシナジー候補。",tag:"FUNCTIONAL GROUP"},
+ {type:"nh2",name:"アミノ化",symbol:"–NH₂",desc:"炭素に窒素を1つ接続。攻撃系のシナジー候補。",tag:"FUNCTIONAL GROUP"},
+ {type:"f",name:"フッ素化",symbol:"–F",desc:"炭素にフッ素を1つ接続。防御系のシナジー候補。",tag:"FUNCTIONAL GROUP"},
+ {type:"double",name:"不飽和化",symbol:"C=C",desc:"既存の炭素–炭素単結合を二重結合に変換。",tag:"BOND EDIT"},
+ {type:"ring",name:"環化",symbol:"○",desc:"離れた炭素同士を結合し、環構造を形成する。",tag:"SKELETON"}
+];
+function randomRewards(){
+  const pool=[...rewardPool],out=[];
+  while(out.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);out.push(pool.splice(i,1)[0])}
+  return out;
+}
+function enterRoom(kind){
+  currentRoom=kind;
+  if(kind==="battle"||kind==="boss"){startBattle(kind==="boss");return}
+  if(kind==="lab"){
+    playerHP=Math.min(maxHP,playerHP+6);
+    $("reward-title").textContent="研究室：反応試薬を調達";
+    $("reward-lead").textContent="HPを少し回復した。研究室の試薬から1つ選び、構造編集を行おう。";
+  }else{
+    $("reward-title").textContent="隔離保管庫：報酬を発見";
+    $("reward-lead").textContent="保管されていた試薬を1つ選択。分子の成長に使える。";
+  }
+  showRewards(randomRewards());
+}
+function showRewards(cards){
+  const root=$("reward-options");root.innerHTML="";
+  cards.forEach(card=>{
+    const b=document.createElement("button");b.className="reward-card";
+    b.innerHTML=`<span class="reward-symbol">${card.symbol}</span><strong>${card.name}</strong><small>${card.desc}</small><span class="reward-tag">${card.tag}</span>`;
+    b.addEventListener("click",()=>{reward=card;openEditor()});root.append(b);
   });
+  showScreen("reward");
 }
-function availableActions(molecule,id){
-  if(id===null)return [];
-  const ns=neighbors(molecule,id),actions=[];
-  if(ns.length===1)actions.push({key:"extend",title:"炭素鎖を延長",desc:"選択した末端に炭素を1つ追加",run:()=>addCarbon(molecule,id)});
-  if(ns.length===2)actions.push({key:"branch",title:"メチル分岐を追加",desc:"選択した炭素に枝を1つ追加",run:()=>addMethylBranch(molecule,id)});
-  if(ns.length===1&&!molecule.atoms.find(a=>a.id===id).substituent)actions.push({key:"oh",title:"OH（ヒドロキシ基）を追加",desc:"末端炭素の水素1つをOHに置換",run:()=>addHydroxyl(molecule,id)});
-  return actions;
+function startBattle(boss=false){
+  isBoss=boss;
+  $("enemy-panel").classList.toggle("boss",boss);
+  const st=graphStats(),level=roomsCleared+1;
+  enemy={name:boss?"迷宮の主・ポリラジカル":"不安定ラジカル",maxHp:boss?42+st.carbon*2:16+level*4,hp:boss?42+st.carbon*2:16+level*4,damage:boss?6:3+Math.floor(level/2)};
+  reactionGauge=0;guarding=false;
+  $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":"遭遇：ラジカル";
+  $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":"不対電子を持つ不安定な敵が現れた。";
+  $("enemy-name").textContent=enemy.name;
+  $("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
+  $("enemy-hpbar").style.width="100%";
+  $("battle-log").textContent="敵がこちらをうかがっている。行動を選択しよう。";
+  renderMolecule($("battle-molecule"),molecule,false);
+  $("battle-molecule-name").textContent=graphStats().carbon+"炭素分子 · "+molecularFormula();
+  $("battle-atk").textContent="ATK "+graphStats().attack;
+  $("battle-trait").textContent="SYNERGY "+graphStats().synergy;
+  updateReactionButton();showScreen("battle");
+}
+function updateReactionButton(){
+  $("reaction-cost").textContent=`ゲージ ${reactionGauge} / 3`;
+  $("btn-reaction").disabled=reactionGauge<3;
+}
+function enemyTurn(){
+  if(enemy.hp<=0)return;
+  const raw=enemy.damage,damage=guarding?Math.max(1,Math.ceil(raw*.25)):raw;
+  guarding=false;playerHP=Math.max(0,playerHP-damage);
+  $("battle-log").textContent+=` 敵の反撃！ ${damage} ダメージを受けた。`;
+  updateHud();
+  if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);showScreen("dead")}
+}
+function playerAction(kind){
+  if(!enemy||enemy.hp<=0||playerHP<=0)return;
+  const st=graphStats();let msg="";
+  if(kind==="attack"){
+    const damage=2+st.attack+Math.floor(Math.random()*3);
+    enemy.hp=Math.max(0,enemy.hp-damage);reactionGauge=Math.min(3,reactionGauge+1);
+    msg=`通常攻撃！ ${damage} ダメージ。反応ゲージが ${reactionGauge}/3 になった。`;
+  }else if(kind==="guard"){
+    guarding=true;reactionGauge=Math.min(3,reactionGauge+1);
+    msg="防御態勢を取った。次の反撃ダメージを軽減する。";
+  }else if(kind==="reaction"&&reactionGauge>=3){
+    const damage=8+st.attack+st.bonus*2;enemy.hp=Math.max(0,enemy.hp-damage);reactionGauge=0;
+    msg=`構造反応が発動！ ${damage} ダメージ！`;
+  }else return;
+  $("enemy-hp").textContent=enemy.hp;$("enemy-hpbar").style.width=`${enemy.hp/enemy.maxHp*100}%`;
+  $("battle-log").textContent=msg;
+  updateReactionButton();
+  if(enemy.hp<=0){
+    $("battle-log").textContent+=" 敵を撃破した！";
+    setTimeout(()=>battleVictory(),450);return;
+  }
+  enemyTurn();updateReactionButton();
+}
+function battleVictory(){
+  if(isBoss){
+    renderMolecule($("win-structure"),molecule,false);
+    $("win-formula").textContent=molecularFormula();
+    showScreen("win");
+  }else{
+    $("reward-title").textContent="敵を撃破！構造変換を獲得";
+    $("reward-lead").textContent="戦闘報酬から1つ選ぼう。次の編集画面で分子構造式に直接追加する。";
+    showRewards(randomRewards());
+  }
 }
 
-
-
-let molecule=createStartingMolecule(),selected=0,steps=0;
-const $=id=>document.getElementById(id);
-function render(){
-  $("molecule-name").textContent=molecule.atoms.some(a=>a.substituent==="OH")?"アルコール分子":molecule.atoms.length===4?"ブタン":`${molecule.atoms.length}個の炭素を持つ分子`;
-  const f=formula(molecule).replace(/([0-9]+)/g,m=>["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"][Number(m)]??m);
-  $("formula").textContent=f;$("atom-count").textContent=`${molecule.atoms.length} carbon atoms`;
-  renderMolecule(molecule,selected,id=>{selected=id;render()},$("molecule-view"));
-  const atom=molecule.atoms.find(a=>a.id===selected);
-  $("selection-hint").textContent=atom?`選択中：炭素 #${selected+1}（${atomLabel(molecule,selected)}）`:"原子を選択してください。";
-  const area=$("actions");area.innerHTML="";
-  const actions=availableActions(molecule,selected);
-  if(!actions.length){area.innerHTML='<p class="empty">この原子に実行できる変換はありません。別の原子を選んでください。</p>'}
-  actions.forEach(action=>{const button=document.createElement("button");button.className="action";button.innerHTML=`<strong>${action.title}</strong><small>${action.desc}</small>`;button.addEventListener("click",()=>{const next=action.run();if(!next){$("message").textContent="この変換は現在の構造には適用できません。";return}molecule=next;steps++;$("message").textContent=`変換成功：${action.title}。分子が成長しました。`;render()});area.append(button)});
-  const s=stats(molecule);$("hp").textContent=s.hp;$("attack").textContent=s.attack;$("trait").textContent=s.trait;$("step-count").textContent=`STEP ${steps+1}`;
+/* ---------- Molecular editor ---------- */
+function openEditor(){
+  selectedAtom=null;selectedBond=null;selectedRingAtoms=[];editApplied=false;
+  $("reagent-pill").textContent=reward.symbol;
+  $("editor-lead").textContent=`獲得した変換：${reward.name}。構造式上で接続位置を選択してください。`;
+  $("editor-log").textContent=reward.desc;
+  $("btn-finish-edit").hidden=true;$("btn-apply").hidden=false;$("btn-skip-edit").hidden=false;
+  const instructions={
+    carbon:"炭素原子を1つ選択すると、その位置に炭素を追加する。",
+    oh:"水素を持つ炭素を選択し、OHを導入する。",
+    nh2:"水素を持つ炭素を選択し、NH₂を導入する。",
+    f:"水素を持つ炭素を選択し、Fを導入する。",
+    double:"二重結合にしたいC–C単結合をタップする。",
+    ring:"環を閉じる最初の炭素を選択し、次に離れた炭素を選択する。"
+  };
+  $("target-instruction").textContent=instructions[reward.type];
+  $("target-status").textContent="候補位置を選択";
+  $("editor-help").textContent=reward.type==="double"?"緑色の線が選択可能なC–C単結合です。タップして選んでください。":reward.type==="ring"?"炭素を2つ選択します。3本以上の結合を隔てた位置同士を環化できます。": "緑色の輪が付いた炭素を選択できます。実行すると原子と結合が構造式に追加されます。";
+  renderEditor();showScreen("editor");
 }
-$("reset").addEventListener("click",()=>{molecule=createStartingMolecule();selected=0;steps=0;$("message").textContent="ブタンに戻りました。もう一度成長させよう。";render()});
-render();
+function selectAtom(id){
+  const a=atomById(id);if(!a)return;
+  if(reward.type==="ring"){
+    if(selectedRingAtoms.length===0){if(a.el!=="C"||bondUsage(id)>=4){$("target-status").textContent="この炭素には結合できません";return}selectedRingAtoms=[id];$("target-status").textContent="2つ目の炭素を選択";}
+    else if(selectedRingAtoms[0]===id){selectedRingAtoms=[];$("target-status").textContent="選択を解除";}
+    else if(canCloseRing(selectedRingAtoms[0],id)){selectedRingAtoms=[selectedRingAtoms[0],id];$("target-status").textContent="環化可能";}
+    else{$("target-status").textContent="この2点は環化できません";}
+  }else{
+    selectedAtom=id;selectedBond=null;
+    $("target-status").textContent=isCarbonAvailable(id)?"接続可能":"この炭素には水素がありません";
+  }
+  renderEditor();
+}
+function selectBond(index){
+  if(reward.type!=="double")return;
+  selectedBond=index;selectedAtom=null;
+  $("target-status").textContent=isBondAvailable(index)?"二重結合化できます":"この結合は変更できません";
+  renderEditor();
+}
+function canApply(){
+  if(!reward)return false;
+  if(reward.type==="double")return selectedBond!==null&&isBondAvailable(selectedBond);
+  if(reward.type==="ring")return selectedRingAtoms.length===2&&canCloseRing(...selectedRingAtoms);
+  return selectedAtom!==null&&isCarbonAvailable(selectedAtom);
+}
+function renderEditor(){
+  renderMolecule($("editor-molecule"),molecule,true);
+  const stats=graphStats();
+  $("edit-formula").textContent=molecularFormula();$("edit-carbon").textContent=stats.carbon;$("edit-unsat").textContent=stats.doubles;$("edit-synergy").textContent=stats.synergy;
+  $("selected-label").textContent=selectedAtom!==null?`C #${selectedAtom+1}`:selectedBond!==null?`BOND #${selectedBond+1}`:selectedRingAtoms.length?`C #${selectedRingAtoms.map(x=>x+1).join(" → ")}`:"未選択";
+  $("btn-apply").disabled=!canApply()||editApplied;
+  if(reward.type==="double"&&selectedBond!==null){$("target-status").textContent=isBondAvailable(selectedBond)?"二重結合化できます":"この結合は変更できません"}
+  if(reward.type==="ring"&&selectedRingAtoms.length===2){$("target-status").textContent=canCloseRing(...selectedRingAtoms)?"環化可能":"この2点は環化できません"}
+  updateHud();
+}
+function applyEdit(){
+  if(!canApply())return;
+  let ok=false;
+  if(reward.type==="carbon")ok=extendCarbon(selectedAtom);
+  else if(reward.type==="oh")ok=addHetero(selectedAtom,"O");
+  else if(reward.type==="nh2")ok=addHetero(selectedAtom,"N");
+  else if(reward.type==="f")ok=addHetero(selectedAtom,"F");
+  else if(reward.type==="double")ok=upgradeBond(selectedBond);
+  else if(reward.type==="ring")ok=closeRing(...selectedRingAtoms);
+  if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
+  if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
+  editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
+  const st=graphStats();maxHP=st.hp;playerHP=Math.min(maxHP,playerHP+3);
+  $("editor-log").textContent=`変換成功：${reward.name}。分子式は ${molecularFormula()}。原子数 ${molecule.atoms.length}。`;
+  $("btn-apply").hidden=true;$("btn-finish-edit").hidden=false;$("btn-skip-edit").hidden=true;
+  renderEditor();$("target-status").textContent="構造変換完了";
+}
+function finishEdit(){
+  roomsCleared++;
+  reward=null;
+  updateMap();showScreen("map");
+}
+function skipEdit(){
+  if(!editApplied){roomsCleared++;reward=null;updateMap();showScreen("map")}
+}
 
-</script></body></html>
+/* ---------- Reset and buttons ---------- */
+function restart(){
+  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;reactionGauge=0;reward=null;enemy=null;updateMap();showScreen("map");
+}
+$("btn-attack").addEventListener("click",()=>playerAction("attack"));
+$("btn-guard").addEventListener("click",()=>playerAction("guard"));
+$("btn-reaction").addEventListener("click",()=>playerAction("reaction"));
+$("btn-apply").addEventListener("click",applyEdit);
+$("btn-clear").addEventListener("click",()=>{selectedAtom=null;selectedBond=null;selectedRingAtoms=[];$("target-status").textContent="選択を解除";renderEditor()});
+$("btn-finish-edit").addEventListener("click",finishEdit);
+$("btn-skip-edit").addEventListener("click",skipEdit);
+$("btn-restart").addEventListener("click",restart);
+$("btn-restart-win").addEventListener("click",restart);
+
+restart();
+</script>
+</body>
+</html>
