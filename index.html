@@ -1749,7 +1749,7 @@ function allEnemiesDefeated(){return enemies.length>0&&enemies.every(x=>x.hp<=0)
 function focusLivingEnemy(){if(enemy&&enemy.hp>0)return;const next=enemies.find(x=>x.hp>0);if(next){enemy=next;focusedEnemyId=next.id}}
 function availableMolecularSkills(){
   const st=graphStats(),skills=[];
-  if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+coreAttackBonus+st.doubles*2});
+  if(hasCCDouble())skills.push({id:"pi",name:"π電子連鎖",cost:2,desc:"C=C由来の電子を伝播させ、対象と別の敵1体を連鎖攻撃",effect:"chain",hits:2,power:7+st.attack+coreAttackBonus+st.doubles*2});
   if(st.aromatic>0)skills.push({id:"aromatic",name:"芳香族共鳴波",cost:3,desc:"敵全体を非局在化π電子で薙ぎ払う範囲攻撃",effect:"area",target:"all",power:8+st.attack+coreAttackBonus+st.aromatic*5+Math.floor(st.conjugation/10)});
   if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.triples*3});
   if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack+coreAttackBonus});
@@ -1824,7 +1824,7 @@ function renderBattleActions(){
   if(!skills.length){root.innerHTML='<div class="skill-empty">装備スキルがありません。右上の SKILL LOADOUT から選択してください。</div>';return}
   skills.forEach(skill=>{
     const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;b.dataset.cost=skill.cost;
-    b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+(skill.effect==="area"?"ALL DMG "+skill.power+" · ":skill.effect==="damage"?"DMG "+skill.power+" · ":"")+skill.desc+'</small>';
+    b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+(skill.effect==="area"?"ALL DMG "+skill.power+" · ":skill.effect==="chain"?"CHAIN DMG "+skill.power+" · ":skill.effect==="damage"?"DMG "+skill.power+" · ":"")+skill.desc+'</small>';
     b.addEventListener("click",()=>useMolecularSkill(skill.id));root.append(b);
   });
 }
@@ -1892,6 +1892,10 @@ function useMolecularSkill(skillId){
     const raw=skill.power+objectiveAttackBonus+buildTraitState().attack;let total=0;const hits=[];
     enemies.filter(x=>x.hp>0).forEach(foe=>{const dealt=damageEnemy(foe,raw);total+=dealt;hits.push(foe.name+" "+dealt);showCombatFloat("enemy",dealt,dealt>=20?"critical":"damage")});
     finishPlayerAction(skill.name+"！ 敵全体に攻撃。"+hits.join(" ／ ")+"。合計 "+total+" ダメージ。",null);
+  }else if(skill.effect==="chain"){
+    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack,targets=[enemy,...enemies.filter(x=>x.hp>0&&x.id!==enemy.id).slice(0,1)];let total=0;
+    targets.forEach((foe,i)=>{const dealt=damageEnemy(foe,Math.round(raw*(i===0?1:.65)));total+=dealt;showCombatFloat("enemy",dealt,"damage")});
+    finishPlayerAction(skill.name+"！ "+targets.length+"体へ連鎖。合計 "+total+" ダメージ。",null);
   }else if(skill.effect==="damage"){
     const power=skill.power+objectiveAttackBonus+buildTraitState().attack,dealt=damageEnemy(enemy,power);
     finishPlayerAction(skill.name+"！ "+enemy.name+"に"+dealt+" ダメージ。",dealt);
