@@ -1747,12 +1747,16 @@ function availableMolecularSkills(){
   if(st.rings>0)skills.push({id:"ring",name:"環状骨格ガード",cost:2,desc:"環状骨格で次の反撃を大きく軽減",effect:"guard",power:0});
   return skills;
 }
-function enemyIntentPattern(){
-  const pattern=enemy.isBoss?[
+function enemyIntentPattern(forEnemy=enemy){
+  if(!forEnemy)return [];
+  if(forEnemy.role==="support")return [{icon:"✚",name:"共鳴安定化",description:"最も傷ついた味方を回復する",damage:0,hits:0,effect:"heal",amount:7+sector*2}];
+  if(forEnemy.role==="guardian")return [{icon:"⬡",name:"架橋防壁",description:"敵全体に防御シールドを付与する",damage:0,hits:0,effect:"fortify",amount:2+sector}];
+  if(forEnemy.role==="disruptor")return [{icon:"☣",name:"電子妨害パルス",description:"ENを奪いながら小ダメージ",damage:2+sector,hits:1,energyDrain:2,effect:"drain"}];
+  const pattern=forEnemy.isBoss?[
     {icon:"✹",name:"ポリラジカル重撃",description:"高威力の単発攻撃",damage:8,hits:1},
     {icon:"⟷",name:"連鎖開裂",description:"3連撃",damage:3,hits:3},
     {icon:"☣",name:"酸化ストーム",description:"ENを3奪う酸化攻撃",damage:4,hits:1,energyDrain:3}
-  ]:enemy.isElite?[
+  ]:forEnemy.isElite?[
     {icon:"✦",name:"高密度ラジカル斬り",description:"強力な単発攻撃",damage:7,hits:1},
     {icon:"⟷",name:"連続ラジカル",description:"2連撃",damage:4,hits:2},
     {icon:"☣",name:"過酸化ミスト",description:"ENを2奪う酸化攻撃",damage:5,hits:1,energyDrain:2}
@@ -1765,15 +1769,13 @@ function enemyIntentPattern(){
   return pattern.map(i=>({...i,damage:Math.round(i.damage*scale),description:sector>1?i.description+` · 区画補正 ×${scale.toFixed(2)}`:i.description}));
 }
 function updateEnemyIntent(){
-  if(!enemy)return;
-  const pattern=enemyIntentPattern();
-  enemy.intent=pattern[enemy.intentIndex%pattern.length];
-  const i=enemy.intent;
-  $("intent-icon").textContent=i.icon;
-  $("intent-name").textContent=i.name;
-  $("intent-description").textContent=i.description;
-  $("intent-damage").innerHTML=(i.damage*i.hits)+`<small>${i.hits>1?"TOTAL DAMAGE":"DAMAGE"}${i.energyDrain?" · EN -"+i.energyDrain:""}</small>`;
-  $("intent-turn").textContent="TURN "+battleTurn;
+  if(!enemies.length)return;
+  enemies.filter(x=>x.hp>0).forEach(foe=>{const pattern=enemyIntentPattern(foe);foe.intent=pattern[foe.intentIndex%pattern.length]});
+  focusLivingEnemy();if(!enemy)return;
+  const i=enemy.intent||enemyIntentPattern(enemy)[0];
+  $("intent-icon").textContent=i.icon;$("intent-name").textContent=i.name;$("intent-description").textContent=i.description;
+  $("intent-damage").innerHTML=(i.effect==="heal"?"+"+i.amount:i.effect==="fortify"?"+"+i.amount:i.damage*i.hits)+"<small>"+(i.effect==="heal"?"ALLY HEAL":i.effect==="fortify"?"TEAM SHIELD":i.hits>1?"TOTAL DAMAGE":"DAMAGE")+(i.energyDrain?" · EN -"+i.energyDrain:"")+"</small>";
+  $("intent-turn").textContent="TURN "+battleTurn;renderEnemyFormation();
 }
 function updateBattleResources(){
   const ap=$("battle-ap"),en=$("battle-energy");
