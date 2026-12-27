@@ -949,6 +949,16 @@ function hasPairReactionOption(type,m=molecule){
  const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"?m.atoms.filter(a=>a.el==="C"&&atomHydrogens(a.id,m)>0).map(a=>a.id):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
  return starts.some(a=>m.atoms.some(b=>b.id!==a&&canCompletePair(type,a,b.id,m)));
 }
+function editorAtomSelectable(id,m=molecule){
+ if(!reward)return false;
+ if(pairReactionTypes().includes(reward.type))return selectedRingAtoms.length===0?canStartPair(reward.type,id,m):id===selectedRingAtoms[0]||canCompletePair(reward.type,selectedRingAtoms[0],id,m);
+ if(reward.type==="ring")return m.atoms.find(a=>a.id===id)?.el==="C"&&bondUsage(id,m)<4;
+ if(reward.type==="carbonyl")return isCarbonylAvailable(id,m);
+ if(reward.type==="hydrate")return selectedBond!==null&&isCCDoubleBond(selectedBond,m)&&(id===m.bonds[selectedBond].a||id===m.bonds[selectedBond].b);
+ if(reward.type==="phenol"||reward.type==="arylBr")return isAromaticAtom(id,m)&&isCarbonAvailable(id);
+ if(["double","triple","reduce","epoxide","cleave"].includes(reward.type))return false;
+ return isCarbonAvailable(id);
+}
 
 function isCCSingleBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==1)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
 function isRingBondCleavable(index,m=molecule){
