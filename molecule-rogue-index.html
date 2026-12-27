@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101722"><title>MOLECULE ROGUE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111a;--panel:#131e2b;--line:#2a3a4c;--text:#edf4fb;--muted:#91a3b7;--mint:#69e0bd;--blue:#8bbcff;--orange:#ffb36b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#20354b 0,#0b111a 55%);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{width:min(920px,100%);margin:auto;padding:22px 16px 40px}.topbar,.section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.topbar{margin-bottom:20px}.topbar h1{font-size:clamp(20px,4vw,28px);letter-spacing:.08em;margin:2px 0}.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--mint);font-weight:800;margin:0 0 5px}.version,.step,.enemy-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:99px;white-space:nowrap}
+.panel{background:linear-gradient(145deg,rgba(25,39,55,.96),rgba(16,26,38,.96));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 32px #0002}.section-heading h2{font-size:21px;margin:0}.formula{font-size:24px;font-weight:800;color:var(--mint);background:#0b1720;border:1px solid #31574f;border-radius:12px;padding:8px 12px}.hint{font-size:13px;color:var(--muted);line-height:1.6}.molecule-view{display:flex;align-items:center;gap:0;overflow-x:auto;padding:22px 8px 18px;min-height:112px}.atom-wrap{display:flex;align-items:center;flex:0 0 auto}.atom{width:48px;height:48px;border-radius:50%;border:2px solid #52677c;background:#203144;color:var(--text);font-weight:800;font-size:17px;cursor:pointer;position:relative}.atom.selected{border-color:var(--mint);box-shadow:0 0 0 4px #69e0bd22;background:#17463f}.atom.oxygen{color:#ff9a9a;border-color:#a85c69;background:#482b3a}.atom small{position:absolute;bottom:-19px;left:0;right:0;font-size:9px;color:var(--muted);font-weight:500}.bond{width:25px;height:3px;background:#a8bacb;flex:0 0 auto}.legend{display:flex;gap:16px;align-items:center;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.carbon{background:var(--blue)}.oxygen{background:#ff8585}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:14px 0}.action,.secondary{border:1px solid #3c536a;border-radius:12px;background:#1b2b3c;color:var(--text);padding:12px;text-align:left;font:inherit;cursor:pointer}.action strong{display:block;font-size:13px}.action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.action:disabled{opacity:.35;cursor:not-allowed}.action:not(:disabled):active,.secondary:active{transform:scale(.98)}.empty{font-size:13px;color:var(--muted);grid-column:1/-1}.message{background:#0c1b22;border-left:3px solid var(--mint);padding:10px 12px;border-radius:5px;color:#b9e8db;font-size:12px;min-height:38px}.secondary{font-size:12px;text-align:center;padding:9px 14px}.reset{margin-top:4px}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{margin:0;padding:14px}.stat strong{display:block;font-size:25px;margin:3px 0}.stat small{font-size:10px;color:var(--muted)}.enemy-row{display:flex;align-items:center;gap:12px;padding:12px 0}.enemy-icon{width:48px;height:48px;border-radius:14px;background:#442a3b;color:#ff9ca7;display:grid;place-items:center;font-size:27px}.enemy-info{display:grid;gap:4px;flex:1}.enemy-info small,.enemy-hp span{font-size:11px;color:var(--muted)}.enemy-hp{text-align:right;display:grid;gap:3px}.enemy-hp strong{font-size:20px}footer{text-align:center;color:#65788c;font-size:10px;padding:16px}
+@media(min-width:650px){.app{padding-top:34px}.panel{padding:22px}.molecule-view{justify-content:center}.atom{width:56px;height:56px}.bond{width:38px}}
+
+</style></head><body>
+
+  <main class="app">
+    <header class="topbar">
+      <div><p class="eyebrow">CHEMISTRY ROGUELIKE</p><h1>MOLECULE ROGUE</h1></div>
+      <span class="version">prototype 0.1</span>
+    </header>
+
+    <section class="hero panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR MOLECULE</p><h2 id="molecule-name">ブタン</h2></div><span class="formula" id="formula">C₄H₁₀</span></div>
+      <p class="hint">編集したい炭素原子を選択してください。</p>
+      <div id="molecule-view" class="molecule-view" aria-label="分子構造"></div>
+      <div class="legend"><span><i class="dot carbon"></i> 炭素</span><span><i class="dot oxygen"></i> 酸素</span><span id="atom-count">4 atoms</span></div>
+    </section>
+
+    <section class="panel editor">
+      <div class="section-heading"><div><p class="eyebrow">MOLECULAR EDITOR</p><h2>構造を成長させる</h2></div><span class="step" id="step-count">STEP 1</span></div>
+      <p class="hint" id="selection-hint">原子を選ぶと、実行できる変換が表示されます。</p>
+      <div id="actions" class="actions"><p class="empty">まず分子の炭素原子を選択してください。</p></div>
+      <p class="message" id="message" role="status">小さな分子から冒険を始めよう。</p>
+      <button class="secondary reset" id="reset">最初の分子に戻す</button>
+    </section>
+
+    <section class="stats-grid">
+      <article class="panel stat"><p class="eyebrow">HP</p><strong id="hp">36</strong><small>分子の耐久力</small></article>
+      <article class="panel stat"><p class="eyebrow">ATTACK</p><strong id="attack">9</strong><small>基礎攻撃力</small></article>
+      <article class="panel stat"><p class="eyebrow">TRAIT</p><strong id="trait">—</strong><small>構造シナジー</small></article>
+    </section>
+
+    <section class="panel battle">
+      <div class="section-heading"><div><p class="eyebrow">ENCOUNTER</p><h2>ラジカルの影</h2></div><span class="enemy-tag">ENEMY</span></div>
+      <div class="enemy-row"><div class="enemy-icon">✳</div><div class="enemy-info"><strong>不安定ラジカル</strong><small>分子の成長を阻む敵</small></div><div class="enemy-hp"><span>HP</span><strong>18</strong></div></div>
+      <p class="hint">バトル機能は次の開発段階で接続します。まずは分子編集を試してください。</p>
+    </section>
+    <footer>MOLECULE ROGUE · A tiny molecule, a long adventure.</footer>
+  </main>
+  
+<script>
+// Minimal molecular graph and a deliberately small set of validated transformations.
+function createStartingMolecule(){
+  const atoms=[0,1,2,3].map((id)=>({id,element:"C",substituent:null}));
+  return {atoms,bonds:[[0,1],[1,2],[2,3]],nextId:4};
+}
+function neighbors(molecule,id){return molecule.bonds.filter(([a,b])=>a===id||b===id).map(([a,b])=>a===id?b:a)}
+function bondOrderSum(molecule,id){return neighbors(molecule,id).length}
+function validate(molecule){
+  return molecule.atoms.every(atom=>{
+    const used=bondOrderSum(molecule,atom.id)+(atom.substituent==="OH"?1:0);
+    return atom.element==="C"?used<=4:used<=2;
+  });
+}
+function formula(molecule){
+  const c=molecule.atoms.filter(a=>a.element==="C").length;
+  const o=molecule.atoms.filter(a=>a.element==="O").length+(molecule.atoms.filter(a=>a.substituent==="OH").length);
+  // All supported structures are neutral, saturated, acyclic alcohols/alkanes.
+  const h=2*c+2-o;
+  return `C${c}H${h}${o?`O${o}`:""}`;
+}
+function addCarbon(molecule,id){
+  const ns=neighbors(molecule,id);
+  if(ns.length!==1||molecule.atoms.find(a=>a.id===id)?.element!=="C") return null;
+  const copy=structuredClone(molecule),newId=copy.nextId++;
+  copy.atoms.push({id:newId,element:"C",substituent:null});copy.bonds.push([id,newId]);
+  return validate(copy)?copy:null;
+}
+function addMethylBranch(molecule,id){
+  const ns=neighbors(molecule,id);
+  if(ns.length!==2||molecule.atoms.find(a=>a.id===id)?.element!=="C") return null;
+  const copy=structuredClone(molecule),newId=copy.nextId++;
+  copy.atoms.push({id:newId,element:"C",substituent:null});copy.bonds.push([id,newId]);
+  return validate(copy)?copy:null;
+}
+function addHydroxyl(molecule,id){
+  const atom=molecule.atoms.find(a=>a.id===id),ns=neighbors(molecule,id);
+  if(!atom||atom.element!=="C"||atom.substituent||ns.length!==1) return null;
+  const copy=structuredClone(molecule);copy.atoms.find(a=>a.id===id).substituent="OH";
+  return validate(copy)?copy:null;
+}
+function stats(molecule){
+  const c=molecule.atoms.filter(a=>a.element==="C").length;
+  const oh=molecule.atoms.filter(a=>a.substituent==="OH").length;
+  return {hp:20+c*4,attack:5+c+oh*2,trait:oh?"ヒドロキシ基":"—"};
+}
+function atomLabel(molecule,id){
+  const a=molecule.atoms.find(x=>x.id===id);
+  if(a.substituent==="OH") return "CH₂OH";
+  const n=neighbors(molecule,id).length;
+  return n===1?"CH₃":n===2?"CH₂":"CH";
+}
+
+
+function renderMolecule(molecule,selected,onSelect,container){
+  container.innerHTML="";
+  // The first playable editor displays the carbon backbone as selectable atom chips.
+  const ordered=[...molecule.atoms].sort((a,b)=>a.id-b.id);
+  ordered.forEach((atom,index)=>{
+    const wrap=document.createElement("div");wrap.className="atom-wrap";
+    if(index){const bond=document.createElement("span");bond.className="bond";wrap.append(bond)}
+    const button=document.createElement("button");button.className="atom"+(selected===atom.id?" selected":"")+(atom.substituent?" oxygen":"");
+    button.textContent=atom.element==="C"?"C":"O";button.type="button";button.setAttribute("aria-label",`原子 ${atom.id+1} を選択`);
+    const small=document.createElement("small");small.textContent=atom.substituent?"OH":`#${atom.id+1}`;button.append(small);
+    button.addEventListener("click",()=>onSelect(atom.id));wrap.append(button);container.append(wrap);
+  });
+}
+function availableActions(molecule,id){
+  if(id===null)return [];
+  const ns=neighbors(molecule,id),actions=[];
+  if(ns.length===1)actions.push({key:"extend",title:"炭素鎖を延長",desc:"選択した末端に炭素を1つ追加",run:()=>addCarbon(molecule,id)});
+  if(ns.length===2)actions.push({key:"branch",title:"メチル分岐を追加",desc:"選択した炭素に枝を1つ追加",run:()=>addMethylBranch(molecule,id)});
+  if(ns.length===1&&!molecule.atoms.find(a=>a.id===id).substituent)actions.push({key:"oh",title:"OH（ヒドロキシ基）を追加",desc:"末端炭素の水素1つをOHに置換",run:()=>addHydroxyl(molecule,id)});
+  return actions;
+}
+
+
+
+let molecule=createStartingMolecule(),selected=0,steps=0;
+const $=id=>document.getElementById(id);
+function render(){
+  $("molecule-name").textContent=molecule.atoms.some(a=>a.substituent==="OH")?"アルコール分子":molecule.atoms.length===4?"ブタン":`${molecule.atoms.length}個の炭素を持つ分子`;
+  const f=formula(molecule).replace(/([0-9]+)/g,m=>["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"][Number(m)]??m);
+  $("formula").textContent=f;$("atom-count").textContent=`${molecule.atoms.length} carbon atoms`;
+  renderMolecule(molecule,selected,id=>{selected=id;render()},$("molecule-view"));
+  const atom=molecule.atoms.find(a=>a.id===selected);
+  $("selection-hint").textContent=atom?`選択中：炭素 #${selected+1}（${atomLabel(molecule,selected)}）`:"原子を選択してください。";
+  const area=$("actions");area.innerHTML="";
+  const actions=availableActions(molecule,selected);
+  if(!actions.length){area.innerHTML='<p class="empty">この原子に実行できる変換はありません。別の原子を選んでください。</p>'}
+  actions.forEach(action=>{const button=document.createElement("button");button.className="action";button.innerHTML=`<strong>${action.title}</strong><small>${action.desc}</small>`;button.addEventListener("click",()=>{const next=action.run();if(!next){$("message").textContent="この変換は現在の構造には適用できません。";return}molecule=next;steps++;$("message").textContent=`変換成功：${action.title}。分子が成長しました。`;render()});area.append(button)});
+  const s=stats(molecule);$("hp").textContent=s.hp;$("attack").textContent=s.attack;$("trait").textContent=s.trait;$("step-count").textContent=`STEP ${steps+1}`;
+}
+$("reset").addEventListener("click",()=>{molecule=createStartingMolecule();selected=0;steps=0;$("message").textContent="ブタンに戻りました。もう一度成長させよう。";render()});
+render();
+
+</script></body></html>
