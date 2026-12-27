@@ -568,6 +568,39 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
  .dossier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+/* BUILD 11: persistent research archive */
+.run-theme-banner{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:center;margin:0 0 13px;padding:11px 14px;border:1px solid #8a754b;border-radius:10px;background:linear-gradient(100deg,#302b20,#172a2b 75%);box-shadow:inset 0 1px #fff1}
+.run-theme-banner>span{grid-row:span 2;font-size:9px;letter-spacing:.16em;font-weight:900;color:#e8c982;border-right:1px solid #8a754b;padding-right:12px}
+.run-theme-banner strong{font:700 15px Georgia,"Yu Mincho",serif;color:#f2dfb5}
+.run-theme-banner small{font-size:10px;color:#b9c7bf;line-height:1.4}
+.research-modal-card{width:min(920px,100%)}
+.research-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.research-metric{padding:10px;border:1px solid #526a69;border-radius:10px;background:#14272b;text-align:center}
+.research-metric small{display:block;color:#a9bdb8;font-size:9px;letter-spacing:.12em}
+.research-metric strong{display:block;margin-top:4px;color:#f0d79f;font-size:21px}
+.research-tabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid #52616a;padding-bottom:9px}
+.research-tab{padding:8px 13px;border:1px solid #526575;border-radius:9px;background:#182733;color:#c3d0ce;font-size:11px;font-weight:800;cursor:pointer}
+.research-tab.active{border-color:#8ebca6;background:#1c3a34;color:#aaf0ce}
+.research-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:300px;overflow:auto;padding:1px 3px 8px 1px}
+.research-entry{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;text-align:left;min-width:0;padding:10px;border:1px solid #4d606b;border-radius:11px;background:linear-gradient(145deg,#1d303a,#14212b);color:#edf0e8;cursor:pointer}
+.research-entry:hover,.research-entry.selected{border-color:#d3b778;background:#2a302d}
+.research-entry-art{width:62px;height:54px;display:grid;place-items:center;border:1px solid #415c61;border-radius:8px;background:#0b171f;color:#e2c37d;font-size:25px}
+.research-entry strong,.research-entry small{display:block}
+.research-entry strong{font-size:12px;line-height:1.4}
+.research-entry small{margin-top:4px;color:#aebfbc;font-size:10px;line-height:1.4}
+.research-empty{grid-column:1/-1;padding:22px;border:1px dashed #526775;border-radius:11px;color:#aab9b8;text-align:center;font-size:12px;line-height:1.7}
+.research-detail{margin-top:12px;padding:13px;border:1px solid #657b70;border-radius:12px;background:linear-gradient(145deg,#172b2c,#101b25);min-height:90px}
+.research-detail-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.research-detail h3{font:700 17px Georgia,"Yu Mincho",serif;color:#f0dfba}
+.research-detail p{margin:5px 0;color:#b8c7c2;font-size:11px;line-height:1.55}
+.research-structure{margin:10px 0;padding:6px;border:1px solid #405a60;border-radius:9px;background:#09151d}
+.research-structure svg{display:block;width:100%;height:160px}
+.research-detail-stats{display:flex;gap:6px;flex-wrap:wrap}
+.research-detail-stats span{padding:5px 8px;border:1px solid #465d62;border-radius:7px;background:#1a3032;color:#d5e2d8;font-size:10px}
+.research-detail-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.research-detail-skills span{padding:5px 8px;border:1px solid #806d48;border-radius:7px;background:#342d20;color:#f0d69d;font-size:10px}
+@media(max-width:680px){.research-overview{grid-template-columns:repeat(2,1fr)}.research-content{grid-template-columns:1fr;max-height:260px}.research-modal-card{padding:13px}.research-tabs{gap:4px}.research-tab{flex:1;padding:8px 4px;font-size:10px}.run-theme-banner{gap:3px 9px}.run-theme-banner strong{font-size:13px}}
+
 /* BUILD 10: build objectives and two-slot tactical loadout */
 .header-tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.header-tools .molecule-info-trigger{font-size:9px;padding:7px 9px}
 .build-modal{position:fixed;inset:0;z-index:120;background:#050a10dd;backdrop-filter:blur(9px);display:grid;place-items:center;padding:18px}.build-modal[hidden]{display:none}
@@ -586,7 +619,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 <div class="app">
 <header>
   <div class="brand"><div class="brand-mark">⌬</div><div><p class="eyebrow">THE REACTION DEPTHS</p><h1>MOLECULE ROGUE</h1><span class="brand-subtitle">A CHEMICAL DUNGEON CHRONICLE</span></div></div>
-  <div class="header-right"><span class="floor" id="floor-label">SECTOR 01</span><strong id="phase-label">DUNGEON ROUTE</strong><div class="header-tools"><button class="molecule-info-trigger" id="btn-build-objectives" type="button">◇ BUILD OBJECTIVES</button><button class="molecule-info-trigger" id="btn-skill-loadout" type="button">✦ SKILL LOADOUT</button><button class="molecule-info-trigger" id="btn-molecule-info" type="button">⌬ 分子情報</button></div></div>
+  <div class="header-right"><span class="floor" id="floor-label">SECTOR 01</span><strong id="phase-label">DUNGEON ROUTE</strong><div class="header-tools"><button class="molecule-info-trigger" id="btn-build-objectives" type="button">◇ BUILD OBJECTIVES</button><button class="molecule-info-trigger" id="btn-research-lab" type="button">⌬ RESEARCH LAB</button><button class="molecule-info-trigger" id="btn-skill-loadout" type="button">✦ SKILL LOADOUT</button><button class="molecule-info-trigger" id="btn-molecule-info" type="button">⌬ 分子情報</button></div></div>
 </header>
 <div class="hud" id="hud">
   <div class="hud-item"><span class="hud-label">MOLECULAR FORMULA</span><span class="hud-value" id="hud-formula">C₄H₁₀</span></div>
@@ -627,6 +660,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="map-icon">⌬</div>
   </div>
   <div class="section-head"><div><p class="screen-kicker">CHOOSE YOUR PATH</p><h2>霧の向こうへ進む</h2><p class="lead">崩壊した研究都市の地下には、未知の反応領域が広がっている。道を選び、分子を育てながら最深部を目指せ。</p></div><span class="pill mint" id="room-progress">STEP 0 / 5</span></div>
+  <div class="run-theme-banner" id="run-theme-banner"><span>RUN THEME</span><strong id="run-theme-name">芳香族研究</strong><small id="run-theme-description">芳香族骨格を発見し、共鳴を武器にする。</small></div>
   <div class="map-caption"><strong>ROUTE MEMORY · 分岐ルート</strong><span id="map-progress">STRUCTURE 0 / 5 · STEP 0 / 5</span></div>
   <div class="expedition-map" id="expedition-map">
     <svg id="map-paths" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -740,7 +774,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 </section>
 
 <section class="screen" id="screen-dead">
-  <div class="panel result-panel"><div class="result-emblem" style="color:var(--red)">✕</div><p class="screen-kicker">MOLECULAR COLLAPSE</p><h2>分子構造が崩壊した</h2><p class="lead">今回の探索はここで終了。作り上げた分子は図鑑に記録される（図鑑機能は今後追加）。</p><div class="result-structure" id="dead-structure"></div><button class="main-btn full" id="btn-restart">新しい探索を始める</button></div>
+  <div class="panel result-panel"><div class="result-emblem" style="color:var(--red)">✕</div><p class="screen-kicker">MOLECULAR COLLAPSE</p><h2>分子構造が崩壊した</h2><p class="lead">今回の探索記録を研究室に保存しました。</p><div class="result-structure" id="dead-structure"></div><button class="main-btn full" id="btn-restart">新しい探索を始める</button></div>
 </section>
 <section class="screen" id="screen-win">
   <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">3つの区画を踏破し、最後の反応炉を制圧した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
@@ -778,6 +812,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 </div>
 <div class="build-modal" id="build-objectives-modal" hidden><div class="build-modal-card" role="dialog" aria-modal="true"><div class="build-modal-head"><div><p class="screen-kicker">RUN DIRECTIVES</p><h2>ビルド目標</h2><p class="lead">今回の探索で目指す分子骨格。完成するとラン内強化を獲得します。</p></div><button class="molecule-modal-close" id="btn-close-build-objectives">×</button></div><div class="objective-summary" id="objective-summary"></div><div class="objective-list" id="objective-list"></div><p class="route-note">一度達成した目標の報酬は、以後その骨格を失っても維持されます。</p></div></div>
 <div class="build-modal" id="skill-loadout-modal" hidden><div class="build-modal-card" role="dialog" aria-modal="true"><div class="build-modal-head"><div><p class="screen-kicker">TACTICAL CONFIGURATION</p><h2>スキル編成</h2><p class="lead">分子構造から解放されたスキルから、戦闘で使う2枠を選択します。</p></div><button class="molecule-modal-close" id="btn-close-skill-loadout">×</button></div><div class="loadout-capacity" id="loadout-capacity"></div><div class="loadout-list" id="loadout-list"></div><p class="route-note">構造から解放条件を失うと、そのスキルは一時的に使用できなくなります。</p></div></div>
+<div class="build-modal" id="research-lab-modal" hidden><div class="build-modal-card research-modal-card" role="dialog" aria-modal="true" aria-labelledby="research-lab-title"><div class="build-modal-head"><div><p class="screen-kicker">PERSISTENT RESEARCH ARCHIVE</p><h2 id="research-lab-title">研究室 · MOLECULAR CODEX</h2><p class="lead">探索で発見した骨格、分子、スキル、研究テーマを記録しています。</p></div><button class="molecule-modal-close" id="btn-close-research-lab">×</button></div><div class="research-overview" id="research-overview"></div><div class="research-tabs"><button class="research-tab active" data-research-tab="codex">骨格図鑑</button><button class="research-tab" data-research-tab="runs">探索履歴</button><button class="research-tab" data-research-tab="themes">研究テーマ</button></div><div class="research-content" id="research-content"></div><div class="research-detail" id="research-detail"><p>記録を選択すると、分子構造・発見時のスキル・能力値を表示します。</p></div><p class="route-note">記録はこのブラウザのローカルストレージに保存されます。同じブラウザ・端末で続きから閲覧できます。</p></div></div>
 <footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
 </div>
 
@@ -790,7 +825,10 @@ let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward
 let roomsCleared=0, totalRoomsCleared=0, sector=1, playerHP=38, maxHP=38, currency=12, guarding=false, guardFactor=0.5;
 const STRUCTURE_TARGET=5, MAX_SECTORS=3, TOTAL_FLOORS=STRUCTURE_TARGET*MAX_SECTORS;
 let structureChanges=0, coreAttackBonus=0, bonusMaxHP=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
-const MAX_SKILL_SLOTS=2;let equippedSkillIds=[],buildObjectives=[],objectiveAttackBonus=0,objectiveMaxHpBonus=0;
+const MAX_SKILL_SLOTS=2;let equippedSkillIds=[],buildObjectives=[],objectiveAttackBonus=0,objectiveMaxHpBonus=0,objectiveDefenseBonus=0;
+let runTheme=null,runFinalized=false,currentRunId=null,researchTab="codex",selectedResearchRecord=null;
+const RESEARCH_STORAGE_KEY="moleculeRogueResearch_v1";
+let researchData=loadResearchData();
 const MAX_ACTION_POINTS=3; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
@@ -1237,23 +1275,127 @@ function renderMolecule(target,m,interactive=false){
 
 function buildObjectiveCatalog(){
  return [
-  {id:"benzene",name:"ベンゼン環を作ろう",type:"MAIN",description:"6員炭素環に交互二重結合を導入し、芳香族骨格を完成させる。",check:st=>st.aromatic>=1,reward:"ATK +3"},
+  {id:"benzene",name:"ベンゼン環を作ろう",type:"MAIN",theme:"芳香族研究",themeDesc:"芳香族骨格を発見し、共鳴を武器にする。",description:"6員炭素環に交互二重結合を導入し、芳香族骨格を完成させる。",check:st=>st.aromatic>=1,reward:"ATK +3"},
+  {id:"carbonyl",name:"カルボニル骨格を作ろう",type:"MAIN",theme:"カルボニル研究",themeDesc:"C=Oを起点に反応性の高い分子を組み立てる。",description:"分子内にC=O結合を1つ以上形成する。",check:(st,m)=>hasCarbonyl(m),reward:"最大HP +8"},
+  {id:"hbond",name:"水素結合ネットワークを作ろう",type:"MAIN",theme:"超分子研究",themeDesc:"複数の供与体・受容体を組み合わせ、回復型ビルドを目指す。",description:"HBDとHBAをそれぞれ2つ以上にする。",check:st=>st.hbd>=2&&st.hba>=2,reward:"最大HP +8"},
   {id:"ring",name:"環状骨格を作ろう",type:"SIDE",description:"分子内に1つ以上の環を形成する。",check:st=>st.rings>=1,reward:"最大HP +8"},
   {id:"conjugation",name:"π共役系を伸ばそう",type:"SIDE",description:"共役指標を25以上にする。",check:st=>st.conjugation>=25,reward:"ATK +2"},
-  {id:"carbonyl",name:"カルボニルを導入しよう",type:"SIDE",description:"C=O結合を1つ以上持つ分子にする。",check:()=>hasCarbonyl(),reward:"最大HP +8"},
+  {id:"alkyne",name:"アルキンを導入しよう",type:"SIDE",description:"C≡C三重結合を1つ以上形成する。",check:(st,m)=>m.bonds.some(b=>b.order===3&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"),reward:"ATK +2"},
   {id:"sulfur",name:"硫黄官能基を導入しよう",type:"SIDE",description:"硫黄原子を含む分子にする。",check:st=>st.sulfur>=1,reward:"ATK +2"},
-  {id:"hbond",name:"水素結合ネットワークを作ろう",type:"SIDE",description:"HBDとHBAをそれぞれ2つ以上にする。",check:st=>st.hbd>=2&&st.hba>=2,reward:"最大HP +8"},
-  {id:"disulfide",name:"S–S架橋を形成しよう",type:"SIDE",description:"2つのチオールからジスルフィド結合を形成する。",check:()=>hasDisulfide(),reward:"ATK +2 · DEF +2"}
+  {id:"disulfide",name:"S–S架橋を形成しよう",type:"SIDE",theme:"架橋研究",themeDesc:"チオールを導入し、酸化的な分子架橋を完成させる。",description:"2つのチオールからジスルフィド結合を形成する。",check:(st,m)=>hasDisulfide(m),reward:"ATK +2 · DEF +2"},
+  {id:"carboxyl",name:"カルボン酸を導入しよう",type:"SIDE",description:"カルボキシ基を1つ以上持つ分子にする。",check:(st,m)=>hasCarboxyl(m),reward:"最大HP +6"},
+  {id:"ester",name:"エステル結合を作ろう",type:"SIDE",description:"C(=O)–O–Cのエステル結合を形成する。",check:(st,m)=>m.atoms.some(a=>a.el==="C"&&esterMotif(a.id,m)),reward:"ATK +2"},
+  {id:"lactone",name:"ラクトン環を作ろう",type:"SIDE",description:"分子内エステル化による環状エステルを形成する。",check:(st,m)=>st.rings>0&&m.atoms.some(a=>a.el==="C"&&esterMotif(a.id,m)),reward:"ATK +2 · DEF +1"},
+  {id:"amide",name:"環状アミドを作ろう",type:"SIDE",description:"カルボニル炭素と窒素が同一骨格内で結ばれたアミドを形成する。",check:(st,m)=>m.atoms.some(a=>a.el==="C"&&hasCarbonyl(m)&&getNeighbors(a.id,m).some(n=>m.atoms.find(x=>x.id===n)?.el==="N")),reward:"最大HP +8"},
+  {id:"phenol",name:"フェノールを導入しよう",type:"SIDE",description:"芳香環に直接結合したOHを形成する。",check:(st,m)=>phenolicOxygens(m).length>0,reward:"ATK +2"},
+  {id:"biaryl",name:"ビアリール骨格を作ろう",type:"SIDE",description:"2つの芳香環をC–C結合で連結する。",check:(st,m)=>aromaticRings(m).length>=2&&m.bonds.some(b=>b.order===1&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"&&isAromaticAtom(b.a,m)&&isAromaticAtom(b.b,m)),reward:"ATK +3"}
  ];
 }
-function initializeBuildObjectives(){const c=buildObjectiveCatalog(),side=shuffleArray(c.filter(x=>x.type==="SIDE")).slice(0,2);buildObjectives=[{...c.find(x=>x.id==="benzene"),completed:false},...side.map(x=>({...x,completed:false}))];objectiveAttackBonus=0;objectiveMaxHpBonus=0}
+function initializeBuildObjectives(){
+ const c=buildObjectiveCatalog(),mainPool=c.filter(x=>x.type==="MAIN"),main=shuffleArray(mainPool)[0];
+ const side=shuffleArray(c.filter(x=>x.type==="SIDE"&&x.id!==main.id)).slice(0,2);
+ buildObjectives=[{...main,type:"MAIN",completed:false},...side.map(x=>({...x,completed:false}))];
+ runTheme={id:main.id,name:main.theme||main.name.replace("を作ろう","研究"),description:main.themeDesc||main.description};
+ objectiveAttackBonus=0;objectiveMaxHpBonus=0;objectiveDefenseBonus=0;
+}
 function buildTraitState(m=molecule){const st=graphStats(m),traits=[];let attack=0,defense=0,heal=0;if(st.aromatic>0){attack+=2;traits.push("芳香族共鳴 ATK +2")}if(st.rings>0){defense+=1;traits.push("環状骨格 DEF +1")}if(hasDisulfide(m)){defense+=3;traits.push("ジスルフィド DEF +3")}if(st.hbd>=2&&st.hba>=2){heal=3;traits.push("H結合ネットワーク 回復 +3")}return {attack,defense,heal,traits}}
-function renderBuildObjectives(){const root=$("objective-list");if(!root)return;const done=buildObjectives.filter(o=>o.completed).length;$("objective-summary").textContent="OBJECTIVES "+done+" / "+buildObjectives.length+" COMPLETE · ATK +"+objectiveAttackBonus+" / MAX HP +"+objectiveMaxHpBonus;root.innerHTML=buildObjectives.map(o=>'<article class="objective-card '+(o.completed?"completed":"")+'"><div class="objective-card-top"><span class="objective-type">'+o.type+'</span><span class="objective-status">'+(o.completed?"✓ COMPLETED":"IN PROGRESS")+'</span></div><strong>'+o.name+'</strong><p>'+o.description+'</p><small>REWARD · '+o.reward+'</small></article>').join("")}
-function updateBuildObjectives(){if(!buildObjectives.length)return;const st=graphStats();let changed=false;buildObjectives.forEach(o=>{if(!o.completed&&o.check(st)){o.completed=true;changed=true;if(o.id==="benzene")objectiveAttackBonus+=3;else if(["ring","carbonyl","hbond"].includes(o.id))objectiveMaxHpBonus+=8;else objectiveAttackBonus+=2}});if(changed){const old=maxHP;maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+Math.max(0,maxHP-old));renderBuildObjectives();updateHud()}}
+function renderBuildObjectives(){const root=$("objective-list");if(!root)return;const done=buildObjectives.filter(o=>o.completed).length;$("objective-summary").textContent="OBJECTIVES "+done+" / "+buildObjectives.length+" COMPLETE · ATK +"+objectiveAttackBonus+" / MAX HP +"+objectiveMaxHpBonus+" / DEF +"+objectiveDefenseBonus;root.innerHTML=buildObjectives.map(o=>'<article class="objective-card '+(o.completed?"completed":"")+'"><div class="objective-card-top"><span class="objective-type">'+o.type+'</span><span class="objective-status">'+(o.completed?"✓ COMPLETED":"IN PROGRESS")+'</span></div><strong>'+o.name+'</strong><p>'+o.description+'</p><small>REWARD · '+o.reward+'</small></article>').join("");const theme=$("run-theme-banner");if(theme&&runTheme){$("run-theme-name").textContent=runTheme.name;$("run-theme-description").textContent=runTheme.description}}
+function updateBuildObjectives(){if(!buildObjectives.length)return;const st=graphStats();let changed=false;buildObjectives.forEach(o=>{if(!o.completed&&o.check(st,molecule)){o.completed=true;changed=true;if(o.id==="benzene")objectiveAttackBonus+=3;else if(["ring","carbonyl","hbond","carboxyl","amide"].includes(o.id))objectiveMaxHpBonus+=o.id==="carboxyl"?6:8;else if(o.id==="disulfide"||o.id==="lactone") {objectiveAttackBonus+=2;objectiveDefenseBonus+=o.id==="disulfide"?2:1}else if(o.id==="biaryl")objectiveAttackBonus+=3;else objectiveAttackBonus+=2}});if(changed){const old=maxHP;maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+Math.max(0,maxHP-old));renderBuildObjectives();updateHud();saveResearchData()}}
 function openBuildObjectives(){updateBuildObjectives();renderBuildObjectives();$("build-objectives-modal").hidden=false}function closeBuildObjectives(){$("build-objectives-modal").hidden=true}
 function syncSkillLoadout(autoEquip=false){const skills=availableMolecularSkills(),valid=new Set(skills.map(x=>x.id));equippedSkillIds=equippedSkillIds.filter(id=>valid.has(id));if(autoEquip)skills.forEach(skill=>{if(equippedSkillIds.length<MAX_SKILL_SLOTS&&!equippedSkillIds.includes(skill.id))equippedSkillIds.push(skill.id)})}
 function renderSkillLoadout(){syncSkillLoadout();const skills=availableMolecularSkills(),root=$("loadout-list");$("loadout-capacity").textContent="EQUIPPED "+equippedSkillIds.length+" / "+MAX_SKILL_SLOTS;root.innerHTML=skills.length?skills.map(skill=>{const on=equippedSkillIds.includes(skill.id);return '<button class="loadout-skill '+(on?"equipped":"")+'" data-loadout-skill="'+skill.id+'"><span class="loadout-check">'+(on?"✓":"＋")+'</span><span><strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+skill.desc+'</small></span><em>'+(on?"EQUIPPED":"AVAILABLE")+'</em></button>'}).join(""):'<p class="skill-empty">分子構造を変換すると、対応するスキルが解放されます。</p>';root.querySelectorAll("[data-loadout-skill]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.loadoutSkill,i=equippedSkillIds.indexOf(id);if(i>=0)equippedSkillIds.splice(i,1);else if(equippedSkillIds.length<MAX_SKILL_SLOTS)equippedSkillIds.push(id);renderSkillLoadout();renderBattleActions()}))}
 function openSkillLoadout(){renderSkillLoadout();$("skill-loadout-modal").hidden=false}function closeSkillLoadout(){$("skill-loadout-modal").hidden=true}
+
+// ---------- Persistent research archive / molecular codex ----------
+function loadResearchData(){
+ const empty={version:1,totalRuns:0,clears:0,collapses:0,bestSector:0,researchPoints:0,discoveries:[],runs:[],themeCounts:{}};
+ try{const raw=localStorage.getItem(RESEARCH_STORAGE_KEY);if(!raw)return empty;const data=JSON.parse(raw);return {...empty,...data,discoveries:Array.isArray(data.discoveries)?data.discoveries:[],runs:Array.isArray(data.runs)?data.runs:[],themeCounts:data.themeCounts||{}}}catch(e){return empty}
+}
+function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.stringify(researchData))}catch(e){console.warn("Research archive could not be saved",e)}}
+function researchSnapshot(m=molecule){
+ const st=graphStats(m),skills=availableMolecularSkills();
+ return {formula:molecularFormula(m),molecule:cloneMolecule(m),stats:{hp:st.hp,attack:st.attack,defense:st.defense,mass:Number(st.mass.toFixed(2)),aromatic:st.aromatic,rings:st.rings,conjugation:st.conjugation,polarity:st.polarity,reactivity:st.reactivity,hbd:st.hbd,hba:st.hba},unlockedSkills:skills.map(x=>({id:x.id,name:x.name,cost:x.cost,desc:x.desc})),equippedSkills:equippedSkillIds.slice(),sector,runTheme:runTheme?{...runTheme}:null,recordedAt:new Date().toISOString()}
+}
+function motifCatalog(m=molecule){
+ const st=graphStats(m),hasAryl=aromaticRings(m).length>0;
+ const esterCarbons=m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m));
+ const lactone=st.rings>0&&esterCarbons.some(a=>{const e=esterMotif(a.id,m);return e&&pathDistance(a.id,e.esterO,m)>=3});
+ const amide=m.atoms.some(a=>a.el==="C"&&hasCarbonyl(m)&&getNeighbors(a.id,m).some(n=>m.atoms.find(x=>x.id===n)?.el==="N"));
+ const biaryl=aromaticRings(m).length>=2&&m.bonds.some(b=>b.order===1&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"&&isAromaticAtom(b.a,m)&&isAromaticAtom(b.b,m));
+ return [
+  {id:"benzene",name:"ベンゼン型芳香環",symbol:"⌬",description:"交互二重結合を持つ6員炭素環。芳香族共鳴スキルの基盤。",found:st.aromatic>0},
+  {id:"ring",name:"環状骨格",symbol:"⬡",description:"分子内に閉環経路を持つ環状構造。",found:st.rings>0},
+  {id:"alkene",name:"アルケン",symbol:"C=C",description:"炭素–炭素二重結合を持つ不飽和骨格。",found:m.bonds.some(b=>b.order===2&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C")},
+  {id:"alkyne",name:"アルキン",symbol:"C≡C",description:"炭素–炭素三重結合を持つ骨格。",found:m.bonds.some(b=>b.order===3&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C")},
+  {id:"carbonyl",name:"カルボニル",symbol:"C=O",description:"炭素–酸素二重結合を持つ官能基。",found:hasCarbonyl(m)},
+  {id:"carboxyl",name:"カルボキシ基",symbol:"CO₂H",description:"カルボニルとヒドロキシ基を併せ持つカルボン酸。",found:hasCarboxyl(m)},
+  {id:"ester",name:"エステル",symbol:"COO",description:"カルボン酸誘導体のエステル結合。",found:esterCarbons.length>0},
+  {id:"lactone",name:"ラクトン",symbol:"◉O",description:"分子内エステル化で形成される環状エステル。",found:lactone},
+  {id:"amide",name:"アミド",symbol:"CON",description:"カルボニル炭素と窒素を含むアミド結合。",found:amide},
+  {id:"phenol",name:"フェノール",symbol:"ArOH",description:"芳香環に直接結合したヒドロキシ基。",found:phenolicOxygens(m).length>0},
+  {id:"disulfide",name:"ジスルフィド架橋",symbol:"S–S",description:"2つの硫黄原子を結ぶ酸化的な架橋構造。",found:hasDisulfide(m)},
+  {id:"biaryl",name:"ビアリール",symbol:"Ar–Ar",description:"2つの芳香環が炭素–炭素結合で連結した骨格。",found:biaryl},
+  {id:"hbond",name:"水素結合ネットワーク",symbol:"H···X",description:"複数の水素結合供与体・受容体を含む構造群。",found:st.hbd>=2&&st.hba>=2}
+ ];
+}
+function recordMolecularDiscoveries(source="edit"){
+ const snap=researchSnapshot(),found=motifCatalog().filter(x=>x.found),now=new Date().toISOString();let added=0;
+ found.forEach(motif=>{
+  if(researchData.discoveries.some(x=>x.id===motif.id))return;
+  const record={id:motif.id,name:motif.name,description:motif.description,symbol:motif.symbol,firstRunId:currentRunId,firstRun:researchData.totalRuns+1,firstSector:sector,source,discoveredAt:now,...snap};
+  researchData.discoveries.unshift(record);researchData.researchPoints+=10;added++;
+ });
+ if(added)saveResearchData();
+ return added;
+}
+function beginResearchRun(){
+ researchData.totalRuns++;researchData.themeCounts[runTheme?.id||"unknown"]=(researchData.themeCounts[runTheme?.id||"unknown"]||0)+1;
+ saveResearchData();updateMapTheme();
+}
+function updateMapTheme(){
+ if(!runTheme)return;
+ const n=$("run-theme-name"),d=$("run-theme-description");
+ if(n)n.textContent=runTheme.name;if(d)d.textContent=runTheme.description;
+}
+function finalizeRun(outcome){
+ if(runFinalized)return;runFinalized=true;
+ recordMolecularDiscoveries("run-end");
+ const snap=researchSnapshot(),done=buildObjectives.filter(o=>o.completed).map(o=>({id:o.id,name:o.name,reward:o.reward}));
+ const run={id:currentRunId||"run-"+Date.now(),outcome,formula:snap.formula,molecule:snap.molecule,stats:snap.stats,unlockedSkills:snap.unlockedSkills,equippedSkills:snap.equippedSkills,theme:snap.runTheme,objectives:done,sector,roomsCleared:totalRoomsCleared,structureChanges,recordedAt:new Date().toISOString()};
+ researchData.runs.unshift(run);researchData.runs=researchData.runs.slice(0,100);
+ if(outcome==="clear")researchData.clears++;else researchData.collapses++;
+ researchData.bestSector=Math.max(researchData.bestSector,sector);
+ researchData.researchPoints+=outcome==="clear"?50:Math.max(5,sector*5+totalRoomsCleared);
+ saveResearchData();
+}
+function openResearchLab(){researchTab="codex";selectedResearchRecord=null;renderResearchLab();$("research-lab-modal").hidden=false}
+function closeResearchLab(){$("research-lab-modal").hidden=true}
+function renderResearchLab(){
+ $("research-overview").innerHTML=[
+  ["RUNS",researchData.totalRuns],["CLEARS",researchData.clears],["DISCOVERIES",researchData.discoveries.length],["RESEARCH PT",researchData.researchPoints]
+ ].map(([k,v])=>'<div class="research-metric"><small>'+k+'</small><strong>'+v+'</strong></div>').join("");
+ document.querySelectorAll("[data-research-tab]").forEach(b=>b.classList.toggle("active",b.dataset.researchTab===researchTab));
+ const root=$("research-content");let entries=[];
+ if(researchTab==="codex")entries=motifCatalog().map(m=>({id:m.id,name:m.name,description:m.description,symbol:m.symbol,found:researchData.discoveries.some(x=>x.id===m.id),record:researchData.discoveries.find(x=>x.id===m.id)}));
+ if(researchTab==="runs")entries=researchData.runs.map((r,i)=>({id:r.id,name:(r.outcome==="clear"?"踏破":"崩壊")+" · "+r.formula,description:(r.theme?.name||"研究テーマ未設定")+" / 区画 "+r.sector+" / "+new Date(r.recordedAt).toLocaleString("ja-JP"),symbol:r.outcome==="clear"?"✧":"⌁",record:r}));
+ if(researchTab==="themes")entries=Object.entries(researchData.themeCounts).map(([id,count])=>{const o=buildObjectiveCatalog().find(x=>x.id===id);return {id,name:o?.theme||o?.name||id,description:"このテーマで探索した回数："+count,symbol:"⌬",record:{id,name:o?.theme||o?.name||id,count}}});
+ root.innerHTML=entries.length?entries.map(e=>'<button class="research-entry '+(selectedResearchRecord?.id===e.id?"selected":"")+'" data-research-entry="'+e.id+'"><span class="research-entry-art">'+(e.found===false?"◇":e.symbol||"⌬")+'</span><span><strong>'+(e.found===false?"未発見 · ???":e.name)+'</strong><small>'+(e.found===false?"探索中に発見すると記録されます":e.description)+'</small></span></button>').join(""):'<div class="research-empty">まだ探索記録がありません。未知の反応領域へ進み、分子骨格を発見しましょう。</div>';
+ root.querySelectorAll("[data-research-entry]").forEach(b=>b.addEventListener("click",()=>{const entry=entries.find(x=>x.id===b.dataset.researchEntry);if(!entry)return;selectedResearchRecord=entry.record||entry;renderResearchDetail(selectedResearchRecord);root.querySelectorAll(".research-entry").forEach(x=>x.classList.toggle("selected",x===b))}));
+ if(selectedResearchRecord)renderResearchDetail(selectedResearchRecord);else $("research-detail").innerHTML="<p>記録を選択すると、分子構造・発見時のスキル・能力値を表示します。</p>";
+}
+function renderResearchDetail(record){
+ const box=$("research-detail");if(!record){box.innerHTML="<p>記録がありません。</p>";return}
+ const stats=record.stats||{},m=record.molecule;
+ let html='<div class="research-detail-head"><div><h3>'+ (record.name||record.formula||"研究記録")+'</h3><p>'+(record.description||("分子式 "+(record.formula||"—")+" · "+(record.recordedAt?new Date(record.recordedAt).toLocaleString("ja-JP"):"")))+'</p></div><span class="pill gold">'+(record.formula||"ARCHIVE")+'</span></div>';
+ if(m)html+='<div class="research-structure">'+svgMarkup(m,{interactive:false})+'</div>';
+ if(Object.keys(stats).length)html+='<div class="research-detail-stats">'+[['HP',stats.hp],['ATK',stats.attack],['DEF',stats.defense],['MW',stats.mass],['芳香環',stats.aromatic],['環',stats.rings],['共役',stats.conjugation]].filter(x=>x[1]!==undefined).map(x=>'<span>'+x[0]+' · '+x[1]+'</span>').join("")+'</div>';
+ const skills=record.unlockedSkills||[];
+ html+='<p>発見時のスキル</p><div class="research-detail-skills">'+(skills.length?skills.map(x=>'<span>'+x.name+' · EN '+x.cost+'</span>').join(""):'<span>スキル記録なし</span>')+'</div>';
+ if(record.equippedSkills?.length)html+='<p>装備中：'+record.equippedSkills.join(" / ")+'</p>';
+ if(record.objectives?.length)html+='<p>達成目標：'+record.objectives.map(x=>x.name).join(" · ")+'</p>';
+ box.innerHTML=html;
+}
+
 /* ---------- Screen and HUD ---------- */
 function showScreen(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
@@ -1646,14 +1788,14 @@ function enemyTurn(){
   let damage=0;
   for(let hit=0;hit<intent.hits;hit++)damage+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
   guarding=false;guardFactor=0.5;
-  const defense=graphStats().defense+buildTraitState().defense;
+  const defense=graphStats().defense+buildTraitState().defense+objectiveDefenseBonus;
   damage=Math.max(1,damage-defense);
   playerHP=Math.max(0,playerHP-damage);
   if(damage>0)showCombatFloat("player",damage,"damage");
   const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;
   $("battle-log").textContent=poisonMessage+intent.name+"！ "+damage+" ダメージ"+(defense?"（分子DEF −"+defense+"適用）":"")+(drained?"、ENを"+drained+"失った":"")+"。";
   updateHud();
-  if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);showScreen("dead");return}
+  if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
   battleTurn++;actionPoints=MAX_ACTION_POINTS;enemy.intentIndex++;
   updateEnemyIntent();updateBattleResources();
 }
@@ -1702,6 +1844,7 @@ function battleVictory(){
     if(sector>=MAX_SECTORS){
       renderMolecule($("win-structure"),molecule,false);
       $("win-formula").textContent=molecularFormula();
+      finalizeRun("clear");
       showScreen("win");
     }else{
       showCoreRewards();
@@ -1890,7 +2033,7 @@ function applyEdit(){
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
   editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
-  updateBuildObjectives();syncSkillLoadout(true);
+  updateBuildObjectives();syncSkillLoadout(true);recordMolecularDiscoveries("edit");
   const st=graphStats();maxHP=st.hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+3);
   $("editor-log").textContent=`変換成功：${reward.name}。分子式は ${molecularFormula()}。原子数 ${molecule.atoms.length}。`;
   $("btn-apply").hidden=true;$("btn-finish-edit").hidden=false;$("btn-skip-edit").hidden=true;
@@ -1912,7 +2055,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");openBuildObjectives();
+ molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives();
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
@@ -1928,6 +2071,10 @@ $("btn-restart-win").addEventListener("click",restart);
 $("btn-leave-shop").addEventListener("click",leaveShop);
 $("btn-molecule-info").addEventListener("click",openMoleculeDossier);
 $("btn-build-objectives").addEventListener("click",openBuildObjectives);
+$("btn-research-lab").addEventListener("click",openResearchLab);
+$("btn-close-research-lab").addEventListener("click",closeResearchLab);
+$("research-lab-modal").addEventListener("click",e=>{if(e.target.id==="research-lab-modal")closeResearchLab()});
+document.querySelectorAll("[data-research-tab]").forEach(b=>b.addEventListener("click",()=>{researchTab=b.dataset.researchTab;selectedResearchRecord=null;renderResearchLab()}));
 $("btn-close-build-objectives").addEventListener("click",closeBuildObjectives);
 $("build-objectives-modal").addEventListener("click",e=>{if(e.target.id==="build-objectives-modal")closeBuildObjectives()});
 $("btn-skill-loadout").addEventListener("click",openSkillLoadout);
@@ -1935,7 +2082,7 @@ $("btn-close-skill-loadout").addEventListener("click",closeSkillLoadout);
 $("skill-loadout-modal").addEventListener("click",e=>{if(e.target.id==="skill-loadout-modal")closeSkillLoadout()});
 $("btn-close-molecule-info").addEventListener("click",closeMoleculeDossier);
 $("molecule-modal").addEventListener("click",e=>{if(e.target.id==="molecule-modal")closeMoleculeDossier()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("molecule-modal").hidden)closeMoleculeDossier();if(!$("build-objectives-modal").hidden)closeBuildObjectives();if(!$("skill-loadout-modal").hidden)closeSkillLoadout()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("molecule-modal").hidden)closeMoleculeDossier();if(!$("build-objectives-modal").hidden)closeBuildObjectives();if(!$("skill-loadout-modal").hidden)closeSkillLoadout();if(!$("research-lab-modal").hidden)closeResearchLab()}});
 
 restart();
 </script>
