@@ -626,6 +626,51 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 .enemy-unit-bottom{display:block;font-size:7px;color:#b9b2b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .enemy-unit.defeated .enemy-unit-hp i{width:0!important}
 @media(max-width:680px){.enemy-formation{gap:4px}.enemy-unit{padding:5px 4px}.enemy-unit-top b{font-size:8px}.enemy-unit-top i{font-size:5px}.enemy-unit-bottom{font-size:6px}}
+
+/* BUILD 13: sharper difficulty, build-aware reagents, readable combat UI */
+#screen-battle .resource-box strong{font-size:clamp(22px,2.2vw,29px);line-height:1.1}
+#screen-battle .resource-box small{font-size:10px;letter-spacing:.12em}
+#screen-battle .action-btn strong{font-size:15px}
+#screen-battle .action-btn small{font-size:11px;line-height:1.35}
+#screen-battle .intent-damage{font-size:27px;font-weight:900}
+#screen-battle .intent-copy strong{font-size:15px}
+#screen-battle .intent-copy small{font-size:11px;line-height:1.4}
+#screen-battle .enemy-unit{padding:10px 12px}
+#screen-battle .enemy-unit-top b{font-size:13px}
+#screen-battle .enemy-unit-bottom{font-size:11px}
+#screen-battle .skill-btn strong{font-size:14px}
+#screen-battle .skill-btn small{font-size:10px;line-height:1.4}
+#screen-battle .battle-log{font-size:13px;line-height:1.55}
+#screen-editor .info-cell strong{font-size:17px}
+#screen-editor .info-cell small{font-size:10px}
+#screen-editor .comparison-stats span:nth-child(n+7){display:none}
+#screen-editor .comparison-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#screen-editor .comparison-stats span{min-height:48px;font-size:12px}
+#screen-editor .comparison-stats b{font-size:19px}
+#screen-editor .comparison-side.after .comparison-stats b{font-size:21px}
+#screen-editor .comparison-note{font-size:10px}
+#screen-editor .editor-help{font-size:12px;line-height:1.5}
+#screen-editor .target-box strong{font-size:14px}
+#screen-editor .target-box span{font-size:12px}
+#screen-editor .editor-actions button{font-size:12px}
+#screen-editor .log-panel{font-size:12px}
+#enemy-panel[data-role="support"]{background:radial-gradient(ellipse at 50% 38%,#315c69 0,#203846 40%,#151f2b 78%)}
+#enemy-panel[data-role="support"] .enemy-beast{filter:hue-rotate(145deg) saturate(.8) drop-shadow(0 10px 22px #65d9ff55)}
+#enemy-panel[data-role="guardian"]{background:radial-gradient(ellipse at 50% 38%,#68572d 0,#3b3427 40%,#151f2b 78%)}
+#enemy-panel[data-role="guardian"] .enemy-beast{filter:hue-rotate(35deg) saturate(.7) drop-shadow(0 10px 22px #f5d17a55)}
+#enemy-panel[data-role="disruptor"]{background:radial-gradient(ellipse at 50% 38%,#36563d 0,#24352d 40%,#151f2b 78%)}
+#enemy-panel[data-role="disruptor"] .enemy-beast{filter:hue-rotate(90deg) saturate(1.1) drop-shadow(0 10px 22px #9de66c55)}
+#enemy-panel[data-role="boss"]{background:radial-gradient(ellipse at 50% 38%,#6b285f 0,#3c203e 42%,#141a29 80%)}
+#enemy-panel[data-role="boss"] .enemy-beast{filter:hue-rotate(285deg) saturate(1.3) drop-shadow(0 10px 25px #c06dff88)}
+@media(max-width:680px){
+ #screen-battle .resource-box strong{font-size:20px}
+ #screen-battle .action-btn strong{font-size:13px}
+ #screen-battle .action-btn small{font-size:10px}
+ #screen-battle .intent-damage{font-size:23px}
+ #screen-battle .enemy-unit-top b{font-size:12px}
+ #screen-editor .comparison-stats span{min-height:42px;font-size:10px}
+ #screen-editor .comparison-stats b{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -688,7 +733,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="panel enemy-panel" id="enemy-panel">
       <div class="damage-floats" id="enemy-damage-floats" aria-hidden="true"></div>
       <div class="arena-caption"><span>HOSTILE LIFEFORM</span><span>✦ UNSTABLE</span></div>
-      <div class="enemy-art"><svg class="enemy-beast" viewBox="0 0 320 230" role="img" aria-label="ラジカルの怪物">
+      <div class="enemy-art" id="enemy-art"><svg class="enemy-beast"/> viewBox="0 0 320 230" role="img" aria-label="ラジカルの怪物">
         <defs><radialGradient id="beastCore"><stop stop-color="#ffd1ab"/><stop offset=".28" stop-color="#fa806f"/><stop offset=".7" stop-color="#a83254"/><stop offset="1" stop-color="#401d39"/></radialGradient><filter id="beastGlow"><feGaussianBlur stdDeviation="9"/></filter></defs>
         <ellipse cx="160" cy="184" rx="112" ry="20" fill="#f35d7b" opacity=".2" filter="url(#beastGlow)"/>
         <g class="beast-tendrils" fill="none" stroke="#c34d6c" stroke-width="12" stroke-linecap="round"><path d="M101 115Q48 87 37 37Q35 16 18 13"/><path d="M210 111Q265 72 270 32Q274 13 300 10"/><path d="M111 155Q59 175 52 207"/><path d="M207 157Q259 183 272 210"/><path d="M146 75Q125 39 143 15"/><path d="M180 74Q203 40 190 13"/></g>
@@ -712,7 +757,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="battle-command-layout">
     <div class="battle-command-primary">
       <div class="battle-resource-bar">
-        <div class="resource-box"><small>ACTION POINTS</small><strong id="battle-ap">3 / 3</strong><div class="resource-track"><i id="battle-ap-fill" style="width:100%"></i></div></div>
+        <div class="resource-box"><small>ACTION POINTS</small><strong id="battle-ap">2 / 2</strong><div class="resource-track"><i id="battle-ap-fill" style="width:100%"></i></div></div>
         <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
       </div>
       <div class="battle-actions">
@@ -842,7 +887,7 @@ const MAX_SKILL_SLOTS=2;let equippedSkillIds=[],buildObjectives=[],objectiveAtta
 let runTheme=null,runFinalized=false,currentRunId=null,researchTab="codex",selectedResearchRecord=null;
 const RESEARCH_STORAGE_KEY="moleculeRogueResearch_v1";
 let researchData=loadResearchData();
-const MAX_ACTION_POINTS=3; let MAX_ENERGY=6;
+const MAX_ACTION_POINTS=2; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null,enemies=[],focusedEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle";
 
@@ -1577,7 +1622,19 @@ function canOfferReward(card){
  if(pairReactionTypes().includes(card.type))return hasPairReactionOption(card.type);
  return false;
 }
-function rewardWeight(card){return card.rarity==="veryRare"?0.12:card.rarity==="rare"?0.28:card.rarity==="uncommon"?0.65:1}
+function rewardAffinity(card){
+ const theme=runTheme?.id||"";
+ const affinity={benzene:{ring:2.2,double:1.9,phenol:1.65,arylBr:1.55,arylCouple:1.35},carbonyl:{carbonyl:2.5,aldehyde:1.9,carboxyl:2.15,oh:1.35,amide:1.6},hbond:{oh:2.25,nh2:2.1,carboxyl:1.55,carbonyl:1.25,sh:1.2},ring:{ring:2.35,etherCyclize:1.75,epoxide:1.55,lactonize:1.65,thioether:1.35,cleave:1.15},conjugation:{double:2.25,triple:1.85,arylBr:1.45,arylCouple:1.9,carbonyl:1.25}};
+ let factor=1+(affinity[theme]?.[card.type]||0);
+ const hasDouble=hasCCDouble(),hasAromatic=graphStats().aromatic>0,hasCarbonylNow=hasCarbonyl(),hasOH=molecule.atoms.some(a=>a.el==="O"&&atomHydrogens(a.id,molecule)===1),hasSH=thiolSulfurAtoms(molecule).length>0;
+ if(card.type==="double"&&hasDouble)factor*=.72;
+ if((card.type==="phenol"||card.type==="arylBr")&&!hasAromatic)factor*=.35;
+ if(["amide","lactonize","transesterify"].includes(card.type)&&!hasCarbonylNow)factor*=.55;
+ if(card.type==="disulfide"&&!hasSH)factor*=.3;
+ if(["etherCyclize","lactonize"].includes(card.type)&&!hasOH&&!hasCarbonylNow)factor*=.65;
+ return factor;
+}
+function rewardWeight(card){const rarity=card.rarity==="veryRare"?0.12:card.rarity==="rare"?0.28:card.rarity==="uncommon"?0.65:1;return rarity*rewardAffinity(card)}
 function randomRewards(){
  const pool=rewardPool.filter(canOfferReward),out=[];
  while(out.length<3&&pool.length){const total=pool.reduce((sum,card)=>sum+rewardWeight(card),0);let pick=Math.random()*total,index=0;for(;index<pool.length-1;index++){pick-=rewardWeight(pool[index]);if(pick<0)break}out.push(pool.splice(index,1)[0])}
@@ -1688,8 +1745,8 @@ function createEnemyUnit(kind,level,scale=1){
     disruptor:{name:"電子奪取体",role:"disruptor",icon:"☣",hp:.82,damage:.82,armor:0,tag:"DISRUPTOR"},
     boss:{name:"第"+sector+"区画の主・ポリラジカル",role:"boss",icon:"♛",hp:1,damage:1.2,armor:1,tag:"BOSS"}
   };
-  const c=catalog[kind]||catalog.radical,base=38+level*8,hp=Math.max(12,Math.round(base*c.hp*scale));
-  return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(2,Math.round((3+Math.floor(level/2))*c.damage*(1+(sector-1)*.18))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
+  const c=catalog[kind]||catalog.radical,base=42+level*9,hp=Math.max(14,Math.round(base*c.hp*scale));
+  return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(3,Math.round((3.5+Math.floor(level/2))*c.damage*(1+(sector-1)*.2))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
 }
 function startBattle(boss=false,elite=false){
   isBoss=boss;$("enemy-panel").classList.toggle("boss",boss);
@@ -1700,9 +1757,9 @@ function startBattle(boss=false,elite=false){
   }else if(elite){group.push(createEnemyUnit("guardian",level,1.05),createEnemyUnit("disruptor",level,.9))}
   else{
     const roll=Math.random();
-    if(roll<.22)group.push(createEnemyUnit("radical",level,.92));
-    else if(roll<.78)group.push(createEnemyUnit("radical",level,.68),createEnemyUnit(Math.random()<.5?"catalyst":"disruptor",level,.62));
-    else group.push(createEnemyUnit("radical",level,.56),createEnemyUnit("guardian",level,.55),createEnemyUnit("catalyst",level,.48));
+    if(roll<.12)group.push(createEnemyUnit("radical",level,.92));
+     else if(roll<.70)group.push(createEnemyUnit("radical",level,.72),createEnemyUnit(Math.random()<.5?"catalyst":"disruptor",level,.68));
+     else group.push(createEnemyUnit("radical",level,.62),createEnemyUnit("guardian",level,.62),createEnemyUnit("catalyst",level,.55));
   }
   enemies=group;enemy=enemies[0];focusedEnemyId=enemy.id;
   guarding=false;guardFactor=.5;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
@@ -1731,8 +1788,9 @@ function renderEnemyFormation(){
   root.querySelectorAll("[data-foe]").forEach(b=>b.addEventListener("click",()=>setFocusedEnemy(b.dataset.foe)));
 }
 function updateEnemyDisplay(){
-  if(!enemy)return;
-  $("enemy-name").textContent=enemy.name;$("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
+   if(!enemy)return;
+   $("enemy-panel").dataset.role=enemy.role;
+   $("enemy-name").textContent=enemy.name;$("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
   $("enemy-hpbar").style.width=(enemy.hp/enemy.maxHp*100)+"%";
   const alive=enemies.filter(x=>x.hp>0).length,caption=$("enemy-panel").querySelector(".arena-caption span:last-child");
   if(caption)caption.textContent=alive+" / "+enemies.length+" HOSTILES";
@@ -2063,8 +2121,8 @@ function previewSelectedEdit(){
 
 function renderComparison(){
   const before=editBeforeMolecule||molecule,bs=graphStats(before),after=previewSelectedEdit();
-  const keys=["hp","atk","def","rings","double","triples","mw","ar","conj","strain","steric","lp","polar","flex","hbd","hba","react"];
-  const toValues=st=>({hp:st.hp,atk:st.attack,def:st.defense,rings:st.rings,double:st.doubles,triples:st.triples,mw:st.mass.toFixed(1),ar:st.aromatic,conj:st.conjugation,strain:st.strain,steric:st.steric,lp:st.lpRepulsion,polar:st.polarity,flex:st.flexibility,hbd:st.hbd,hba:st.hba,react:st.reactivity});
+  const keys=["hp","atk","def","rings","double","ar"];
+   const toValues=st=>({hp:st.hp,atk:st.attack,def:st.defense,rings:st.rings,double:st.doubles,ar:st.aromatic});
   const beforeValues=toValues(bs);
   $("compare-before-formula").textContent=molecularFormula(before);
   Object.entries(beforeValues).forEach(([key,value])=>$("compare-before-"+key).textContent=value);
@@ -2081,10 +2139,9 @@ function renderComparison(){
   $("compare-state").textContent=editApplied?"変換完了":"予測可能";$("compare-after-formula").textContent=molecularFormula(after);
   Object.entries(afterValues).forEach(([key,value])=>$("compare-after-"+key).textContent=value);
   const deltaItems=[
-    ["HP",as.hp-bs.hp,1],["ATK",as.attack-bs.attack,1],["DEF",as.defense-bs.defense,1],
-    ["極性",as.polarity-bs.polarity,1],["柔軟性",as.flexibility-bs.flexibility,0],
-    ["反応性",as.reactivity-bs.reactivity,1],["歪み",as.strain-bs.strain,-1]
-  ];
+     ["HP",as.hp-bs.hp,1],["ATK",as.attack-bs.attack,1],["DEF",as.defense-bs.defense,1],
+     ["環",as.rings-bs.rings,1],["C=C",as.doubles-bs.doubles,1],["芳香環",as.aromatic-bs.aromatic,1]
+   ];
   if(deltas)deltas.innerHTML=deltaItems.map(([name,value,polarity])=>{
     const quality=value===0? "neutral":polarity===0?"neutral":value*polarity>0?"positive":"negative";
     return '<span class="delta-chip '+quality+'"><small>'+name+'</small><strong>'+signed(value)+'</strong></span>';
