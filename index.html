@@ -1330,9 +1330,13 @@ function motifCatalog(m=molecule){
   {id:"carbonyl",name:"カルボニル",symbol:"C=O",description:"炭素–酸素二重結合を持つ官能基。",found:hasCarbonyl(m)},
   {id:"carboxyl",name:"カルボキシ基",symbol:"CO₂H",description:"カルボニルとヒドロキシ基を併せ持つカルボン酸。",found:hasCarboxyl(m)},
   {id:"ester",name:"エステル",symbol:"COO",description:"カルボン酸誘導体のエステル結合。",found:esterCarbons.length>0},
+  {id:"etherRing",name:"環状エーテル",symbol:"C–O–C",description:"酸素原子を含む環状エーテル骨格。",found:m.atoms.some(a=>a.el==="O"&&getNeighbors(a.id,m).length===2&&getNeighbors(a.id,m).every(n=>m.atoms.find(x=>x.id===n)?.el==="C")&&(()=>{const ns=getNeighbors(a.id,m),edge=m.bonds.findIndex(b=>(b.a===a.id&&b.b===ns[0])||(b.b===a.id&&b.a===ns[0]));return edge>=0&&!!shortestPathIds(a.id,ns[0],m,edge)})())},
+  {id:"thioetherRing",name:"環状チオエーテル",symbol:"C–S–C",description:"硫黄原子を含む環状チオエーテル骨格。",found:m.atoms.some(a=>a.el==="S"&&getNeighbors(a.id,m).length===2&&getNeighbors(a.id,m).every(n=>m.atoms.find(x=>x.id===n)?.el==="C")&&(()=>{const ns=getNeighbors(a.id,m),edge=m.bonds.findIndex(b=>(b.a===a.id&&b.b===ns[0])||(b.b===a.id&&b.a===ns[0]));return edge>=0&&!!shortestPathIds(a.id,ns[0],m,edge)})())},
+  {id:"epoxide",name:"エポキシド",symbol:"△O",description:"酸素を含む3員環エーテル。",found:m.atoms.some(a=>a.el==="O"&&getNeighbors(a.id,m).length===2&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C"&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[1])?.el==="C"&&m.bonds.some(b=>b.order===1&&((b.a===getNeighbors(a.id,m)[0]&&b.b===getNeighbors(a.id,m)[1])||(b.b===getNeighbors(a.id,m)[0]&&b.a===getNeighbors(a.id,m)[1]))))},
   {id:"lactone",name:"ラクトン",symbol:"◉O",description:"分子内エステル化で形成される環状エステル。",found:lactone},
   {id:"amide",name:"アミド",symbol:"CON",description:"カルボニル炭素と窒素を含むアミド結合。",found:amide},
   {id:"phenol",name:"フェノール",symbol:"ArOH",description:"芳香環に直接結合したヒドロキシ基。",found:phenolicOxygens(m).length>0},
+  {id:"thiol",name:"チオール",symbol:"SH",description:"炭素に結合したチオール性S–H基。",found:thiolSulfurAtoms(m).length>0},
   {id:"disulfide",name:"ジスルフィド架橋",symbol:"S–S",description:"2つの硫黄原子を結ぶ酸化的な架橋構造。",found:hasDisulfide(m)},
   {id:"biaryl",name:"ビアリール",symbol:"Ar–Ar",description:"2つの芳香環が炭素–炭素結合で連結した骨格。",found:biaryl},
   {id:"hbond",name:"水素結合ネットワーク",symbol:"H···X",description:"複数の水素結合供与体・受容体を含む構造群。",found:st.hbd>=2&&st.hba>=2}
