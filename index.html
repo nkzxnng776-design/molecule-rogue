@@ -1251,7 +1251,7 @@ function buildTraitState(m=molecule){const st=graphStats(m),traits=[];let attack
 function renderBuildObjectives(){const root=$("objective-list");if(!root)return;const done=buildObjectives.filter(o=>o.completed).length;$("objective-summary").textContent="OBJECTIVES "+done+" / "+buildObjectives.length+" COMPLETE · ATK +"+objectiveAttackBonus+" / MAX HP +"+objectiveMaxHpBonus;root.innerHTML=buildObjectives.map(o=>'<article class="objective-card '+(o.completed?"completed":"")+'"><div class="objective-card-top"><span class="objective-type">'+o.type+'</span><span class="objective-status">'+(o.completed?"✓ COMPLETED":"IN PROGRESS")+'</span></div><strong>'+o.name+'</strong><p>'+o.description+'</p><small>REWARD · '+o.reward+'</small></article>').join("")}
 function updateBuildObjectives(){if(!buildObjectives.length)return;const st=graphStats();let changed=false;buildObjectives.forEach(o=>{if(!o.completed&&o.check(st)){o.completed=true;changed=true;if(o.id==="benzene")objectiveAttackBonus+=3;else if(["ring","carbonyl","hbond"].includes(o.id))objectiveMaxHpBonus+=8;else objectiveAttackBonus+=2}});if(changed){const old=maxHP;maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+Math.max(0,maxHP-old));renderBuildObjectives();updateHud()}}
 function openBuildObjectives(){updateBuildObjectives();renderBuildObjectives();$("build-objectives-modal").hidden=false}function closeBuildObjectives(){$("build-objectives-modal").hidden=true}
-function syncSkillLoadout(){const skills=availableMolecularSkills(),valid=new Set(skills.map(x=>x.id));equippedSkillIds=equippedSkillIds.filter(id=>valid.has(id));skills.forEach(skill=>{if(equippedSkillIds.length<MAX_SKILL_SLOTS&&!equippedSkillIds.includes(skill.id))equippedSkillIds.push(skill.id)})}
+function syncSkillLoadout(autoEquip=false){const skills=availableMolecularSkills(),valid=new Set(skills.map(x=>x.id));equippedSkillIds=equippedSkillIds.filter(id=>valid.has(id));if(autoEquip)skills.forEach(skill=>{if(equippedSkillIds.length<MAX_SKILL_SLOTS&&!equippedSkillIds.includes(skill.id))equippedSkillIds.push(skill.id)})}
 function renderSkillLoadout(){syncSkillLoadout();const skills=availableMolecularSkills(),root=$("loadout-list");$("loadout-capacity").textContent="EQUIPPED "+equippedSkillIds.length+" / "+MAX_SKILL_SLOTS;root.innerHTML=skills.length?skills.map(skill=>{const on=equippedSkillIds.includes(skill.id);return '<button class="loadout-skill '+(on?"equipped":"")+'" data-loadout-skill="'+skill.id+'"><span class="loadout-check">'+(on?"✓":"＋")+'</span><span><strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+skill.desc+'</small></span><em>'+(on?"EQUIPPED":"AVAILABLE")+'</em></button>'}).join(""):'<p class="skill-empty">分子構造を変換すると、対応するスキルが解放されます。</p>';root.querySelectorAll("[data-loadout-skill]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.loadoutSkill,i=equippedSkillIds.indexOf(id);if(i>=0)equippedSkillIds.splice(i,1);else if(equippedSkillIds.length<MAX_SKILL_SLOTS)equippedSkillIds.push(id);renderSkillLoadout();renderBattleActions()}))}
 function openSkillLoadout(){renderSkillLoadout();$("skill-loadout-modal").hidden=false}function closeSkillLoadout(){$("skill-loadout-modal").hidden=true}
 /* ---------- Screen and HUD ---------- */
@@ -1676,8 +1676,9 @@ function useMolecularSkill(skillId){
   if(!skill||energy<skill.cost)return;
   energy-=skill.cost;
   if(skill.effect==="damage"){
-    enemy.hp=Math.max(0,enemy.hp-skill.power);
-    finishPlayerAction(skill.name+"！ "+skill.power+" ダメージ。",skill.power);
+    const power=skill.power+objectiveAttackBonus+buildTraitState().attack;
+    enemy.hp=Math.max(0,enemy.hp-power);
+    finishPlayerAction(skill.name+"！ "+power+" ダメージ。",power);
   }else if(skill.effect==="poison"){
     enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power;
     finishPlayerAction(skill.name+"！ "+skill.turns+"ターン、毎回"+skill.power+"ダメージの毒を付与。");
@@ -1889,7 +1890,7 @@ function applyEdit(){
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
   editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
-  updateBuildObjectives();syncSkillLoadout();
+  updateBuildObjectives();syncSkillLoadout(true);
   const st=graphStats();maxHP=st.hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+3);
   $("editor-log").textContent=`変換成功：${reward.name}。分子式は ${molecularFormula()}。原子数 ${molecule.atoms.length}。`;
   $("btn-apply").hidden=true;$("btn-finish-edit").hidden=false;$("btn-skip-edit").hidden=true;
@@ -1911,7 +1912,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");openBuildObjectives();
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
