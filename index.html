@@ -322,7 +322,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <g transform="translate(260 285)" fill="#070d14"><path d="M-9 0L-5-37 0-44 5-37 9 0Z"/><circle cy="-52" r="8"/><path d="M-17 0L-24 17H24L17 0Z"/></g>
     </svg>
     <div class="map-banner-shade"></div>
-    <div class="map-copy"><p class="eyebrow">THE REACTION DEPTHS · EXPEDITION 01</p><strong id="map-title">反応迷宮・第1層</strong><small id="map-subtitle">未知の反応炉から、かすかな光が漏れている。</small><span class="map-location"><i></i>未踏査区域 — 深度 001</span></div>
+    <div class="map-copy"><p class="eyebrow" id="map-expedition-label">THE REACTION DEPTHS · EXPEDITION 01</p><strong id="map-title">反応迷宮・第1層</strong><small id="map-subtitle">未知の反応炉から、かすかな光が漏れている。</small><span class="map-location" id="map-location-depth"><i></i>未踏査区域 — 区画 1/3</span></div>
     <div class="map-icon">⌬</div>
   </div>
   <div class="section-head"><div><p class="screen-kicker">CHOOSE YOUR PATH</p><h2>霧の向こうへ進む</h2><p class="lead">崩壊した研究都市の地下には、未知の反応領域が広がっている。道を選び、分子を育てながら最深部を目指せ。</p></div><span class="pill mint" id="room-progress">STEP 0 / 5</span></div>
@@ -386,7 +386,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 
 <section class="screen" id="screen-reward">
   <div class="panel reward-chamber">
-    <div class="reward-intro"><div class="relic-chest"><span>✧</span><i></i></div><div><p class="screen-kicker">RELIC VAULT · POST ENCOUNTER</p><p class="reward-whisper">戦利品の封印が解けた。新たな構造を選べ。</p></div></div>
+    <div class="reward-intro"><div class="relic-chest"><span>✧</span><i></i></div><div><p class="screen-kicker">RELIC VAULT · POST ENCOUNTER</p><p class="reward-whisper" id="reward-whisper">戦利品の封印が解けた。新たな構造を選べ。</p></div></div>
     <div class="section-head"><div><p class="screen-kicker">POST-ENCOUNTER / REWARD</p><h2 id="reward-title">反応素材を発見</h2><p class="lead" id="reward-lead">獲得する構造変換を1つ選択してください。次の画面で分子の接続位置を指定します。</p></div><span class="pill gold">CHOOSE 1</span></div>
     <div class="reward-grid" id="reward-options"></div>
   </div>
@@ -431,7 +431,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="panel result-panel"><div class="result-emblem" style="color:var(--red)">✕</div><p class="screen-kicker">MOLECULAR COLLAPSE</p><h2>分子構造が崩壊した</h2><p class="lead">今回の探索はここで終了。作り上げた分子は図鑑に記録される（図鑑機能は今後追加）。</p><div class="result-structure" id="dead-structure"></div><button class="main-btn full" id="btn-restart">新しい探索を始める</button></div>
 </section>
 <section class="screen" id="screen-win">
-  <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">分子を成長させ、最後の敵を撃破した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
+  <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">3つの区画を踏破し、最後の反応炉を制圧した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
 </section>
 </main>
 <div class="molecule-modal" id="molecule-modal" hidden>
@@ -780,14 +780,14 @@ function updateMoleculeDossier(){
   const st=graphStats();
   $("dossier-formula").textContent=molecularFormula();
   $("dossier-hp").textContent=Math.max(0,playerHP)+" / "+maxHP;
-  $("dossier-atk").textContent=st.attack;
+  $("dossier-atk").textContent=st.attack+coreAttackBonus;
   $("dossier-carbon").textContent=st.carbon;
   $("dossier-atoms").textContent=molecule.atoms.length;
   $("dossier-unsat").textContent=st.doubles+st.triples*2;
   $("dossier-rings").textContent=st.rings;
   $("dossier-branches").textContent=st.branches;
   $("dossier-energy").textContent=energy+" / "+MAX_ENERGY;
-  $("dossier-trait").textContent="SYNERGY "+st.synergy+" · ゲーム内評価値（実際の物性予測ではありません）";
+  $("dossier-trait").textContent="SYNERGY "+st.synergy+" · CORE ATK +"+coreAttackBonus+" / HP +"+bonusMaxHP+" / EN +"+(MAX_ENERGY-6)+" · ゲーム内評価値（実際の物性予測ではありません）";
   renderMolecule($("dossier-structure"),molecule,false);
 }
 function openMoleculeDossier(){
@@ -958,11 +958,39 @@ function buyShopItem(id){
   if(id==="energy")energy=Math.min(MAX_ENERGY,energy+3);
   updateHud();renderShop();
 }
-function leaveShop(){
+function advanceRoom(){
   roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+  totalRoomsCleared=Math.min(TOTAL_FLOORS,totalRoomsCleared+1);
+}
+function leaveShop(){
+  advanceRoom();
   activeNode=null;updateMap();showScreen("map");
 }
+const CORE_REWARDS=[
+  {id:"attack",name:"活性化触媒コア",symbol:"⚡",desc:"以後の通常攻撃と分子スキルの威力が恒久的に +2。",tag:"ATTACK +2"},
+  {id:"vitality",name:"安定化骨格コア",symbol:"✚",desc:"最大HPが +8。現在のHPも8回復する。",tag:"MAX HP +8"},
+  {id:"energy",name:"エネルギー蓄積コア",symbol:"ϟ",desc:"最大ENが +2。ENも2回復する。",tag:"MAX EN +2"}
+];
+function showCoreRewards(){
+  $("reward-whisper").textContent="区画ボスの残骸から研究コアが露出した。次の区域へ進む恒久強化を1つ選べ。";
+  $("reward-title").textContent=`第${sector}区画突破：研究コアを選択`;
+  $("reward-lead").textContent="この強化は今回の探索が終わるまで持続する。3つのうち1つを選ぼう。";
+  const root=$("reward-options");root.innerHTML="";
+  CORE_REWARDS.forEach(core=>{
+    const b=document.createElement("button");b.className="reward-card core-reward";
+    b.innerHTML=`<span class="reward-symbol">${core.symbol}</span><strong>${core.name}</strong><small>${core.desc}</small><span class="reward-tag">${core.tag}</span>`;
+    b.addEventListener("click",()=>chooseCoreReward(core.id));root.append(b);
+  });
+  showScreen("reward");
+}
+function chooseCoreReward(id){
+  if(id==="attack")coreAttackBonus+=2;
+  if(id==="vitality"){bonusMaxHP+=8;maxHP=graphStats().hp+bonusMaxHP;playerHP=Math.min(maxHP,playerHP+8);}
+  if(id==="energy"){MAX_ENERGY+=2;energy=Math.min(MAX_ENERGY,energy+2);}
+  sector++;generateDungeonMap();updateHud();updateMap();showScreen("map");
+}
 function showRewards(cards){
+  $("reward-whisper").textContent="戦利品の封印が解けた。新たな構造変換を選べ。";
   const root=$("reward-options");root.innerHTML="";
   cards.forEach(card=>{
     const b=document.createElement("button");b.className="reward-card";
@@ -974,10 +1002,10 @@ function showRewards(cards){
 function startBattle(boss=false,elite=false){
   isBoss=boss;
   $("enemy-panel").classList.toggle("boss",boss);
-  const st=graphStats(),level=roomsCleared+1;
-  const baseHp=boss?42+st.carbon*2:16+level*4;
+  const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1;
+  const baseHp=boss?42+st.carbon*2+(sector-1)*28:16+level*4;
   const maxEnemyHp=Math.round(baseHp*(elite?1.55:1));
-  enemy={name:boss?"迷宮の主・ポリラジカル":elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6:elite?5+Math.floor(level/2):3+Math.floor(level/2),isBoss:boss,isElite:elite,intentIndex:0};
+  enemy={name:boss?`第${sector}区画の主・ポリラジカル`:elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6+(sector-1)*2:elite?5+Math.floor(level/2):3+Math.floor(level/2),isBoss:boss,isElite:elite,intentIndex:0};
   guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
   $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":elite?"ELITE ENCOUNTER：上位ラジカル":"遭遇：ラジカル";
   $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":elite?"通常種より強力な反応種だ。撃破すれば構造変換を獲得できる。":"不対電子を持つ不安定な敵が現れた。";
@@ -988,38 +1016,38 @@ function startBattle(boss=false,elite=false){
   $("battle-log").textContent="敵の次の行動を確認して、こちらの手を選ぼう。";
   renderMolecule($("battle-molecule"),molecule,false);
   $("battle-molecule-name").textContent=graphStats().carbon+"炭素分子 · "+molecularFormula();
-  $("battle-atk").textContent="ATK "+graphStats().attack;
+  $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
   $("battle-trait").textContent="SYNERGY "+graphStats().synergy;
   renderBattleActions();updateBattleResources();showScreen("battle");
 }
 function availableMolecularSkills(){
   const st=graphStats(),skills=[];
-  if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+st.doubles*2});
-  if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+st.triples*3});
-  if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack});
+  if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+coreAttackBonus+st.doubles*2});
+  if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.triples*3});
+  if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack+coreAttackBonus});
   if(hasAldehyde())skills.push({id:"aldehyde",name:"アルデヒド毒化",cost:2,desc:"CHO由来の毒を付与し、敵に継続ダメージ",effect:"poison",power:4,turns:2});
-  if(hasCarboxyl())skills.push({id:"acid",name:"カルボキシル・バースト",cost:3,desc:"カルボキシ基由来の酸性攻撃",effect:"damage",power:10+st.attack});
+  if(hasCarboxyl())skills.push({id:"acid",name:"カルボキシル・バースト",cost:3,desc:"カルボキシ基由来の酸性攻撃",effect:"damage",power:10+st.attack+coreAttackBonus});
   if(st.sulfur>0)skills.push({id:"thiol",name:"チオール・ラジカル捕捉",cost:2,desc:"硫黄中心で反撃を強く抑える",effect:"guard",power:0});
   if(st.oxygen+st.nitrogen+st.fluorine>0)skills.push({id:"hetero",name:"ヘテロ原子シールド",cost:2,desc:"酸素・窒素・フッ素を利用してHPを回復",effect:"heal",power:7+st.oxygen+st.nitrogen+st.fluorine});
   if(st.rings>0)skills.push({id:"ring",name:"環状骨格ガード",cost:2,desc:"環状骨格で次の反撃を大きく軽減",effect:"guard",power:0});
   return skills;
 }
 function enemyIntentPattern(){
-  if(enemy.isBoss)return [
+  const pattern=enemy.isBoss?[
     {icon:"✹",name:"ポリラジカル重撃",description:"高威力の単発攻撃",damage:8,hits:1},
-    {icon:"⟷",name:"連鎖開裂",description:"3連撃・各3ダメージ",damage:3,hits:3},
-    {icon:"☣",name:"酸化ストーム",description:"4ダメージ＋ENを3奪う",damage:4,hits:1,energyDrain:3}
-  ];
-  if(enemy.isElite)return [
+    {icon:"⟷",name:"連鎖開裂",description:"3連撃",damage:3,hits:3},
+    {icon:"☣",name:"酸化ストーム",description:"ENを3奪う酸化攻撃",damage:4,hits:1,energyDrain:3}
+  ]:enemy.isElite?[
     {icon:"✦",name:"高密度ラジカル斬り",description:"強力な単発攻撃",damage:7,hits:1},
-    {icon:"⟷",name:"連続ラジカル",description:"2連撃・各4ダメージ",damage:4,hits:2},
-    {icon:"☣",name:"過酸化ミスト",description:"5ダメージ＋ENを2奪う",damage:5,hits:1,energyDrain:2}
-  ];
-  return [
+    {icon:"⟷",name:"連続ラジカル",description:"2連撃",damage:4,hits:2},
+    {icon:"☣",name:"過酸化ミスト",description:"ENを2奪う酸化攻撃",damage:5,hits:1,energyDrain:2}
+  ]:[
     {icon:"⚔",name:"ラジカル・スワイプ",description:"単発攻撃",damage:4,hits:1},
-    {icon:"⟷",name:"連鎖ラジカル",description:"2連撃・各3ダメージ",damage:3,hits:2},
-    {icon:"☣",name:"酸化ミスト",description:"3ダメージ＋ENを1奪う",damage:3,hits:1,energyDrain:1}
+    {icon:"⟷",name:"連鎖ラジカル",description:"2連撃",damage:3,hits:2},
+    {icon:"☣",name:"酸化ミスト",description:"ENを1奪う酸化攻撃",damage:3,hits:1,energyDrain:1}
   ];
+  const scale=1+(sector-1)*0.25;
+  return pattern.map(i=>({...i,damage:Math.round(i.damage*scale),description:sector>1?i.description+` · 区画補正 ×${scale.toFixed(2)}`:i.description}));
 }
 function updateEnemyIntent(){
   if(!enemy)return;
@@ -1044,7 +1072,7 @@ function updateBattleResources(){
   $("btn-charge").disabled=actionPoints<1||energy>=MAX_ENERGY||!enemy||enemy.hp<=0;
   $("btn-end-turn").disabled=!enemy||enemy.hp<=0;
   document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=actionPoints<1||energy<Number(b.dataset.cost||0)||!enemy||enemy.hp<=0});
-  $("battle-atk").textContent="ATK "+graphStats().attack;
+  $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
   $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
 }
 function renderBattleActions(){
@@ -1094,7 +1122,7 @@ function playerAction(kind){
   if(!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
   const st=graphStats();
   if(kind==="attack"){
-    const damage=2+st.attack+Math.floor(Math.random()*3);
+    const damage=2+st.attack+coreAttackBonus+Math.floor(Math.random()*3);
     enemy.hp=Math.max(0,enemy.hp-damage);finishPlayerAction("通常攻撃！ "+damage+" ダメージ。");
   }else if(kind==="guard"){
     guarding=true;guardFactor=0.5;finishPlayerAction("防御態勢を取った。次の敵の反撃を半減する。");
@@ -1127,12 +1155,16 @@ function endPlayerTurn(){
   actionPoints=0;updateBattleResources();enemyTurn();
 }
 function battleVictory(){
-  const bounty=isBoss?30:enemy?.isElite?16:10;
+  const bounty=isBoss?30+(sector-1)*10:enemy?.isElite?16:10;
   currency+=bounty;updateHud();
   if(isBoss){
-    renderMolecule($("win-structure"),molecule,false);
-    $("win-formula").textContent=molecularFormula();
-    showScreen("win");
+    if(sector>=MAX_SECTORS){
+      renderMolecule($("win-structure"),molecule,false);
+      $("win-formula").textContent=molecularFormula();
+      showScreen("win");
+    }else{
+      showCoreRewards();
+    }
   }else{
     $("reward-title").textContent="敵を撃破！構造変換を獲得";
     $("reward-lead").textContent="戦闘報酬から1つ選ぼう。"+bounty+"クレジットも獲得した。次の編集画面で分子構造式に直接追加する。";
@@ -1275,20 +1307,20 @@ function applyEdit(){
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
   editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
-  const st=graphStats();maxHP=st.hp;playerHP=Math.min(maxHP,playerHP+3);
+  const st=graphStats();maxHP=st.hp+bonusMaxHP;playerHP=Math.min(maxHP,playerHP+3);
   $("editor-log").textContent=`変換成功：${reward.name}。分子式は ${molecularFormula()}。原子数 ${molecule.atoms.length}。`;
   $("btn-apply").hidden=true;$("btn-finish-edit").hidden=false;$("btn-skip-edit").hidden=true;
   renderEditor();$("target-status").textContent="構造変換完了";
 }
 function finishEdit(){
-  if(editApplied)structureChanges=Math.min(STRUCTURE_TARGET,structureChanges+1);
-  roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+  if(editApplied)structureChanges=Math.min(TOTAL_FLOORS,structureChanges+1);
+  advanceRoom();
   reward=null;editBeforeMolecule=null;activeNode=null;
   updateMap();showScreen("map");
 }
 function skipEdit(){
   if(!editApplied){
-    roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+    advanceRoom();
     reward=null;editBeforeMolecule=null;activeNode=null;
     updateMap();showScreen("map");
   }
@@ -1296,7 +1328,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;structureChanges=0;currency=12;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
