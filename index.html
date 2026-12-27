@@ -684,7 +684,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <g fill="#ffe7c4"><ellipse cx="136" cy="112" rx="12" ry="17"/><ellipse cx="186" cy="112" rx="12" ry="17"/></g><g fill="#35142c"><ellipse cx="139" cy="114" rx="5" ry="10"/><ellipse cx="183" cy="114" rx="5" ry="10"/></g><path d="M143 148Q160 161 180 146" fill="none" stroke="#42162e" stroke-width="6" stroke-linecap="round"/>
         <g fill="#ffd889" filter="url(#beastGlow)"><circle cx="70" cy="72" r="8"/><circle cx="245" cy="58" r="7"/><circle cx="88" cy="180" r="6"/><circle cx="236" cy="177" r="8"/></g><g fill="#ffc978"><circle cx="70" cy="72" r="3"/><circle cx="245" cy="58" r="3"/><circle cx="88" cy="180" r="2"/><circle cx="236" cy="177" r="3"/></g>
       </svg></div>
-      <div class="enemy-details"><div class="enemy-title"><strong id="enemy-name">ラジカル</strong><span class="pill red">ENEMY</span></div><div class="enemy-hpbar"><i id="enemy-hpbar" style="width:100%"></i></div><div class="enemy-sub"><span id="enemy-hp">18</span> / <span id="enemy-maxhp">18</span> HP</div>
+      <div class="enemy-details"><div class="enemy-formation" id="enemy-formation" aria-label="敵の編成"></div><div class="enemy-title"><strong id="enemy-name">ラジカル</strong><span class="pill red">ENEMY</span></div><div class="enemy-hpbar"><i id="enemy-hpbar" style="width:100%"></i></div><div class="enemy-sub"><span id="enemy-hp">18</span> / <span id="enemy-maxhp">18</span> HP</div>
         <div class="enemy-intent"><div class="intent-kicker"><span>NEXT ENEMY INTENT</span><span id="intent-turn">TURN 1</span></div><div class="intent-main"><span class="intent-icon" id="intent-icon">⚔</span><span class="intent-copy"><strong id="intent-name">ラジカル・スワイプ</strong><small id="intent-description">単発攻撃</small></span><span class="intent-damage" id="intent-damage">4<small>DAMAGE</small></span></div></div>
       </div>
     </div>
@@ -831,7 +831,7 @@ const RESEARCH_STORAGE_KEY="moleculeRogueResearch_v1";
 let researchData=loadResearchData();
 const MAX_ACTION_POINTS=3; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
-let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
+let enemy=null,enemies=[],focusedEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle";
 
 function startingMolecule(){
   const atoms=[
@@ -1667,21 +1667,36 @@ function showRewards(cards){
   });
   showScreen("reward");
 }
+function createEnemyUnit(kind,level,scale=1){
+  const catalog={
+    radical:{name:"不安定ラジカル",role:"striker",icon:"✹",hp:1,damage:1,armor:0,tag:"ATTACKER"},
+    catalyst:{name:"共鳴触媒",role:"support",icon:"✚",hp:.78,damage:.7,armor:0,tag:"SUPPORT"},
+    guardian:{name:"架橋ガーディアン",role:"guardian",icon:"⬡",hp:1.12,damage:.72,armor:2,tag:"GUARD"},
+    disruptor:{name:"電子奪取体",role:"disruptor",icon:"☣",hp:.82,damage:.82,armor:0,tag:"DISRUPTOR"},
+    boss:{name:"第"+sector+"区画の主・ポリラジカル",role:"boss",icon:"♛",hp:1,damage:1.2,armor:1,tag:"BOSS"}
+  };
+  const c=catalog[kind]||catalog.radical,base=38+level*8,hp=Math.max(12,Math.round(base*c.hp*scale));
+  return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(2,Math.round((3+Math.floor(level/2))*c.damage*(1+(sector-1)*.18))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
+}
 function startBattle(boss=false,elite=false){
-  isBoss=boss;
-  $("enemy-panel").classList.toggle("boss",boss);
-  const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1;
-  const baseHp=boss?76+st.carbon*4+(sector-1)*30:38+level*8;
-  const maxEnemyHp=Math.round(baseHp*(elite?1.55:1));
-  enemy={name:boss?`第${sector}区画の主・ポリラジカル`:elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6+(sector-1)*2:elite?5+Math.floor(level/2):3+Math.floor(level/2),isBoss:boss,isElite:elite,intentIndex:0};
-  guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
-  $("battle-heading").textContent=boss?`BOSS BATTLE：第${sector}区画の主`:elite?"ELITE ENCOUNTER：上位ラジカル":"遭遇：ラジカル";
-  $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":elite?"通常種より強力な反応種だ。撃破すれば構造変換を獲得できる。":"不対電子を持つ不安定な敵が現れた。";
-  $("enemy-name").textContent=enemy.name;
-  $("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
-  $("enemy-hpbar").style.width="100%";
-  updateEnemyIntent();
-  $("battle-log").textContent="敵の次の行動を確認して、こちらの手を選ぼう。";
+  isBoss=boss;$("enemy-panel").classList.toggle("boss",boss);
+  const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1,group=[];
+  if(boss){
+    const core=createEnemyUnit("boss",level,1.55);core.maxHp=Math.round((76+st.carbon*4+(sector-1)*30)*.86);core.hp=core.maxHp;core.damage=6+(sector-1)*2;group.push(core);
+    group.push(createEnemyUnit("guardian",level,.62),createEnemyUnit("catalyst",level,.55));
+  }else if(elite){group.push(createEnemyUnit("guardian",level,1.05),createEnemyUnit("disruptor",level,.9))}
+  else{
+    const roll=Math.random();
+    if(roll<.22)group.push(createEnemyUnit("radical",level,.92));
+    else if(roll<.78)group.push(createEnemyUnit("radical",level,.68),createEnemyUnit(Math.random()<.5?"catalyst":"disruptor",level,.62));
+    else group.push(createEnemyUnit("radical",level,.56),createEnemyUnit("guardian",level,.55),createEnemyUnit("catalyst",level,.48));
+  }
+  enemies=group;enemy=enemies[0];focusedEnemyId=enemy.id;
+  guarding=false;guardFactor=.5;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
+  $("battle-heading").textContent=boss?"BOSS BATTLE：第"+sector+"区画の主":elite?"ELITE ENCOUNTER：複合反応種":enemies.length>1?"MULTI ENCOUNTER：敵性体群":"遭遇：ラジカル";
+  $("battle-description").textContent=boss?"主反応体と護衛・触媒が連携する。支援役を止めるか、主反応体を狙うかを選べ。":elite?"防御役と妨害役が連携する精鋭編成。":"敵の役割と行動予告を見て、攻撃対象を切り替えよう。";
+  updateEnemyIntent();updateEnemyDisplay();
+  $("battle-log").textContent="敵編成を確認。敵カードを選択して攻撃対象を切り替えよう。";
   renderMolecule($("battle-molecule"),molecule,false);
   $("battle-molecule-name").textContent=graphStats().carbon+"炭素分子 · "+molecularFormula();
   $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
@@ -1689,6 +1704,34 @@ function startBattle(boss=false,elite=false){
   $("battle-trait").textContent="SYNERGY "+graphStats().synergy+" · "+buildTraitState().traits.join(" / ");
   renderBattleActions();updateBattleResources();showScreen("battle");
 }
+function setFocusedEnemy(id){
+  const target=enemies.find(x=>x.id===id&&x.hp>0);if(!target)return;
+  focusedEnemyId=id;enemy=target;updateEnemyDisplay();updateEnemyIntent();
+}
+function renderEnemyFormation(){
+  const root=$("enemy-formation");if(!root)return;
+  root.innerHTML=enemies.map(foe=>{
+    const dead=foe.hp<=0,selected=foe.id===focusedEnemyId,intent=foe.intent||enemyIntentPattern(foe)[0];
+    const label=intent.effect==="heal"?"回復支援":intent.effect==="fortify"?"防御支援":intent.effect==="drain"?"EN妨害":intent.name;
+    return '<button class="enemy-unit '+(selected?"selected ":"")+(dead?"defeated":"")+'" data-foe="'+foe.id+'" '+(dead?"disabled":"")+'><span class="enemy-unit-top"><b>'+foe.icon+" "+foe.name+'</b><i>'+(dead?"DOWN":foe.tag)+'</i></span><span class="enemy-unit-hp"><i style="width:'+(foe.hp/foe.maxHp*100)+'%"></i></span><span class="enemy-unit-bottom">'+(dead?"撃破":foe.hp+" / "+foe.maxHp+" HP")+" · "+label+'</span></button>';
+  }).join("");
+  root.querySelectorAll("[data-foe]").forEach(b=>b.addEventListener("click",()=>setFocusedEnemy(b.dataset.foe)));
+}
+function updateEnemyDisplay(){
+  if(!enemy)return;
+  $("enemy-name").textContent=enemy.name;$("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
+  $("enemy-hpbar").style.width=(enemy.hp/enemy.maxHp*100)+"%";
+  const alive=enemies.filter(x=>x.hp>0).length,caption=$("enemy-panel").querySelector(".arena-caption span:last-child");
+  if(caption)caption.textContent=alive+" / "+enemies.length+" HOSTILES";
+  renderEnemyFormation();
+}
+function damageEnemy(target,raw){
+  if(!target||target.hp<=0)return 0;
+  const reduction=(target.armor||0)+(target.shield||0),actual=Math.max(1,Math.round(raw-reduction));
+  target.hp=Math.max(0,target.hp-actual);if(target.hp<=0)target.shield=0;return actual;
+}
+function allEnemiesDefeated(){return enemies.length>0&&enemies.every(x=>x.hp<=0)}
+function focusLivingEnemy(){if(enemy&&enemy.hp>0)return;const next=enemies.find(x=>x.hp>0);if(next){enemy=next;focusedEnemyId=next.id}}
 function availableMolecularSkills(){
   const st=graphStats(),skills=[];
   if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+coreAttackBonus+st.doubles*2});
