@@ -900,6 +900,56 @@ function hasCarboxyl(m=molecule){
   return m.atoms.some(a=>a.el==="C"&&m.bonds.some(b=>b.order===2&&((b.a===a.id&&m.atoms.find(x=>x.id===b.b)?.el==="O")||(b.b===a.id&&m.atoms.find(x=>x.id===b.a)?.el==="O")))&&m.bonds.some(b=>b.order===1&&(b.a===a.id||b.b===a.id)&&m.atoms.find(x=>x.id===(b.a===a.id?b.b:b.a))?.el==="O"));
 }
 function hasSulfur(m=molecule){return m.atoms.some(a=>a.el==="S")}
+
+function carboxylMotif(id,m=molecule){
+ const c=m.atoms.find(a=>a.id===id);if(c?.el!=="C")return null;
+ const oxo=m.bonds.find(b=>b.order===2&&(b.a===id||b.b===id)&&m.atoms.find(a=>a.id===(b.a===id?b.b:b.a))?.el==="O");
+ const oh=m.bonds.find(b=>b.order===1&&(b.a===id||b.b===id)&&(()=>{const x=b.a===id?b.b:b.a;return m.atoms.find(a=>a.id===x)?.el==="O"&&atomHydrogens(x,m)===1&&getNeighbors(x,m).length===1})());
+ return oxo&&oh?{carbonyl:id,oxo:oxo.a===id?oxo.b:oxo.a,acidOH:oh.a===id?oh.b:oh.a}:null;
+}
+function esterMotif(id,m=molecule){
+ const c=m.atoms.find(a=>a.id===id);if(c?.el!=="C")return null;
+ const oxo=m.bonds.find(b=>b.order===2&&(b.a===id||b.b===id)&&m.atoms.find(a=>a.id===(b.a===id?b.b:b.a))?.el==="O");
+ const etherO=m.bonds.find(b=>b.order===1&&(b.a===id||b.b===id)&&(()=>{const x=b.a===id?b.b:b.a;return m.atoms.find(a=>a.id===x)?.el==="O"&&atomHydrogens(x,m)===0&&getNeighbors(x,m).length===2})());
+ return oxo&&etherO?{carbonyl:id,oxo:oxo.a===id?oxo.b:oxo.a,esterO:etherO.a===id?etherO.b:etherO.a}:null;
+}
+function isCarboxylOH(id,m=molecule){return m.atoms.some(a=>a.el==="C"&&carboxylMotif(a.id,m)?.acidOH===id)}
+function alcoholOxygens(m=molecule){return m.atoms.filter(a=>a.el==="O"&&atomHydrogens(a.id,m)===1&&getNeighbors(a.id,m).length===1&&!isCarboxylOH(a.id,m)&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C").map(a=>a.id)}
+function amineNitrogens(m=molecule){return m.atoms.filter(a=>a.el==="N"&&atomHydrogens(a.id,m)===2&&getNeighbors(a.id,m).length===1&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C").map(a=>a.id)}
+function aromaticBrominatedCarbons(m=molecule){return m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&getNeighbors(a.id,m).some(id=>m.atoms.find(x=>x.id===id)?.el==="Br")).map(a=>a.id)}
+function phenolicOxygens(m=molecule){return alcoholOxygens(m).filter(id=>getNeighbors(id,m).some(n=>isAromaticAtom(n,m)))}
+function pairReactionTypes(){return ["etherCyclize","thioether","lactonize","transesterify","amide","phenoxyCyclize","arylCouple"]}
+function canStartPair(type,id,m=molecule){
+ const a=m.atoms.find(x=>x.id===id);if(!a)return false;
+ if(type==="etherCyclize")return alcoholOxygens(m).includes(id);
+ if(type==="thioether")return a.el==="C"&&atomHydrogens(id,m)>0;
+ if(type==="lactonize"||type==="amide")return !!carboxylMotif(id,m);
+ if(type==="transesterify")return !!esterMotif(id,m);
+ if(type==="phenoxyCyclize")return phenolicOxygens(m).includes(id);
+ if(type==="arylCouple")return a.el==="C"&&isAromaticAtom(id,m)&&atomHydrogens(id,m)>0;
+ return false;
+}
+function canCompletePair(type,a,b,m=molecule){
+ if(a===b)return false;
+ const aa=m.atoms.find(x=>x.id===a),bb=m.atoms.find(x=>x.id===b);if(!aa||!bb)return false;
+ if(type==="etherCyclize")return alcoholOxygens(m).includes(a)&&alcoholOxygens(m).includes(b)&&getNeighbors(a,m)[0]!==getNeighbors(b,m)[0]&&pathDistance(getNeighbors(a,m)[0],getNeighbors(b,m)[0],m)>=3;
+ if(type==="thioether")return aa.el==="C"&&bb.el==="C"&&atomHydrogens(a,m)>0&&atomHydrogens(b,m)>0&&pathDistance(a,b,m)>=3&&!m.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+ if(type==="lactonize")return !!carboxylMotif(a,m)&&alcoholOxygens(m).includes(b)&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
+ if(type==="transesterify")return !!esterMotif(a,m)&&alcoholOxygens(m).includes(b)&&esterMotif(a,m).esterO!==b&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
+ if(type==="amide")return !!carboxylMotif(a,m)&&amineNitrogens(m).includes(b)&&pathDistance(a,b,m)>=4;
+ if(type==="phenoxyCyclize")return phenolicOxygens(m).includes(a)&&aromaticBrominatedCarbons(m).includes(b)&&pathDistance(a,b,m)>=4;
+ if(type==="arylCouple"){
+  if(aa.el!=="C"||bb.el!=="C"||!isAromaticAtom(a,m)||!isAromaticAtom(b,m)||atomHydrogens(a,m)<1||atomHydrogens(b,m)<1)return false;
+  const rings=aromaticRings(m),ra=rings.filter(r=>r.includes(a)),rb=rings.filter(r=>r.includes(b));
+  return ra.some(x=>rb.some(y=>x!==y&&!x.some(id=>y.includes(id))))&&!m.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+ }
+ return false;
+}
+function hasPairReactionOption(type,m=molecule){
+ const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"?m.atoms.filter(a=>a.el==="C"&&atomHydrogens(a.id,m)>0).map(a=>a.id):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
+ return starts.some(a=>m.atoms.some(b=>b.id!==a&&canCompletePair(type,a,b.id,m)));
+}
+
 function isCCSingleBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==1)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
 function isRingBondCleavable(index,m=molecule){
   const b=m.bonds[index];if(!b||b.order!==1||!isCCSingleBond(index,m))return false;
@@ -951,6 +1001,19 @@ function addCarboxyl(id){
   if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
 }
 function addThiol(id){return attachAtom(id,"S")}
+
+function addBromine(id){return attachAtom(id,"Br")}
+function removeAtomFromGraph(m,id){m.bonds=m.bonds.filter(b=>b.a!==id&&b.b!==id);m.atoms=m.atoms.filter(a=>a.id!==id)}
+function etherCyclization(o1,o2){if(!canCompletePair("etherCyclize",o1,o2))return false;const c2=getNeighbors(o2)[0],next=cloneMolecule(molecule);removeAtomFromGraph(next,o2);next.bonds.push({a:c2,b:o1,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function thioetherBridge(c1,c2){if(!canCompletePair("thioether",c1,c2))return false;const a=atomById(c1),b=atomById(c2),next=cloneMolecule(molecule),id=next.nextId++;next.atoms.push({id,el:"S",x:(a.x+b.x)/2+16,y:(a.y+b.y)/2+20});next.bonds.push({a:c1,b:id,order:1},{a:id,b:c2,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function intramolecularEsterification(acidC,alcoholO){if(!canCompletePair("lactonize",acidC,alcoholO))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function intramolecularTransesterification(esterC,alcoholO){if(!canCompletePair("transesterify",esterC,alcoholO))return false;const ester=esterMotif(esterC),next=cloneMolecule(molecule);next.bonds=next.bonds.filter(b=>!((b.a===esterC&&b.b===ester.esterO)||(b.b===esterC&&b.a===ester.esterO)));next.bonds.push({a:esterC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function intramolecularAmidation(acidC,nitrogen){if(!canCompletePair("amide",acidC,nitrogen))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:nitrogen,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function phenoxyCyclization(phenolO,arylC){if(!canCompletePair("phenoxyCyclize",phenolO,arylC))return false;const br=getNeighbors(arylC).find(id=>atomById(id)?.el==="Br"),next=cloneMolecule(molecule);removeAtomFromGraph(next,br);next.bonds.push({a:phenolO,b:arylC,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function aromaticCoupling(a,b){if(!canCompletePair("arylCouple",a,b))return false;const next=cloneMolecule(molecule);next.bonds.push({a,b,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function addPhenol(id){return isAromaticAtom(id)&&isCarbonAvailable(id)?addHetero(id,"O"):false}
+function addArylBromide(id){return isAromaticAtom(id)&&isCarbonAvailable(id)?addBromine(id):false}
+
 function hydrogenateBond(index){
   if(!isCCDoubleBond(index))return false;
   const next=cloneMolecule(molecule);next.bonds[index].order=1;
@@ -1193,6 +1256,7 @@ const rewardPool=[
  {type:"oh",name:"ヒドロキシ化",symbol:"–OH",desc:"炭素に酸素を導入する。",tag:"HETEROATOM"},
  {type:"nh2",name:"アミノ化",symbol:"–NH₂",desc:"炭素に窒素を導入する。",tag:"HETEROATOM"},
  {type:"f",name:"フッ素化",symbol:"–F",desc:"炭素にフッ素を導入する。",tag:"HETEROATOM"},
+ {type:"br",name:"臭素化",symbol:"–Br",desc:"炭素へ臭素を導入する。",tag:"HALOGEN"},
  {type:"double",name:"アルケン形成",symbol:"C=C",desc:"C–C単結合を二重結合へ変換する。",tag:"π BOND"},
  {type:"ring",name:"C–C結合形成（環化）",symbol:"C–C",desc:"離れた炭素同士を結び、環状骨格へ組み替える。",tag:"SKELETON"},
  {type:"carbonyl",name:"カルボニル化",symbol:"C=O",desc:"炭素に酸素を二重結合で導入する。",tag:"CARBONYL"},
@@ -1203,22 +1267,36 @@ const rewardPool=[
  {type:"triple",name:"アルキン形成",symbol:"C≡C",desc:"C–C単結合を三重結合へ変換し、貫通攻撃を解放する。",tag:"TRIPLE BOND"},
  {type:"aldehyde",name:"アルデヒド導入",symbol:"–CHO",desc:"炭素骨格に末端アルデヒド基を導入する。",tag:"FUNCTIONAL GROUP"},
  {type:"carboxyl",name:"カルボキシル化",symbol:"–COOH",desc:"炭素骨格にカルボキシ基を導入する。",tag:"FUNCTIONAL GROUP"},
- {type:"sh",name:"チオール化",symbol:"–SH",desc:"硫黄原子を導入し、チオール基を形成する。",tag:"SULFUR CHEMISTRY"}
+ {type:"sh",name:"チオール化",symbol:"–SH",desc:"硫黄原子を導入し、チオール基を形成する。",tag:"SULFUR CHEMISTRY"},
+ {type:"etherCyclize",name:"分子内エーテル化",symbol:"C–O–C",desc:"2つのアルコールから水を脱離し、環状エーテルを形成する。",tag:"RARE · DEHYDRATION",rarity:"rare"},
+ {type:"thioether",name:"チオエーテル環化",symbol:"C–S–C",desc:"硫黄を2点架橋し、環状スルフィドを形成する。",tag:"RARE · SULFUR",rarity:"rare"},
+ {type:"lactonize",name:"分子内エステル化（ラクトン化）",symbol:"–COO–",desc:"カルボン酸と分子内OHを縮合し、水を脱離して環状エステルを形成する。",tag:"RARE · ESTERIFICATION",rarity:"rare"},
+ {type:"transesterify",name:"分子内エステル交換",symbol:"↻ COO",desc:"既存エステルのアルコキシ基を分子内OHと交換し、環化する。",tag:"VERY RARE · TRANSESTERIFICATION",rarity:"veryRare"},
+ {type:"amide",name:"分子内アミド化（DCC縮合）",symbol:"–CONH–",desc:"カルボン酸を活性化し、アミンと縮合して環状アミドを形成する。",tag:"VERY RARE · AMIDE COUPLING",rarity:"veryRare"},
+ {type:"phenol",name:"芳香族ヒドロキシ化",symbol:"Ar–OH",desc:"ベンゼン環のC–HをOHへ置換し、フェノール性OHを導入する。",tag:"RARE · PHENOL",rarity:"rare"},
+ {type:"arylBr",name:"芳香族臭素化",symbol:"Ar–Br",desc:"芳香環上のC–Hを臭素へ置換し、後続のカップリング点を作る。",tag:"RARE · ARYL HALIDE",rarity:"rare"},
+ {type:"phenoxyCyclize",name:"フェノキシ環化",symbol:"Ar–O–",desc:"フェノール性Oと分子内Ar–Brをカップリングして環状アリールエーテルを形成する。",tag:"VERY RARE · C–O COUPLING",rarity:"veryRare"},
+ {type:"arylCouple",name:"芳香族カップリング",symbol:"Ar–Ar",desc:"別々の芳香環のC–Hを直接結合し、ビアリール骨格を形成する。",tag:"LEGENDARY · C–C COUPLING",rarity:"veryRare"}
 ];
+
 function canOfferReward(card){
-  if(["carbon","oh","nh2","f","aldehyde","carboxyl","sh"].includes(card.type))return molecule.atoms.some(a=>isCarbonAvailable(a.id));
-  if(card.type==="double")return molecule.bonds.some((b,i)=>isBondAvailable(i));
-  if(card.type==="triple")return molecule.bonds.some((b,i)=>isCCTripleBondAvailable(i));
-  if(card.type==="ring")return molecule.atoms.some(a=>molecule.atoms.some(b=>a.id!==b.id&&canCloseRing(a.id,b.id)));
-  if(card.type==="carbonyl")return molecule.atoms.some(a=>isCarbonylAvailable(a.id));
-  if(card.type==="reduce"||card.type==="hydrate"||card.type==="epoxide")return molecule.bonds.some((b,i)=>isCCDoubleBond(i));
-  if(card.type==="cleave")return molecule.bonds.some((b,i)=>isRingBondCleavable(i));
-  return false;
+ if(!card)return false;
+ if(["carbon","oh","nh2","f","br","aldehyde","carboxyl","sh"].includes(card.type))return molecule.atoms.some(a=>isCarbonAvailable(a.id));
+ if(card.type==="phenol"||card.type==="arylBr")return molecule.atoms.some(a=>a.el==="C"&&isAromaticAtom(a.id)&&isCarbonAvailable(a.id));
+ if(card.type==="double")return molecule.bonds.some((b,i)=>isBondAvailable(i));
+ if(card.type==="triple")return molecule.bonds.some((b,i)=>isCCTripleBondAvailable(i));
+ if(card.type==="ring")return molecule.atoms.some(a=>molecule.atoms.some(b=>a.id!==b.id&&canCloseRing(a.id,b.id)));
+ if(card.type==="carbonyl")return molecule.atoms.some(a=>isCarbonylAvailable(a.id));
+ if(["reduce","hydrate","epoxide"].includes(card.type))return molecule.bonds.some((b,i)=>isCCDoubleBond(i));
+ if(card.type==="cleave")return molecule.bonds.some((b,i)=>isRingBondCleavable(i));
+ if(pairReactionTypes().includes(card.type))return hasPairReactionOption(card.type);
+ return false;
 }
+function rewardWeight(card){return card.rarity==="veryRare"?0.12:card.rarity==="rare"?0.28:card.rarity==="uncommon"?0.65:1}
 function randomRewards(){
-  const pool=rewardPool.filter(canOfferReward),out=[];
-  while(out.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);out.push(pool.splice(i,1)[0])}
-  return out;
+ const pool=rewardPool.filter(canOfferReward),out=[];
+ while(out.length<3&&pool.length){const total=pool.reduce((sum,card)=>sum+rewardWeight(card),0);let pick=Math.random()*total,index=0;for(;index<pool.length-1;index++){pick-=rewardWeight(pool[index]);if(pick<0)break}out.push(pool.splice(index,1)[0])}
+ return out;
 }
 function enterRoom(kind,node=null){
   currentRoom=kind;activeNode=node;
@@ -1247,7 +1325,8 @@ const SHOP_CATALOG=[
   {id:"triple",name:"三重結合試薬",symbol:"C≡C",cost:20,desc:"購入後すぐにC–C結合を三重結合へ変換する。",kind:"reagent"},
   {id:"aldehyde",name:"アルデヒド化試薬",symbol:"–CHO",cost:18,desc:"購入後すぐにアルデヒド基を導入する。",kind:"reagent"},
   {id:"carboxyl",name:"カルボキシル化試薬",symbol:"–COOH",cost:24,desc:"購入後すぐにカルボキシ基を導入する。",kind:"reagent"},
-  {id:"sh",name:"チオール化試薬",symbol:"–SH",cost:17,desc:"購入後すぐに硫黄原子を導入する。",kind:"reagent"}
+  {id:"sh",name:"チオール化試薬",symbol:"–SH",cost:17,desc:"購入後すぐに硫黄原子を導入する。",kind:"reagent"},
+  {id:"br",name:"臭素化試薬",symbol:"–Br",cost:19,desc:"購入後すぐに臭素を導入する。",kind:"reagent"}
 ];
 function openShop(){renderShop();showScreen("shop")}
 function renderShop(){
@@ -1341,6 +1420,7 @@ function startBattle(boss=false,elite=false){
 function availableMolecularSkills(){
   const st=graphStats(),skills=[];
   if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+coreAttackBonus+st.doubles*2});
+  if(st.aromatic>0)skills.push({id:"aromatic",name:"芳香族共鳴波",cost:3,desc:"芳香環の非局在化電子を利用した高威力攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.aromatic*8+Math.floor(st.conjugation/6)});
   if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.triples*3});
   if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack+coreAttackBonus});
   if(hasAldehyde())skills.push({id:"aldehyde",name:"アルデヒド毒化",cost:2,desc:"CHO由来の毒を付与し、敵に継続ダメージ",effect:"poison",power:4,turns:2});
@@ -1397,7 +1477,7 @@ function updateBattleResources(){
 function renderBattleActions(){
   const root=$("skill-actions");if(!root)return;
   const skills=availableMolecularSkills();root.innerHTML="";
-  if(!skills.length){root.innerHTML='<div class="skill-empty">C=C・C≡C・C=O・COOH・SH・環状構造などを導入すると、分子由来スキルが解放されます。</div>';return}
+  if(!skills.length){root.innerHTML='<div class="skill-empty">C=C・C≡C・C=O・COOH・SH・環状構造・芳香環などを導入すると、分子由来スキルが解放されます。</div>';return}
   skills.forEach(skill=>{
     const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;b.dataset.cost=skill.cost;
     b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+(skill.effect==="damage"?"DMG "+skill.power+" · ":"")+skill.desc+'</small>';
