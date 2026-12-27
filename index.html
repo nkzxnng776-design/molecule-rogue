@@ -525,6 +525,48 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 @media(min-width:900px){#screen-editor .comparison-panel{padding:6px}#screen-editor .comparison-side{padding:4px}#screen-editor .comparison-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}#screen-editor .comparison-stats span{font-size:7px}#screen-editor .comparison-stats b{font-size:8px}.dossier-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){#screen-editor .comparison-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#screen-editor .comparison-stats span{font-size:7px}#screen-editor .comparison-stats b{font-size:8px}}
 
+
+/* ===== BUILD 09: larger molecular comparison / stat hierarchy ===== */
+.comparison-panel{margin:0 10px 17px;padding:17px;border-color:#829a85;background:linear-gradient(145deg,#1d3435,#111e28);box-shadow:inset 0 1px #ffffff12,0 14px 32px #0003}
+.comparison-head{margin-bottom:13px}
+.comparison-head strong{font-size:15px;letter-spacing:.04em}
+.comparison-head span{padding:6px 10px;border:1px solid #668274;border-radius:999px;background:#182e2b;font-size:11px;font-weight:800}
+.comparison-grid{gap:13px}
+.comparison-side{padding:13px;border-radius:12px;background:linear-gradient(150deg,#111f2a,#101a24);border-color:#536977}
+.comparison-side.after{border-color:#73ad8d;background:linear-gradient(150deg,#18332d,#10231f);box-shadow:inset 0 0 25px #65e0ad0b}
+.comparison-side small{font-size:10px;letter-spacing:.16em;margin-bottom:6px}
+.comparison-side>strong{font-size:22px;line-height:1.25;margin-bottom:11px}
+.comparison-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.comparison-stats span{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;min-height:43px;padding:7px 8px;border:1px solid #354c5b;border-radius:8px;background:#1a2a36;color:#c0cfcd;font-size:10px;line-height:1.15;white-space:nowrap}
+.comparison-side.after .comparison-stats span{background:#1b332e;border-color:#406a5a;color:#cce7d8}
+.comparison-stats b{margin:0;color:#f5e6c7;font:800 17px/1.1 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.comparison-side.after .comparison-stats b{color:#a8f2d0;font-size:19px}
+.comparison-deltas{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;padding:11px;border:1px solid #5e756c;border-radius:11px;background:#101d25}
+.delta-chip{display:flex;align-items:center;gap:8px;min-width:88px;padding:7px 10px;border:1px solid #566574;border-radius:9px;background:#1b2934}
+.delta-chip small{color:#b6c3c2;font-size:10px}
+.delta-chip strong{font-size:16px;font-variant-numeric:tabular-nums}
+.delta-chip.positive{border-color:#3f8971;background:#15352d}.delta-chip.positive strong{color:#8df0c4}
+.delta-chip.negative{border-color:#985c58;background:#392326}.delta-chip.negative strong{color:#ffaaa1}
+.delta-chip.neutral strong{color:#e0d2ae}
+.delta-placeholder{color:#aab8b7;font-size:11px;line-height:1.5}
+.comparison-note{font-size:11px;line-height:1.55;margin-top:10px}
+.dossier-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dossier-stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ .comparison-panel{margin:0 7px 14px;padding:12px}
+ .comparison-grid{grid-template-columns:1fr;gap:10px}
+ .comparison-side{padding:11px}
+ .comparison-side>strong{font-size:20px}
+ .comparison-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .comparison-stats span{min-height:40px;padding:6px 5px;font-size:9px}
+ .comparison-stats b{font-size:16px}
+ .comparison-side.after .comparison-stats b{font-size:17px}
+ .comparison-deltas{gap:5px;padding:8px}
+ .delta-chip{min-width:calc(25% - 5px);flex:1;padding:6px 7px;gap:5px}
+ .delta-chip small{font-size:9px}
+ .delta-chip strong{font-size:14px}
+ .dossier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -666,10 +708,11 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="comparison-panel">
       <div class="comparison-head"><strong>STRUCTURE COMPARISON · 変換前後</strong><span id="compare-state">変換位置を選択</span></div>
       <div class="comparison-grid">
-        <div class="comparison-side"><small>BEFORE · 変換前</small><strong id="compare-before-formula">C₄H₁₀</strong><div class="comparison-stats"><span>HP<b id="compare-before-hp">38</b></span><span>ATK<b id="compare-before-atk">5</b></span><span>環<b id="compare-before-rings">0</b></span><span>C=C<b id="compare-before-double">0</b></span><span>C≡C<b id="compare-before-triples">0</b></span><span>MW<b id="compare-before-mw">58.1</b></span><span>DEF<b id="compare-before-def">0</b></span><span>AR<b id="compare-before-ar">0</b></span><span>CONJ<b id="compare-before-conj">0</b></span><span>歪み<b id="compare-before-strain">0</b></span><span>立体<b id="compare-before-steric">0</b></span><span>LP反発<b id="compare-before-lp">0</b></span></div></div>
-        <div class="comparison-side after"><small>AFTER · 変換後予測</small><strong id="compare-after-formula">—</strong><div class="comparison-stats"><span>HP<b id="compare-after-hp">—</b></span><span>ATK<b id="compare-after-atk">—</b></span><span>環<b id="compare-after-rings">—</b></span><span>C=C<b id="compare-after-double">—</b></span><span>C≡C<b id="compare-after-triples">—</b></span><span>MW<b id="compare-after-mw">—</b></span><span>DEF<b id="compare-after-def">—</b></span><span>AR<b id="compare-after-ar">—</b></span><span>CONJ<b id="compare-after-conj">—</b></span><span>歪み<b id="compare-after-strain">—</b></span><span>立体<b id="compare-after-steric">—</b></span><span>LP反発<b id="compare-after-lp">—</b></span></div></div>
+        <div class="comparison-side"><small>BEFORE · 変換前</small><strong id="compare-before-formula">C₄H₁₀</strong><div class="comparison-stats"><span>HP<b id="compare-before-hp">62</b></span><span>ATK<b id="compare-before-atk">11</b></span><span>DEF<b id="compare-before-def">0</b></span><span>環<b id="compare-before-rings">0</b></span><span>C=C<b id="compare-before-double">0</b></span><span>C≡C<b id="compare-before-triples">0</b></span><span>MW · g/mol<b id="compare-before-mw">0</b></span><span>芳香環<b id="compare-before-ar">0</b></span><span>共役<b id="compare-before-conj">0</b></span><span>歪み<b id="compare-before-strain">0</b></span><span>立体<b id="compare-before-steric">0</b></span><span>LP反発<b id="compare-before-lp">0</b></span><span>極性<b id="compare-before-polar">0</b></span><span>柔軟性<b id="compare-before-flex">0</b></span><span>HBD<b id="compare-before-hbd">0</b></span><span>HBA<b id="compare-before-hba">0</b></span><span>反応性<b id="compare-before-react">0</b></span></div></div>
+        <div class="comparison-side after"><small>AFTER · 変換後予測</small><strong id="compare-after-formula">—</strong><div class="comparison-stats"><span>HP<b id="compare-after-hp">—</b></span><span>ATK<b id="compare-after-atk">—</b></span><span>DEF<b id="compare-after-def">—</b></span><span>環<b id="compare-after-rings">—</b></span><span>C=C<b id="compare-after-double">—</b></span><span>C≡C<b id="compare-after-triples">—</b></span><span>MW · g/mol<b id="compare-after-mw">—</b></span><span>芳香環<b id="compare-after-ar">—</b></span><span>共役<b id="compare-after-conj">—</b></span><span>歪み<b id="compare-after-strain">—</b></span><span>立体<b id="compare-after-steric">—</b></span><span>LP反発<b id="compare-after-lp">—</b></span><span>極性<b id="compare-after-polar">—</b></span><span>柔軟性<b id="compare-after-flex">—</b></span><span>HBD<b id="compare-after-hbd">—</b></span><span>HBA<b id="compare-after-hba">—</b></span><span>反応性<b id="compare-after-react">—</b></span></div></div>
       </div>
-      <p class="comparison-note" id="compare-note">分子上で変換位置を選ぶと、化学的な価数検証を行った予測値が表示されます。</p>
+      <div class="comparison-deltas" id="compare-deltas"><span class="delta-placeholder">原子・結合を選択すると、変化量をここに表示します。</span></div>
+      <p class="comparison-note" id="compare-note">分子上で変換位置を選ぶと、価数検証を通過した構造の予測値が表示されます。</p>
     </div>
     <div class="editor-bottom">
       <div class="target-box"><strong id="target-instruction">炭素原子を選択</strong><span id="target-status">接続候補を表示中</span></div>
@@ -710,9 +753,14 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <div class="dossier-stat"><small>STRAIN / DISTORTION</small><strong id="dossier-strain">0</strong></div>
       <div class="dossier-stat"><small>STERIC CROWDING</small><strong id="dossier-steric">0</strong></div>
       <div class="dossier-stat"><small>LONE-PAIR REPULSION</small><strong id="dossier-lp">0</strong></div>
+      <div class="dossier-stat"><small>POLARITY · GAME INDEX</small><strong id="dossier-polar">0</strong></div>
+      <div class="dossier-stat"><small>FLEXIBLE BONDS</small><strong id="dossier-flex">0</strong></div>
+      <div class="dossier-stat"><small>H-BOND DONORS</small><strong id="dossier-hbd">0</strong></div>
+      <div class="dossier-stat"><small>H-BOND ACCEPTORS</small><strong id="dossier-hba">0</strong></div>
+      <div class="dossier-stat"><small>REACTIVITY · GAME INDEX</small><strong id="dossier-react">0</strong></div>
     </div>
     <div class="dossier-trait" id="dossier-trait">SYNERGY —</div>
-  <p class="dossier-model-note">分子量は構成原子の原子量合計。ATK・HP・DEF、共役・歪み・立体混雑・電子対反発は、分子グラフから算出するゲーム内評価指標です。3D構造最適化、実測物性、量子化学計算を表すものではありません。</p>
+  <p class="dossier-model-note">分子量は構成原子の原子量合計。ATK・HP・DEF、極性・柔軟性・反応性・水素結合数・共役・歪み・立体混雑・電子対反発は、2D分子グラフから算出するゲーム内評価指標です。実測物性、logP、3D構造最適化、量子化学計算を表すものではありません。</p>
   </div>
 </div>
 <footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
@@ -818,6 +866,21 @@ function conjugatedDoublePairs(m){
   }
   return keys.size;
 }
+function rotatableBondCount(m=molecule){
+ let count=0;
+ m.bonds.forEach((b,i)=>{
+  if(b.order!==1||m.atoms.find(a=>a.id===b.a)?.el!=="C"||m.atoms.find(a=>a.id===b.b)?.el!=="C")return;
+  if(getNeighbors(b.a,m).filter(id=>id!==b.b).length===0||getNeighbors(b.b,m).filter(id=>id!==b.a).length===0)return;
+  if(!shortestPathIds(b.a,b.b,m,i))count++;
+ });
+ return count;
+}
+function hydrogenBondDonorCount(m=molecule){
+ return m.atoms.filter(a=>(a.el==="O"||a.el==="S"||a.el==="N")&&atomHydrogens(a.id,m)>0).length;
+}
+function hydrogenBondAcceptorCount(m=molecule){
+ return m.atoms.filter(a=>["O","N","S"].includes(a.el)).length;
+}
 function graphStats(m=molecule){
   const counts=formulaCounts(m),carbon=counts.C,oxygen=counts.O,nitrogen=counts.N,fluorine=counts.F,sulfur=counts.S,bromine=counts.Br;
   const doubles=m.bonds.filter(b=>b.order===2).length,triples=m.bonds.filter(b=>b.order===3).length;
@@ -835,6 +898,10 @@ function graphStats(m=molecule){
   const strain=Math.max(0,Math.min(100,threeRings*24+fourRings*13+Math.max(0,rings-aromaticCount)*2+Math.max(0,branches-2)*3-aromaticCount*3));
   const conjugation=Math.min(100,aromaticCount*25+Math.max(0,conjugatedPairs-aromaticCount*3)*11+Math.max(0,doubles+triples-aromaticCount*3)*2);
   const mass=Object.entries(ATOMIC_MASS).reduce((sum,[el,amu])=>sum+(counts[el]||0)*amu,0)+counts.H*1.008;
+  const hbd=hydrogenBondDonorCount(m),hba=hydrogenBondAcceptorCount(m),flexibility=rotatableBondCount(m);
+  const carbonyls=m.bonds.filter(b=>b.order===2&&((m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="O")||(m.atoms.find(a=>a.id===b.b)?.el==="C"&&m.atoms.find(a=>a.id===b.a)?.el==="O"))).length;
+  const polarity=Math.min(100,oxygen*13+nitrogen*15+sulfur*9+fluorine*4+bromine*2+hbd*4);
+  const reactivity=Math.min(100,doubles*11+triples*17+carbonyls*10+aromaticCount*6+sulfur*8+bromine*5+branches*2);
   let synergy="—",bonus=0;
   if(nitrogen>=1&&doubles>=1){synergy="N / π";bonus+=3}
   if(oxygen>=2){synergy=synergy==="—"?"酸素官能基":synergy+" + O";bonus+=2}
@@ -843,10 +910,12 @@ function graphStats(m=molecule){
   if(sulfur>=1){synergy=synergy==="—"?"S / SH":synergy+" + SH";bonus+=2}
   if(triples>=1){synergy=synergy==="—"?"C≡C":synergy+" + C≡C";bonus+=3}
   if(aromaticCount){synergy=synergy==="—"?"芳香族π系":synergy+" + Ar";bonus+=aromaticCount*4}
-  const attack=3+Math.floor(carbon*.55)+doubles*2+triples*4+nitrogen*2+fluorine+branches+bonus+Math.floor(conjugation/22)-Math.floor(strain/35);
-  const hp=30+carbon*2+oxygen*2+nitrogen+sulfur+Math.floor(mass/100)+aromaticCount*2;
-  const defense=Math.max(0,Math.min(6,Math.round(rings*.5+aromaticCount*1.8-strain/30-steric/40-lpRepulsion/50)));
-  return {carbon,oxygen,nitrogen,fluorine,sulfur,bromine,doubles,triples,rings,branches,attack,hp,defense,synergy,bonus,mass,aromatic:aromaticCount,aromaticRings:aromatic,conjugation,conjugatedPairs,strain,steric,lpRepulsion,threeRings,fourRings};
+  if(hasDisulfide(m)){synergy=synergy==="—"?"S–Sコア":synergy+" + S–S";bonus+=3}
+  if(hbd>=2&&hba>=2){synergy=synergy==="—"?"H結合ネットワーク":synergy+" + H結合";bonus+=2}
+  const attack=7+Math.floor(carbon*1.05)+doubles*3+triples*5+nitrogen*2+fluorine+branches*2+bonus*2+Math.floor(conjugation/16)+Math.floor(reactivity/18)-Math.floor(strain/28)-Math.floor(steric/55);
+  const hp=50+carbon*3+oxygen*2+nitrogen*2+sulfur*3+Math.floor(mass/65)+aromaticCount*4;
+  const defense=Math.max(0,Math.min(16,Math.round(rings*2+aromaticCount*3.2-strain/24-steric/30-lpRepulsion/40)));
+  return {carbon,oxygen,nitrogen,fluorine,sulfur,bromine,doubles,triples,rings,branches,attack,hp,defense,synergy,bonus,mass,aromatic:aromaticCount,aromaticRings:aromatic,conjugation,conjugatedPairs,strain,steric,lpRepulsion,threeRings,fourRings,polarity,flexibility,hbd,hba,reactivity};
 }
 
 function angleDistance(a,b){let d=Math.abs(a-b)%360;return Math.min(d,360-d)}
@@ -903,6 +972,7 @@ function hasCarboxyl(m=molecule){
   return m.atoms.some(a=>a.el==="C"&&m.bonds.some(b=>b.order===2&&((b.a===a.id&&m.atoms.find(x=>x.id===b.b)?.el==="O")||(b.b===a.id&&m.atoms.find(x=>x.id===b.a)?.el==="O")))&&m.bonds.some(b=>b.order===1&&(b.a===a.id||b.b===a.id)&&m.atoms.find(x=>x.id===(b.a===a.id?b.b:b.a))?.el==="O"));
 }
 function hasSulfur(m=molecule){return m.atoms.some(a=>a.el==="S")}
+function hasDisulfide(m=molecule){return m.bonds.some(b=>b.order===1&&m.atoms.find(a=>a.id===b.a)?.el==="S"&&m.atoms.find(a=>a.id===b.b)?.el==="S")}
 
 function carboxylMotif(id,m=molecule){
  const c=m.atoms.find(a=>a.id===id);if(c?.el!=="C")return null;
@@ -922,11 +992,11 @@ function amineNitrogens(m=molecule){return m.atoms.filter(a=>a.el==="N"&&atomHyd
 function aromaticBrominatedCarbons(m=molecule){return m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&getNeighbors(a.id,m).some(id=>m.atoms.find(x=>x.id===id)?.el==="Br")).map(a=>a.id)}
 function phenolicOxygens(m=molecule){return alcoholOxygens(m).filter(id=>getNeighbors(id,m).some(n=>isAromaticAtom(n,m)))}
 function thiolSulfurAtoms(m=molecule){return m.atoms.filter(a=>a.el==="S"&&getNeighbors(a.id,m).length===1&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C"&&atomHydrogens(a.id,m)===1).map(a=>a.id)}
-function pairReactionTypes(){return ["etherCyclize","thioether","lactonize","transesterify","amide","phenoxyCyclize","arylCouple"]}
+function pairReactionTypes(){return ["etherCyclize","thioether","disulfide","lactonize","transesterify","amide","phenoxyCyclize","arylCouple"]}
 function canStartPair(type,id,m=molecule){
  const a=m.atoms.find(x=>x.id===id);if(!a)return false;
  if(type==="etherCyclize")return alcoholOxygens(m).includes(id);
- if(type==="thioether")return a.el==="S"&&thiolSulfurAtoms(m).includes(id);
+ if(type==="thioether"||type==="disulfide")return a.el==="S"&&thiolSulfurAtoms(m).includes(id);
  if(type==="lactonize"||type==="amide")return !!carboxylMotif(id,m);
  if(type==="transesterify")return !!esterMotif(id,m);
  if(type==="phenoxyCyclize")return phenolicOxygens(m).includes(id);
@@ -938,6 +1008,7 @@ function canCompletePair(type,a,b,m=molecule){
  const aa=m.atoms.find(x=>x.id===a),bb=m.atoms.find(x=>x.id===b);if(!aa||!bb)return false;
  if(type==="etherCyclize")return alcoholOxygens(m).includes(a)&&alcoholOxygens(m).includes(b)&&getNeighbors(a,m)[0]!==getNeighbors(b,m)[0]&&pathDistance(getNeighbors(a,m)[0],getNeighbors(b,m)[0],m)>=3;
  if(type==="thioether"){const origin=getNeighbors(a,m)[0];return aa.el==="S"&&thiolSulfurAtoms(m).includes(a)&&bb.el==="C"&&atomHydrogens(b,m)>0&&pathDistance(origin,b,m)>=3&&!getNeighbors(a,m).includes(b)}
+ if(type==="disulfide"){const oa=getNeighbors(a,m)[0],ob=getNeighbors(b,m)[0];return aa.el==="S"&&bb.el==="S"&&thiolSulfurAtoms(m).includes(a)&&thiolSulfurAtoms(m).includes(b)&&pathDistance(oa,ob,m)>=3&&!m.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a))}
  if(type==="lactonize")return !!carboxylMotif(a,m)&&alcoholOxygens(m).includes(b)&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
  if(type==="transesterify")return !!esterMotif(a,m)&&alcoholOxygens(m).includes(b)&&esterMotif(a,m).esterO!==b&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
  if(type==="amide")return !!carboxylMotif(a,m)&&amineNitrogens(m).includes(b)&&pathDistance(a,b,m)>=4;
@@ -950,7 +1021,7 @@ function canCompletePair(type,a,b,m=molecule){
  return false;
 }
 function hasPairReactionOption(type,m=molecule){
- const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"?thiolSulfurAtoms(m):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
+ const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"||type==="disulfide"?thiolSulfurAtoms(m):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
  return starts.some(a=>m.atoms.some(b=>b.id!==a&&canCompletePair(type,a,b.id,m)));
 }
 function editorAtomSelectable(id,m=molecule){
@@ -1020,6 +1091,7 @@ function addBromine(id){return attachAtom(id,"Br")}
 function removeAtomFromGraph(m,id){m.bonds=m.bonds.filter(b=>b.a!==id&&b.b!==id);m.atoms=m.atoms.filter(a=>a.id!==id)}
 function etherCyclization(o1,o2){if(!canCompletePair("etherCyclize",o1,o2))return false;const c2=getNeighbors(o2)[0],next=cloneMolecule(molecule);removeAtomFromGraph(next,o2);next.bonds.push({a:c2,b:o1,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function thioetherBridge(thiolS,c2){if(!canCompletePair("thioether",thiolS,c2))return false;const next=cloneMolecule(molecule);next.bonds.push({a:thiolS,b:c2,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function disulfideCoupling(s1,s2){if(!canCompletePair("disulfide",s1,s2))return false;const next=cloneMolecule(molecule);next.bonds.push({a:s1,b:s2,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularEsterification(acidC,alcoholO){if(!canCompletePair("lactonize",acidC,alcoholO))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularTransesterification(esterC,alcoholO){if(!canCompletePair("transesterify",esterC,alcoholO))return false;const ester=esterMotif(esterC),next=cloneMolecule(molecule);next.bonds=next.bonds.filter(b=>!((b.a===esterC&&b.b===ester.esterO)||(b.b===esterC&&b.a===ester.esterO)));next.bonds.push({a:esterC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularAmidation(acidC,nitrogen){if(!canCompletePair("amide",acidC,nitrogen))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:nitrogen,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
@@ -1181,7 +1253,8 @@ function updateMoleculeDossier(){
   $("dossier-branches").textContent=st.branches;
   $("dossier-energy").textContent=energy+" / "+MAX_ENERGY;
   $("dossier-mass").textContent=st.mass.toFixed(2);$("dossier-defense").textContent=st.defense;$("dossier-aromatic").textContent=st.aromatic;$("dossier-conjugation").textContent=st.conjugation;$("dossier-strain").textContent=st.strain;$("dossier-steric").textContent=st.steric;$("dossier-lp").textContent=st.lpRepulsion;
-  $("dossier-trait").textContent="SYNERGY "+st.synergy+" · CORE ATK +"+coreAttackBonus+" / HP +"+bonusMaxHP+" / EN +"+(MAX_ENERGY-6)+" · ゲーム内評価値（実際の物性予測ではありません）";
+  $("dossier-polar").textContent=st.polarity;$("dossier-flex").textContent=st.flexibility;$("dossier-hbd").textContent=st.hbd;$("dossier-hba").textContent=st.hba;$("dossier-react").textContent=st.reactivity;
+  $("dossier-trait").textContent="SYNERGY "+st.synergy+" · CORE ATK +"+coreAttackBonus+" / HP +"+bonusMaxHP+" / EN +"+(MAX_ENERGY-6)+" · 極性 "+st.polarity+" / 柔軟性 "+st.flexibility+" / 反応性 "+st.reactivity+"（ゲーム内指標）";
   renderMolecule($("dossier-structure"),molecule,false);
 }
 function openMoleculeDossier(){
@@ -1284,6 +1357,7 @@ const rewardPool=[
  {type:"sh",name:"チオール化",symbol:"–SH",desc:"硫黄原子を導入し、チオール基を形成する。",tag:"SULFUR CHEMISTRY"},
  {type:"etherCyclize",name:"分子内エーテル化",symbol:"C–O–C",desc:"2つのアルコールから水を脱離し、環状エーテルを形成する。",tag:"RARE · DEHYDRATION",rarity:"rare"},
  {type:"thioether",name:"チオエーテル環化",symbol:"C–S–C",desc:"先に導入した–SHを分子内のC–Hと結合し、環状スルフィドを形成する。",tag:"RARE · SH REQUIRED",rarity:"rare"},
+ {type:"disulfide",name:"ジスルフィド形成",symbol:"S–S",desc:"2つのチオール（–SH）を酸化的に連結し、S–S結合を形成する。",tag:"VERY RARE · OXIDATIVE COUPLING",rarity:"veryRare"},
  {type:"lactonize",name:"分子内エステル化（ラクトン化）",symbol:"–COO–",desc:"カルボン酸と分子内OHを縮合し、水を脱離して環状エステルを形成する。",tag:"RARE · ESTERIFICATION",rarity:"rare"},
  {type:"transesterify",name:"分子内エステル交換",symbol:"↻ COO",desc:"既存エステルのアルコキシ基を分子内OHと交換し、環化する。",tag:"VERY RARE · TRANSESTERIFICATION",rarity:"veryRare"},
  {type:"amide",name:"分子内アミド化（DCC縮合）",symbol:"–CONH–",desc:"カルボン酸を活性化し、アミンと縮合して環状アミドを形成する。",tag:"VERY RARE · AMIDE COUPLING",rarity:"veryRare"},
@@ -1413,7 +1487,7 @@ function startBattle(boss=false,elite=false){
   isBoss=boss;
   $("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1;
-  const baseHp=boss?42+st.carbon*2+(sector-1)*28:16+level*4;
+  const baseHp=boss?76+st.carbon*4+(sector-1)*30:38+level*8;
   const maxEnemyHp=Math.round(baseHp*(elite?1.55:1));
   enemy={name:boss?`第${sector}区画の主・ポリラジカル`:elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6+(sector-1)*2:elite?5+Math.floor(level/2):3+Math.floor(level/2),isBoss:boss,isElite:elite,intentIndex:0};
   guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
@@ -1440,6 +1514,8 @@ function availableMolecularSkills(){
   if(hasAldehyde())skills.push({id:"aldehyde",name:"アルデヒド毒化",cost:2,desc:"CHO由来の毒を付与し、敵に継続ダメージ",effect:"poison",power:4,turns:2});
   if(hasCarboxyl())skills.push({id:"acid",name:"カルボキシル・バースト",cost:3,desc:"カルボキシ基由来の酸性攻撃",effect:"damage",power:10+st.attack+coreAttackBonus});
   if(st.sulfur>0)skills.push({id:"thiol",name:"チオール・ラジカル捕捉",cost:2,desc:"硫黄中心で反撃を強く抑える",effect:"guard",power:0});
+  if(hasDisulfide())skills.push({id:"disulfide",name:"ジスルフィド・シールド",cost:3,desc:"S–S架橋を利用して次の反撃を大きく軽減",effect:"guard",power:0});
+  if(st.hbd>=2&&st.hba>=2)skills.push({id:"hbond",name:"水素結合ネットワーク",cost:2,desc:"複数の供与体・受容体を利用してHPを回復",effect:"heal",power:8+Math.floor(st.polarity/12)+st.hbd});
   if(st.oxygen+st.nitrogen+st.fluorine>0)skills.push({id:"hetero",name:"ヘテロ原子シールド",cost:2,desc:"酸素・窒素・フッ素を利用してHPを回復",effect:"heal",power:7+st.oxygen+st.nitrogen+st.fluorine});
   if(st.rings>0)skills.push({id:"ring",name:"環状骨格ガード",cost:2,desc:"環状骨格で次の反撃を大きく軽減",effect:"guard",power:0});
   return skills;
@@ -1628,6 +1704,7 @@ function openEditor(){
     arylBr:"芳香環上の水素を持つ炭素を選び、Ar–Brを導入する。",
     etherCyclize:"2つのアルコールOHを順に選択し、分子内脱水で環状エーテルを形成する。",
     thioether:"先にチオール化で導入した–SHのS原子、次に環化先のC–Hを選択する。",
+    disulfide:"2つの–SHのS原子を順に選択し、酸化的にS–S結合を形成する。",
     lactonize:"カルボン酸のカルボニル炭素、次に分子内OHを選択する。",
     transesterify:"既存エステルのカルボニル炭素、次に交換する分子内OHを選択する。",
     amide:"カルボン酸のカルボニル炭素、次にアミノ基のNを選択する。",
@@ -1691,6 +1768,7 @@ function applySelectedRewardMutation(){
   if(reward.type==="arylBr")return addArylBromide(selectedAtom);
   if(reward.type==="etherCyclize")return etherCyclization(...selectedRingAtoms);
   if(reward.type==="thioether")return thioetherBridge(...selectedRingAtoms);
+  if(reward.type==="disulfide")return disulfideCoupling(...selectedRingAtoms);
   if(reward.type==="lactonize")return intramolecularEsterification(...selectedRingAtoms);
   if(reward.type==="transesterify")return intramolecularTransesterification(...selectedRingAtoms);
   if(reward.type==="amide")return intramolecularAmidation(...selectedRingAtoms);
@@ -1725,22 +1803,33 @@ function previewSelectedEdit(){
 
 function renderComparison(){
   const before=editBeforeMolecule||molecule,bs=graphStats(before),after=previewSelectedEdit();
+  const keys=["hp","atk","def","rings","double","triples","mw","ar","conj","strain","steric","lp","polar","flex","hbd","hba","react"];
+  const toValues=st=>({hp:st.hp,atk:st.attack,def:st.defense,rings:st.rings,double:st.doubles,triples:st.triples,mw:st.mass.toFixed(1),ar:st.aromatic,conj:st.conjugation,strain:st.strain,steric:st.steric,lp:st.lpRepulsion,polar:st.polarity,flex:st.flexibility,hbd:st.hbd,hba:st.hba,react:st.reactivity});
+  const beforeValues=toValues(bs);
   $("compare-before-formula").textContent=molecularFormula(before);
-  const beforeValues={hp:bs.hp,atk:bs.attack,rings:bs.rings,double:bs.doubles,triples:bs.triples,mw:bs.mass.toFixed(1),def:bs.defense,ar:bs.aromatic,conj:bs.conjugation,strain:bs.strain,steric:bs.steric,lp:bs.lpRepulsion};
   Object.entries(beforeValues).forEach(([key,value])=>$("compare-before-"+key).textContent=value);
-  const keys=["hp","atk","rings","double","triples","mw","def","ar","conj","strain","steric","lp"];
+  const signed=n=>{const v=Math.round(n*10)/10;return v>0?"+"+v:String(v)};
+  const deltas=$("compare-deltas");
   if(!after){
     $("compare-state").textContent="変換位置を選択";$("compare-after-formula").textContent="—";
     keys.forEach(k=>$("compare-after-"+k).textContent="—");
-    $("compare-note").textContent="候補を選ぶと分子量・芳香族性・共役安定化・歪み・立体混雑・電子対反発・戦闘能力の予測差分を表示します。";
+    if(deltas)deltas.innerHTML='<span class="delta-placeholder">原子・結合を選択すると、変化量をここに表示します。</span>';
+    $("compare-note").textContent="候補を選ぶと、ATK・HP・DEFに加えて極性・柔軟性・反応性などの変化を比較できます。";
     return;
   }
-  const as=graphStats(after),afterValues={hp:as.hp,atk:as.attack,rings:as.rings,double:as.doubles,triples:as.triples,mw:as.mass.toFixed(1),def:as.defense,ar:as.aromatic,conj:as.conjugation,strain:as.strain,steric:as.steric,lp:as.lpRepulsion};
+  const as=graphStats(after),afterValues=toValues(as);
   $("compare-state").textContent=editApplied?"変換完了":"予測可能";$("compare-after-formula").textContent=molecularFormula(after);
   Object.entries(afterValues).forEach(([key,value])=>$("compare-after-"+key).textContent=value);
-  const signed=n=>{const v=Math.round(n*10)/10;return v>0?"+"+v:String(v)};
-  const items=[["ATK",as.attack-bs.attack],["DEF",as.defense-bs.defense],["MW",as.mass-bs.mass],["AR",as.aromatic-bs.aromatic],["CONJ",as.conjugation-bs.conjugation],["歪み",as.strain-bs.strain],["立体",as.steric-bs.steric],["LP反発",as.lpRepulsion-bs.lpRepulsion]];
-  $("compare-note").textContent="差分："+items.map(([name,v])=>name+" "+signed(v)).join(" · ")+"。歪み・立体・LP反発は低いほど安定側のゲーム内指標です。";
+  const deltaItems=[
+    ["HP",as.hp-bs.hp,1],["ATK",as.attack-bs.attack,1],["DEF",as.defense-bs.defense,1],
+    ["極性",as.polarity-bs.polarity,1],["柔軟性",as.flexibility-bs.flexibility,0],
+    ["反応性",as.reactivity-bs.reactivity,1],["歪み",as.strain-bs.strain,-1]
+  ];
+  if(deltas)deltas.innerHTML=deltaItems.map(([name,value,polarity])=>{
+    const quality=value===0? "neutral":polarity===0?"neutral":value*polarity>0?"positive":"negative";
+    return '<span class="delta-chip '+quality+'"><small>'+name+'</small><strong>'+signed(value)+'</strong></span>';
+  }).join("");
+  $("compare-note").textContent="差分はゲーム内評価値。歪み・立体混雑・LP反発は低いほど安定側です。分子量のみ原子量の合計で、極性・柔軟性・反応性は物性予測ではありません。";
 }
 function renderEditor(){
   renderMolecule($("editor-molecule"),molecule,true);
