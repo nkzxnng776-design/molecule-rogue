@@ -279,6 +279,233 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 .shop-card button:disabled{opacity:.35;cursor:not-allowed}
 .shop-exit{margin-top:14px;width:100%}
 @media(max-width:680px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-grid{grid-template-columns:1fr}.shop-card{min-height:120px}.intent-damage{font-size:16px}}
+
+/* ===== BUILD 07: desktop viewport layout and clear battle formation ===== */
+@media (min-width: 900px) {
+  html, body { width:100%; height:100%; min-height:0; overflow:hidden; }
+  body { height:100vh; height:100dvh; }
+  .app {
+    width:100%; max-width:none; height:100vh; height:100dvh; min-height:0;
+    margin:0; padding:7px clamp(14px,1.7vw,28px) 7px;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header { flex:0 0 auto; margin:0 0 6px; padding:2px 2px 7px; }
+  .brand-mark { width:40px; height:40px; }
+  h1 { font-size:18px; }
+  .header-right { gap:3px; }
+  .header-right .floor { font-size:10px; }
+  .header-right strong { font-size:12px; }
+  .molecule-info-trigger { padding:5px 9px; }
+  .hud { flex:0 0 auto; gap:7px; margin:0 0 6px; }
+  .hud-item { padding:6px 10px; border-radius:8px; }
+  .hud-label { font-size:8px; margin-bottom:2px; }
+  .hud-value { font-size:14px; }
+  .hpbar { margin-top:4px; }
+  .adventure-steps { flex:0 0 auto; margin:0 auto 7px; padding:5px 10px; gap:8px; }
+  .adventure-steps span { font-size:9px; }
+  .adventure-steps span i { width:18px; height:18px; }
+  .adventure-steps b { width:18px; }
+  main { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+  .screen { min-height:0; }
+  .screen.active { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; overflow:hidden; }
+  footer { display:none; }
+  .section-head { flex:0 0 auto; align-items:center; margin-bottom:7px; gap:10px; }
+  .section-head h2 { font-size:20px; margin-bottom:3px; }
+  .section-head .lead { font-size:10px; line-height:1.35; }
+  .pill { padding:4px 7px; font-size:9px; }
+  .panel { padding:10px; border-radius:12px; box-shadow:0 8px 22px #0003; }
+
+  /* Expedition map fills the remaining viewport instead of extending below it. */
+  #screen-map { gap:6px; }
+  .map-banner { flex:0 0 auto; height:clamp(88px,14vh,145px); min-height:0; margin:0; }
+  .map-copy { padding:12px 17px; max-width:58%; }
+  .map-copy .eyebrow { font-size:8px; margin-bottom:2px; }
+  .map-copy strong { font-size:clamp(20px,2.3vw,30px); margin:3px 0; }
+  .map-copy small { font-size:10px; line-height:1.35; }
+  .map-location { margin-top:6px; padding:4px 7px; font-size:8px; }
+  .map-icon { right:18px; top:8px; font-size:28px; }
+  #screen-map > .section-head { margin:0; }
+  #screen-map > .section-head h2 { font-size:18px; }
+  #screen-map > .section-head .lead { max-width:720px; }
+  .map-caption { flex:0 0 auto; margin:0; font-size:9px; }
+  .expedition-map { flex:1 1 auto; min-height:160px; height:auto; }
+  .expedition-layers { grid-template-rows:repeat(6,minmax(0,1fr)); gap:3px; }
+  .map-node { width:min(94%,250px); height:clamp(38px,6.8vh,56px); padding:5px 8px; gap:7px; }
+  .map-node .node-icon { width:27px; height:27px; flex-basis:27px; font-size:15px; }
+  .map-node .node-copy strong { font-size:10px; }
+  .map-node .node-copy small { font-size:8px; }
+  .map-layer.boss-layer .map-node { height:clamp(38px,6.8vh,56px); }
+  .route-note { flex:0 0 auto; margin-top:0; padding-top:5px; font-size:9px; }
+
+  /* Battle: friendly molecule on the left, enemy on the right. */
+  #screen-battle { gap:7px; }
+  #screen-battle > .section-head { margin:0; }
+  #screen-battle > .section-head .lead { display:none; }
+  #screen-battle > .section-head h2 { font-size:19px; margin:0; }
+  .battle-layout {
+    flex:0 0 auto; height:clamp(235px,37vh,310px); min-height:0;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"player enemy"; gap:10px;
+  }
+  .player-panel {
+    grid-area:player; min-height:0; min-width:0; padding:10px;
+    display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+    align-content:stretch; gap:6px; overflow:hidden;
+  }
+  .player-panel > div:first-child { display:flex; align-items:center; gap:9px; }
+  .player-panel > div:first-child .eyebrow { margin:0; white-space:nowrap; font-size:8px; }
+  .player-panel h3 { font-size:14px; }
+  .player-panel > .lead { display:none; }
+  .molecule-pedestal {
+    min-height:0; height:100%; padding:5px 8px; border-radius:9px;
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .pedestal-label { flex:0 0 auto; padding:1px 4px; font-size:8px; }
+  .mini-molecule { flex:1 1 auto; min-height:0; height:auto; padding:0; }
+  .mini-molecule svg { width:100%; height:100%; }
+  .stats-line { gap:5px; }
+  .stat-chip { padding:4px 7px; font-size:9px; }
+  .enemy-panel {
+    grid-area:enemy; min-width:0; min-height:0; height:100%;
+    padding:9px 12px; display:grid; grid-template-rows:auto minmax(90px,1fr) auto;
+    align-content:stretch; gap:4px; overflow:hidden;
+  }
+  .arena-caption { font-size:8px; }
+  .enemy-art { min-height:90px; height:auto; align-self:stretch; }
+  .enemy-beast { width:min(100%,290px); height:100%; }
+  .enemy-panel.boss { min-height:0; height:100%; }
+  .enemy-panel.boss .enemy-beast { transform:scale(1.08); }
+  .enemy-details { gap:4px; }
+  .enemy-title strong { font-size:15px; }
+  .enemy-hpbar { height:8px; margin-top:0; }
+  .enemy-sub { font-size:9px; }
+  .enemy-intent { margin-top:2px; padding:6px 8px; border-radius:8px; }
+  .intent-kicker { font-size:7px; }
+  .intent-main { margin-top:3px; gap:7px; }
+  .intent-icon { width:25px; height:25px; font-size:14px; }
+  .intent-copy strong { font-size:11px; }
+  .intent-copy small { font-size:8px; margin-top:1px; }
+  .intent-damage { font-size:15px; }
+  .intent-damage small { font-size:7px; }
+
+  .battle-command-layout {
+    flex:1 1 auto; min-height:0; display:grid;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    gap:10px;
+  }
+  .battle-command-primary, .battle-command-skills {
+    min-width:0; min-height:0; display:flex; flex-direction:column; gap:6px;
+  }
+  .battle-resource-bar { flex:0 0 auto; margin:0; gap:6px; }
+  .resource-box { padding:5px 8px; border-radius:8px; }
+  .resource-box small { font-size:7px; margin-bottom:2px; }
+  .resource-box strong { font-size:14px; }
+  .resource-track { margin-top:4px; }
+  .battle-actions { flex:1 1 auto; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0; }
+  .action-btn { min-width:0; padding:7px 5px; border-radius:8px; }
+  .action-btn strong { font-size:11px; }
+  .action-btn small { font-size:8px; line-height:1.25; }
+  .skill-heading { flex:0 0 auto; margin:0; font-size:9px; }
+  .skill-heading small { font-size:8px; }
+  .skill-actions { flex:1 1 auto; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; align-content:start; }
+  .skill-btn { min-height:0; padding:6px 7px; border-radius:8px; }
+  .skill-btn strong { font-size:10px; margin-bottom:2px; }
+  .skill-btn small { font-size:8px; line-height:1.25; }
+  .skill-empty { padding:7px 9px; font-size:9px; }
+  .battle-log { flex:0 0 auto; min-height:30px; margin:0; padding:6px 8px; border-radius:8px; font-size:9px; }
+
+  /* Shop, rewards and editor are fitted to the same viewport shell. */
+  #screen-shop .shop-panel { width:100%; height:100%; min-height:0; display:flex; flex-direction:column; gap:8px; }
+  #screen-shop .section-head { margin:0; }
+  .shop-header { flex:0 0 auto; padding:7px 10px; margin:0; }
+  .shop-header strong { font-size:16px; }
+  .shop-grid { flex:1 1 auto; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-content:stretch; }
+  .shop-card { min-height:0; padding:9px; gap:5px; }
+  .shop-card strong { font-size:12px; }
+  .shop-card small { font-size:9px; }
+  .shop-card .shop-price { font-size:9px; }
+  .shop-card button { padding:6px; }
+  .shop-exit { flex:0 0 auto; margin:0; padding:8px; }
+  #screen-shop .route-note { flex:0 0 auto; }
+  #screen-reward .reward-chamber { width:100%; height:100%; min-height:0; display:flex; flex-direction:column; padding:14px; }
+  #screen-reward .reward-intro { flex:0 0 auto; padding:5px 2px 9px; margin-bottom:8px; }
+  #screen-reward .relic-chest { width:48px; height:43px; font-size:22px; }
+  #screen-reward .section-head { flex:0 0 auto; margin-bottom:7px; }
+  .reward-grid { flex:1 1 auto; min-height:0; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:0; align-content:stretch; }
+  .reward-card { min-height:0; padding:10px; gap:6px; }
+  .reward-symbol { width:34px; height:34px; font-size:18px; }
+  .reward-card strong { font-size:12px; }
+  .reward-card small { font-size:9px; }
+  .reward-tag { font-size:8px; }
+
+  #screen-editor .editor-panel {
+    width:100%; height:100%; min-height:0; padding:0; overflow:hidden;
+    display:grid; grid-template-columns:minmax(0,1.16fr) minmax(330px,.84fr);
+    grid-template-rows:auto auto minmax(0,1fr); gap:0;
+  }
+  #screen-editor .editor-top { grid-column:1/-1; padding:8px 12px 5px; }
+  #screen-editor .editor-top .section-head { margin:0; }
+  #screen-editor .forge-strip { grid-column:1/-1; padding:5px 12px; }
+  #screen-editor .forge-symbol { width:26px; height:26px; font-size:15px; }
+  #screen-editor .forge-strip strong { font-size:8px; }
+  #screen-editor .forge-strip small { font-size:8px; margin-top:1px; }
+  #screen-editor .molecule-stage {
+    grid-column:1; grid-row:3; min-height:0; height:auto;
+    margin:8px 5px 8px 8px; padding:6px; display:flex; flex-direction:column;
+  }
+  #screen-editor .molecule-svg { flex:1 1 auto; min-height:0; height:100%; }
+  #screen-editor .editor-side-panel {
+    grid-column:2; grid-row:3; min-width:0; min-height:0; overflow:hidden;
+    display:flex; flex-direction:column; gap:6px; padding:8px 8px 8px 5px;
+  }
+  #screen-editor .info-row { flex:0 0 auto; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:0; }
+  #screen-editor .info-cell { padding:5px 3px; }
+  #screen-editor .info-cell small { font-size:7px; margin-bottom:2px; }
+  #screen-editor .info-cell strong { font-size:11px; }
+  #screen-editor .comparison-panel { flex:0 0 auto; margin:0; padding:7px; }
+  #screen-editor .comparison-head { margin-bottom:5px; }
+  #screen-editor .comparison-head strong { font-size:10px; }
+  #screen-editor .comparison-head span { font-size:8px; }
+  #screen-editor .comparison-side { padding:5px; }
+  #screen-editor .comparison-side strong { font-size:13px; margin-bottom:4px; }
+  #screen-editor .comparison-stats { gap:3px; }
+  #screen-editor .comparison-stats span { font-size:7px; }
+  #screen-editor .comparison-stats b { font-size:9px; }
+  #screen-editor .comparison-note { font-size:8px; margin-top:4px; }
+  #screen-editor .editor-bottom { flex:1 1 auto; min-height:0; overflow:hidden; padding:0; display:flex; flex-direction:column; gap:4px; }
+  #screen-editor .target-box { margin:0; padding:7px 9px; }
+  #screen-editor .target-box strong { font-size:10px; }
+  #screen-editor .target-box span { font-size:9px; }
+  #screen-editor .editor-help { margin:0; font-size:9px; line-height:1.35; }
+  #screen-editor .editor-actions { margin:0; gap:5px; }
+  #screen-editor .editor-actions button { padding:7px 9px; font-size:9px; }
+  #screen-editor .log-panel { margin:0; padding:6px 8px; font-size:9px; }
+  #screen-editor .main-btn.full { margin:0; padding:8px; }
+  #screen-editor .ghost-btn.full { margin:0 !important; padding:7px; }
+
+  #screen-dead .result-panel, #screen-win .result-panel { width:min(850px,100%); margin:auto; padding:15px; }
+  #screen-dead .result-structure, #screen-win .result-structure { margin:8px auto 4px; }
+  #screen-dead .result-structure svg, #screen-win .result-structure svg { height:clamp(110px,22vh,190px); }
+}
+
+/* Compress further on shorter desktop/laptop viewports. */
+@media (min-width:900px) and (max-height:760px) {
+  .app { padding-top:5px; padding-bottom:5px; }
+  header { margin-bottom:4px; padding-bottom:5px; }
+  .hud { margin-bottom:4px; }
+  .adventure-steps { margin-bottom:5px; padding:4px 9px; }
+  #screen-battle { gap:5px; }
+  .battle-layout { height:clamp(210px,34vh,270px); }
+  .enemy-art { min-height:78px; }
+  .enemy-intent { padding:5px 7px; }
+  .battle-command-layout { gap:7px; }
+  .battle-command-primary, .battle-command-skills { gap:4px; }
+  .skill-btn { padding:5px 6px; }
+  #screen-map { gap:4px; }
+  .map-banner { height:clamp(78px,12vh,100px); }
+  #screen-editor .editor-side-panel { gap:4px; }
+}
+
 </style>
 </head>
 <body>
@@ -359,19 +586,25 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <p class="lead" style="font-size:11px">APの範囲内で攻撃・防御・チャージを組み合わせる。分子構造由来のスキルはエナジーを消費する。</p>
     </div>
   </div>
-  <div class="battle-resource-bar">
-    <div class="resource-box"><small>ACTION POINTS</small><strong id="battle-ap">3 / 3</strong><div class="resource-track"><i id="battle-ap-fill" style="width:100%"></i></div></div>
-    <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
+  <div class="battle-command-layout">
+    <div class="battle-command-primary">
+      <div class="battle-resource-bar">
+        <div class="resource-box"><small>ACTION POINTS</small><strong id="battle-ap">3 / 3</strong><div class="resource-track"><i id="battle-ap-fill" style="width:100%"></i></div></div>
+        <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
+      </div>
+      <div class="battle-actions">
+        <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · 基本攻撃</small></button>
+        <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
+        <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
+        <button class="action-btn end-turn" id="btn-end-turn"><strong>ターン終了</strong><small>敵の行動へ</small></button>
+      </div>
+    </div>
+    <div class="battle-command-skills">
+      <div class="skill-heading"><span>MOLECULAR SKILLS</span><small>分子構造に応じて解放</small></div>
+      <div class="skill-actions" id="skill-actions"></div>
+      <div class="battle-log" id="battle-log" role="status">敵がこちらをうかがっている。</div>
+    </div>
   </div>
-  <div class="battle-actions">
-    <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · 基本攻撃</small></button>
-    <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
-    <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
-    <button class="action-btn end-turn" id="btn-end-turn"><strong>ターン終了</strong><small>敵の行動へ</small></button>
-  </div>
-  <div class="skill-heading"><span>MOLECULAR SKILLS</span><small>分子構造に応じて解放</small></div>
-  <div class="skill-actions" id="skill-actions"></div>
-  <div class="battle-log" id="battle-log" role="status">敵がこちらをうかがっている。</div>
 </section>
 
 <section class="screen" id="screen-shop">
@@ -402,6 +635,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <svg id="editor-molecule" class="molecule-svg" role="img" aria-label="分子構造式"></svg>
       <div class="structure-caption"><span>骨格式：炭素は頂点・端点で表記</span><span id="selected-label">未選択</span></div>
     </div>
+    <div class="editor-side-panel">
     <div class="info-row">
       <div class="info-cell"><small>FORMULA</small><strong id="edit-formula">C₄H₁₀</strong></div>
       <div class="info-cell"><small>CARBON</small><strong id="edit-carbon">4</strong></div>
@@ -423,6 +657,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <div class="log-panel" id="editor-log">報酬で獲得した変換を分子に組み込もう。</div>
       <button class="main-btn full" id="btn-finish-edit" hidden>改造完了 → ダンジョンへ戻る</button>
       <button class="ghost-btn full" id="btn-skip-edit" style="margin-top:8px">今回は導入せず戻る</button>
+    </div>
     </div>
   </div>
 </section>
