@@ -1726,7 +1726,7 @@ function renderEnemyFormation(){
   root.innerHTML=enemies.map(foe=>{
     const dead=foe.hp<=0,selected=foe.id===focusedEnemyId,intent=foe.intent||enemyIntentPattern(foe)[0];
     const label=intent.effect==="heal"?"回復支援":intent.effect==="fortify"?"防御支援":intent.effect==="drain"?"EN妨害":intent.name;
-    return '<button class="enemy-unit '+(selected?"selected ":"")+(dead?"defeated":"")+'" data-foe="'+foe.id+'" '+(dead?"disabled":"")+'><span class="enemy-unit-top"><b>'+foe.icon+" "+foe.name+'</b><i>'+(dead?"DOWN":foe.tag)+'</i></span><span class="enemy-unit-hp"><i style="width:'+(foe.hp/foe.maxHp*100)+'%"></i></span><span class="enemy-unit-bottom">'+(dead?"撃破":foe.hp+" / "+foe.maxHp+" HP")+" · "+label+'</span></button>';
+    return '<button class="enemy-unit '+(selected?"selected ":"")+(dead?"defeated":"")+'" data-foe="'+foe.id+'" '+(dead?"disabled":"")+'><span class="enemy-unit-top"><b>'+foe.icon+" "+foe.name+'</b><i>'+(dead?"DOWN":foe.tag)+'</i></span><span class="enemy-unit-hp"><i style="width:'+(foe.hp/foe.maxHp*100)+'%"></i></span><span class="enemy-unit-bottom">'+(dead?"撃破":foe.hp+" / "+foe.maxHp+" HP")+" · "+(foe.armor?"ARM "+foe.armor+" ":"")+(foe.shield?"SHD "+foe.shield+" ":"")+label+'</span></button>';
   }).join("");
   root.querySelectorAll("[data-foe]").forEach(b=>b.addEventListener("click",()=>setFocusedEnemy(b.dataset.foe)));
 }
@@ -1767,6 +1767,15 @@ function enemyIntentPattern(forEnemy=enemy){
   if(forEnemy.role==="support")return [{icon:"✚",name:"共鳴安定化",description:"最も傷ついた味方を回復する",damage:0,hits:0,effect:"heal",amount:7+sector*2}];
   if(forEnemy.role==="guardian")return [{icon:"⬡",name:"架橋防壁",description:"敵全体に防御シールドを付与する",damage:0,hits:0,effect:"fortify",amount:2+sector}];
   if(forEnemy.role==="disruptor")return [{icon:"☣",name:"電子妨害パルス",description:"ENを奪いながら小ダメージ",damage:2+sector,hits:1,energyDrain:2,effect:"drain"}];
+  if(forEnemy.isBoss&&forEnemy.hp/forEnemy.maxHp<=.5){
+    const phaseTwo=[
+      {icon:"⚡",name:"過励起連鎖",description:"PHASE II · 3連続の高密度攻撃",damage:5,hits:3},
+      {icon:"☣",name:"酸化ストーム",description:"PHASE II · ENを3奪う酸化攻撃",damage:5,hits:1,energyDrain:3},
+      {icon:"✹",name:"暴走重撃",description:"PHASE II · 最大出力の単発攻撃",damage:10,hits:1}
+    ];
+    const scale=1+(sector-1)*.25;
+    return phaseTwo.map(i=>({...i,damage:Math.round(i.damage*scale)}));
+  }
   const pattern=forEnemy.isBoss?[
     {icon:"✹",name:"ポリラジカル重撃",description:"高威力の単発攻撃",damage:8,hits:1},
     {icon:"⟷",name:"連鎖開裂",description:"3連撃",damage:3,hits:3},
