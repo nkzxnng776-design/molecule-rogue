@@ -412,14 +412,14 @@ function attachAtom(target,element){
   next.atoms.push({id,el:element,x:pos.x,y:pos.y});
   next.bonds.push({a:target,b:id,order:1});
   if(!validateGraph(next))return false;
-  molecule=next;return true;
+  molecule=next;layoutMolecule(molecule);return true;
 }
 function extendCarbon(target){return attachAtom(target,"C")}
 function addHetero(target,element){return attachAtom(target,element)}
 function upgradeBond(index){
   const b=molecule.bonds[index];if(!isBondAvailable(index))return false;
   const next=cloneMolecule(molecule);next.bonds[index].order=2;
-  if(!validateGraph(next))return false;molecule=next;return true;
+  if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
 }
 function closeRing(a,b){
   if(!canCloseRing(a,b))return false;
@@ -475,6 +475,7 @@ function hydrateAlkene(index,carbonId){
   next.atoms.push({id:oxygen,el:"O",x:pos.x,y:pos.y});next.bonds.push({a:carbonId,b:oxygen,order:1});
   if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
 }
+function atomMapSafe(m,id){return m.atoms.find(a=>a.id===id)||null}
 function layoutMolecule(m){
   if(m.atoms.length<3)return;
   const ids=m.atoms.map(a=>a.id),adj=new Map(ids.map(id=>[id,[]]));
@@ -483,7 +484,25 @@ function layoutMolecule(m){
   while(queue.length){const id=queue.shift();if(!core.has(id))continue;core.delete(id);(adj.get(id)||[]).forEach(n=>{if(core.has(n)&&(adj.get(n)||[]).filter(x=>core.has(x)).length<2)queue.push(n)})}
   if(core.size<3)return;
   const simple=[...core].every(id=>(adj.get(id)||[]).filter(n=>core.has(n)).length===2);
-  if(!simple)return;
+  if(!simple){
+    // Fused / bridged polycycles: relax the 2D coordinates without changing connectivity.
+    for(let step=0;step<90;step++){
+      const forces=new Map(ids.map(id=>[id,{x:0,y:0}]));
+      for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+        const a=atomMapSafe(m,ids[i]),b=atomMapSafe(m,ids[j]);if(!a||!b)continue;
+        let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+        if(d<68){const f=(68-d)*.035,fx=dx/d*f,fy=dy/d*f;forces.get(ids[i]).x-=fx;forces.get(ids[i]).y-=fy;forces.get(ids[j]).x+=fx;forces.get(ids[j]).y+=fy}
+      }
+      m.bonds.forEach(edge=>{
+        const a=atomMapSafe(m,edge.a),b=atomMapSafe(m,edge.b);if(!a||!b)return;
+        let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;
+        const f=(d-56)*.018,fx=dx/d*f,fy=dy/d*f;
+        forces.get(edge.a).x+=fx;forces.get(edge.a).y+=fy;forces.get(edge.b).x-=fx;forces.get(edge.b).y-=fy;
+      });
+      ids.forEach(id=>{const a=atomMapSafe(m,id),f=forces.get(id);a.x+=f.x;a.y+=f.y});
+    }
+    return;
+  }
   const start=[...core].sort((a,b)=>a-b)[0],cycle=[start];let prev=null,cur=start;
   for(let guard=0;guard<core.size+2;guard++){
     const next=(adj.get(cur)||[]).filter(n=>core.has(n)&&n!==prev).sort((a,b)=>a-b)[0];
@@ -674,6 +693,7 @@ function updateBattleResources(){
   $("btn-guard").disabled=actionPoints<1||!enemy||enemy.hp<=0;
   $("btn-charge").disabled=actionPoints<1||energy>=MAX_ENERGY||!enemy||enemy.hp<=0;
   $("btn-end-turn").disabled=!enemy||enemy.hp<=0;
+  document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=actionPoints<1||energy<Number(b.dataset.cost||0)||!enemy||enemy.hp<=0});
   $("battle-atk").textContent="ATK "+graphStats().attack;
   $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
 }
@@ -682,7 +702,7 @@ function renderBattleActions(){
   const skills=availableMolecularSkills();root.innerHTML="";
   if(!skills.length){root.innerHTML='<div class="skill-empty">C=C、C=O、酸素・窒素、環状構造などを導入すると、分子由来スキルが解放されます。</div>';return}
   skills.forEach(skill=>{
-    const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;
+    const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;b.dataset.cost=skill.cost;
     b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+skill.desc+'</small>';
     b.addEventListener("click",()=>useMolecularSkill(skill.id));root.append(b);
   });
