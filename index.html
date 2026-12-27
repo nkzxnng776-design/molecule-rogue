@@ -459,7 +459,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 /* ---------- Molecular graph ---------- */
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1,S:2};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
-let roomsCleared=0, playerHP=38, maxHP=38, guarding=false, guardFactor=0.5;
+let roomsCleared=0, playerHP=38, maxHP=38, currency=12, guarding=false, guardFactor=0.5;
 const STRUCTURE_TARGET=5;
 let structureChanges=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
 const MAX_ACTION_POINTS=3, MAX_ENERGY=6;
@@ -753,7 +753,7 @@ function renderMolecule(target,m,interactive=false){
 /* ---------- Screen and HUD ---------- */
 function showScreen(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id==="screen-"+name));
-  const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
+  const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",shop:"FIELD SHOP",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
   $("phase-label").textContent=labels[name]||"";
   document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
   $("floor-label").textContent=`STEP ${String(Math.min(roomsCleared+1,5)).padStart(2,"0")} / 05`;
@@ -767,6 +767,8 @@ function updateHud(){
   $("hud-hp").textContent=Math.max(0,playerHP);
   $("hud-maxhp").textContent=maxHP;
   $("hud-hpbar").style.width=`${Math.max(0,playerHP)/maxHP*100}%`;
+  if($("hud-credits"))$("hud-credits").textContent=currency;
+  if($("shop-credits"))$("shop-credits").textContent=currency;
   updateMoleculeDossier();
 }
 function updateMoleculeDossier(){
@@ -800,10 +802,11 @@ const MAP_NODE_TYPES={
   lab:{icon:"⌬",name:"研究室",desc:"試薬の調達と構造変換",kind:"lab"},
   treasure:{icon:"◇",name:"宝箱",desc:"保管試薬を発見",kind:"treasure"},
   event:{icon:"◈",name:"未知の反応",desc:"正体不明の反応イベント",kind:"event"},
+  shop:{icon:"⚗",name:"反応試薬商店",desc:"クレジットで薬品や試薬を購入",kind:"shop"},
   boss:{icon:"♛",name:"最深部：反応炉",desc:"迷宮の主との決戦",kind:"boss"}
 };
 function generateDungeonMap(){
-  const pool=shuffleArray(["battle","battle","elite","lab","treasure","event","battle","lab","treasure","event","lab","treasure","battle","elite","battle"]);
+  const pool=shuffleArray(["battle","battle","elite","lab","treasure","event","battle","lab","treasure","event","lab","treasure","battle","elite","shop"]);
   dungeonNodes=Array.from({length:STRUCTURE_TARGET},(_,row)=>pool.slice(row*3,row*3+3).map((kind,col)=>({row,col,kind})));
   mapPath=[];roomsCleared=0;structureChanges=0;activeNode=null;
 }
@@ -897,20 +900,61 @@ function randomRewards(){
 function enterRoom(kind,node=null){
   currentRoom=kind;activeNode=node;
   if(node)mapPath[node.row]={row:node.row,col:node.col,kind:node.kind};
+  if(kind==="shop"){openShop();return}
   if(kind==="battle"||kind==="elite"||kind==="boss"){startBattle(kind==="boss",kind==="elite");return}
   if(kind==="lab"){
     playerHP=Math.min(maxHP,playerHP+8);energy=Math.min(MAX_ENERGY,energy+1);
     $("reward-title").textContent="研究室：反応試薬を調達";
     $("reward-lead").textContent="研究室に到達した。HPとエナジーを補給し、試薬を1つ選んで構造変換を行おう。";
   }else if(kind==="treasure"){
-    energy=Math.min(MAX_ENERGY,energy+2);
+    energy=Math.min(MAX_ENERGY,energy+2);currency+=7;
     $("reward-title").textContent="隔離保管庫：報酬を発見";
-    $("reward-lead").textContent="宝箱から反応試薬を発見した。エナジーも少し補給された。";
+    $("reward-lead").textContent="宝箱から反応試薬と7クレジットを発見した。エナジーも少し補給された。";
   }else if(kind==="event"){
+    currency+=3;
     $("reward-title").textContent="未知の反応：予期せぬ発見";
-    $("reward-lead").textContent="未知の反応痕跡から、構造変換に使える試薬を選択する。";
+    $("reward-lead").textContent="未知の反応痕跡を調査し、3クレジットと試薬を得た。";
   }
   updateHud();showRewards(randomRewards());
+}
+const SHOP_CATALOG=[
+  {id:"potion",name:"修復薬",symbol:"✚",cost:10,desc:"HPを最大18回復する。",kind:"consumable"},
+  {id:"energy",name:"エナジーアンプル",symbol:"ϟ",cost:8,desc:"エナジーを3回復する。",kind:"consumable"},
+  {id:"carbon",name:"炭素骨格フラグメント",symbol:"–C–",cost:16,desc:"購入後すぐに炭素を1個追加する。",kind:"reagent"},
+  {id:"triple",name:"三重結合試薬",symbol:"C≡C",cost:20,desc:"購入後すぐにC–C結合を三重結合へ変換する。",kind:"reagent"},
+  {id:"aldehyde",name:"アルデヒド化試薬",symbol:"–CHO",cost:18,desc:"購入後すぐにアルデヒド基を導入する。",kind:"reagent"},
+  {id:"carboxyl",name:"カルボキシル化試薬",symbol:"–COOH",cost:24,desc:"購入後すぐにカルボキシ基を導入する。",kind:"reagent"},
+  {id:"sh",name:"チオール化試薬",symbol:"–SH",cost:17,desc:"購入後すぐに硫黄原子を導入する。",kind:"reagent"}
+];
+function openShop(){renderShop();showScreen("shop")}
+function renderShop(){
+  $("shop-credits").textContent=currency;
+  const root=$("shop-items");root.innerHTML="";
+  SHOP_CATALOG.forEach(item=>{
+    const available=item.kind==="consumable"?(item.id==="potion"?playerHP<maxHP:energy<MAX_ENERGY):canOfferReward(rewardPool.find(r=>r.type===item.id));
+    const affordable=currency>=item.cost;
+    const status=!available?(item.kind==="consumable"?"今は必要ありません":"この分子には適用できません"):!affordable?"クレジット不足":item.kind==="reagent"?"購入後すぐに構造編集":"購入後すぐに効果発動";
+    const b=document.createElement("article");b.className="shop-card";
+    b.innerHTML=`<span class="reward-symbol">${item.symbol}</span><strong>${item.name}</strong><small>${item.desc}</small><span class="shop-price">◈ ${item.cost} · ${status}</span><button type="button" ${(!available||!affordable)?"disabled":""}>購入する</button>`;
+    b.querySelector("button").addEventListener("click",()=>buyShopItem(item.id));
+    root.appendChild(b);
+  });
+}
+function buyShopItem(id){
+  const item=SHOP_CATALOG.find(x=>x.id===id);if(!item||currency<item.cost)return;
+  if(item.kind==="reagent"){
+    const reagent=rewardPool.find(x=>x.type===id);
+    if(!reagent||!canOfferReward(reagent))return;
+    currency-=item.cost;reward=reagent;updateHud();openEditor();return;
+  }
+  currency-=item.cost;
+  if(id==="potion")playerHP=Math.min(maxHP,playerHP+18);
+  if(id==="energy")energy=Math.min(MAX_ENERGY,energy+3);
+  updateHud();renderShop();
+}
+function leaveShop(){
+  roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+  activeNode=null;updateMap();showScreen("map");
 }
 function showRewards(cards){
   const root=$("reward-options");root.innerHTML="";
@@ -1026,13 +1070,15 @@ function endPlayerTurn(){
   actionPoints=0;updateBattleResources();enemyTurn();
 }
 function battleVictory(){
+  const bounty=isBoss?30:enemy?.isElite?16:10;
+  currency+=bounty;updateHud();
   if(isBoss){
     renderMolecule($("win-structure"),molecule,false);
     $("win-formula").textContent=molecularFormula();
     showScreen("win");
   }else{
     $("reward-title").textContent="敵を撃破！構造変換を獲得";
-    $("reward-lead").textContent="戦闘報酬から1つ選ぼう。次の編集画面で分子構造式に直接追加する。";
+    $("reward-lead").textContent="戦闘報酬から1つ選ぼう。"+bounty+"クレジットも獲得した。次の編集画面で分子構造式に直接追加する。";
     showRewards(randomRewards());
   }
 }
@@ -1193,7 +1239,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;structureChanges=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;structureChanges=0;currency=12;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
@@ -1206,6 +1252,7 @@ $("btn-finish-edit").addEventListener("click",finishEdit);
 $("btn-skip-edit").addEventListener("click",skipEdit);
 $("btn-restart").addEventListener("click",restart);
 $("btn-restart-win").addEventListener("click",restart);
+$("btn-leave-shop").addEventListener("click",leaveShop);
 $("btn-molecule-info").addEventListener("click",openMoleculeDossier);
 $("btn-close-molecule-info").addEventListener("click",closeMoleculeDossier);
 $("molecule-modal").addEventListener("click",e=>{if(e.target.id==="molecule-modal")closeMoleculeDossier()});
