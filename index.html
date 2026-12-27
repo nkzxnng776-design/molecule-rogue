@@ -99,7 +99,7 @@ h3{font-size:15px;margin:0}
 .atom-hit.possible{stroke:#63e2bd55;fill:#63e2bd08}
 .atom-hit.selected{stroke:var(--gold);stroke-width:3;fill:#f1c87518}
 .atom-label{font-size:22px;font-weight:750;text-anchor:middle;dominant-baseline:middle;fill:#eaf5ff;pointer-events:none}
-.atom-label.oxygen{fill:#ff9c9c}.atom-label.nitrogen{fill:#8fc7ff}.atom-label.fluorine{fill:#c4a8ff}
+.atom-label.oxygen{fill:#ff9c9c}.atom-label.nitrogen{fill:#8fc7ff}.atom-label.fluorine{fill:#c4a8ff}.atom-label.sulfur{fill:#f0c36e}
 .bond-hit.selected{stroke:#f1c87588;stroke-width:13}
 .structure-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 5px;color:var(--muted);font-size:10px}
 .editor-bottom{padding:0 17px 17px}
@@ -457,7 +457,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 "use strict";
 
 /* ---------- Molecular graph ---------- */
-const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1};
+const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1,S:2};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
 let roomsCleared=0, playerHP=38, maxHP=38, guarding=false, guardFactor=0.5;
 const STRUCTURE_TARGET=5;
@@ -495,24 +495,26 @@ function canCloseRing(a,b){
 function validateGraph(m){
   const ids=new Set(m.atoms.map(a=>a.id));
   if(ids.size!==m.atoms.length)return false;
-  if(m.bonds.some(b=>!ids.has(b.a)||!ids.has(b.b)||b.a===b.b||![1,2].includes(b.order)))return false;
+  if(m.bonds.some(b=>!ids.has(b.a)||!ids.has(b.b)||b.a===b.b||![1,2,3].includes(b.order)))return false;
   for(const a of m.atoms){if(!(a.el in ELEMENT_VALENCE)||bondUsage(a.id,m)>ELEMENT_VALENCE[a.el])return false}
   return true;
 }
 function formulaCounts(m=molecule){
-  const counts={C:0,H:0,O:0,N:0,F:0};
+  const counts={C:0,H:0,O:0,N:0,F:0,S:0};
   for(const a of m.atoms){counts[a.el]++;counts.H+=ELEMENT_VALENCE[a.el]-bondUsage(a.id,m)}
   return counts;
 }
 function subscript(s){return String(s).replace(/[0-9]/g,n=>"₀₁₂₃₄₅₆₇₈₉"[Number(n)])}
 function molecularFormula(m=molecule){
   const c=formulaCounts(m),parts=[];
-  ["C","H","N","O","F"].forEach(e=>{if(c[e])parts.push(e+(c[e]===1?"":c[e]))});
+  ["C","H","F","N","O","S"].forEach(e=>{if(c[e])parts.push(e+(c[e]===1?"":c[e]))});
   return subscript(parts.join(""));
 }
+function sulfurCount(m=molecule){return m.atoms.filter(a=>a.el==="S").length}
 function graphStats(m=molecule){
   const counts=formulaCounts(m),carbon=counts.C,oxygen=counts.O,nitrogen=counts.N,fluorine=counts.F;
   const doubles=m.bonds.filter(b=>b.order===2).length;
+  const triples=m.bonds.filter(b=>b.order===3).length;
   const components=m.atoms.length?1:0;
   const rings=Math.max(0,m.bonds.length-m.atoms.length+components);
   const branches=m.atoms.filter(a=>a.el==="C"&&getNeighbors(a.id,m).length>=3).length;
@@ -522,9 +524,11 @@ function graphStats(m=molecule){
   if(oxygen>=2){synergy=synergy==="—"?"多点OH":synergy+" + OH";bonus+=2}
   if(rings>=1){synergy=synergy==="—"?"環状コア":synergy+" + 環";bonus+=2}
   if(fluorine>=2){synergy=synergy==="—"?"Fクラスター":synergy+" + F";bonus+=2}
-  const attack=3+Math.floor(carbon*.55)+doubles*2+nitrogen*2+fluorine+branches+bonus;
-  const hp=30+carbon*2+oxygen*2+nitrogen;
-  return {carbon,oxygen,nitrogen,fluorine,doubles,rings,branches,attack,hp,synergy,bonus};
+  if(sulfurCount(m)>=1){synergy=synergy==="—"?"S / SH":synergy+" + SH";bonus+=2}
+  if(triples>=1){synergy=synergy==="—"?"C≡C":synergy+" + C≡C";bonus+=3}
+  const attack=3+Math.floor(carbon*.55)+doubles*2+triples*4+nitrogen*2+fluorine+branches+bonus;
+  const hp=30+carbon*2+oxygen*2+nitrogen+sulfurCount(m);
+  return {carbon,oxygen,nitrogen,fluorine,sulfur:sulfurCount(m),doubles,triples,rings,branches,attack,hp,synergy,bonus};
 }
 function angleDistance(a,b){let d=Math.abs(a-b)%360;return Math.min(d,360-d)}
 function candidatePosition(id,m=molecule){
@@ -566,6 +570,17 @@ function hasCCDouble(m=molecule){return m.bonds.some(b=>b.order===2&&m.atoms.fin
 function hasCarbonyl(m=molecule){return m.bonds.some(b=>b.order===2&&((m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="O")||(m.atoms.find(a=>a.id===b.b)?.el==="C"&&m.atoms.find(a=>a.id===b.a)?.el==="O")))}
 function isCarbonylAvailable(id,m=molecule){const a=m.atoms.find(x=>x.id===id);return !!a&&a.el==="C"&&atomHydrogens(id,m)>=2}
 function isCCDoubleBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==2)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
+function isCCTriBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==3)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
+function isCCTripleBondAvailable(index,m=molecule){
+  const b=m.bonds[index];if(!b||b.order!==1)return false;
+  const a=m.atoms.find(x=>x.id===b.a),c=m.atoms.find(x=>x.id===b.b);
+  return a?.el==="C"&&c?.el==="C"&&bondUsage(a.id,m)<=2&&bondUsage(c.id,m)<=2;
+}
+function hasCCTriple(m=molecule){return m.bonds.some((b,i)=>isCCTriBond(i,m))}
+function hasCarboxyl(m=molecule){
+  return m.atoms.some(a=>a.el==="C"&&m.bonds.some(b=>b.order===2&&((b.a===a.id&&m.atoms.find(x=>x.id===b.b)?.el==="O")||(b.b===a.id&&m.atoms.find(x=>x.id===b.a)?.el==="O")))&&m.bonds.some(b=>b.order===1&&(b.a===a.id||b.b===a.id)&&m.atoms.find(x=>x.id===(b.a===a.id?b.b:b.a))?.el==="O"));
+}
+function hasSulfur(m=molecule){return m.atoms.some(a=>a.el==="S")}
 function isCCSingleBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==1)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
 function isRingBondCleavable(index,m=molecule){
   const b=m.bonds[index];if(!b||b.order!==1||!isCCSingleBond(index,m))return false;
@@ -587,6 +602,36 @@ function addCarbonyl(id){
   next.atoms.push({id:oxygen,el:"O",x:pos.x,y:pos.y});next.bonds.push({a:id,b:oxygen,order:2});
   if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
 }
+function upgradeTripleBond(index){
+  if(!isCCTripleBondAvailable(index))return false;
+  const next=cloneMolecule(molecule);next.bonds[index].order=3;
+  if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
+}
+function addAldehyde(id){
+  if(!isCarbonAvailable(id))return false;
+  const next=cloneMolecule(molecule),target=next.atoms.find(a=>a.id===id);
+  const p=candidatePosition(id,next),dx=p.x-target.x,dy=p.y-target.y,len=Math.hypot(dx,dy)||1;
+  const cId=next.nextId++,oId=next.nextId++;
+  const carbon={x:p.x,y:p.y},oxygen={x:p.x-dy/len*38,y:p.y+dx/len*38};
+  next.atoms.push({id:cId,el:"C",x:carbon.x,y:carbon.y},{id:oId,el:"O",x:oxygen.x,y:oxygen.y});
+  next.bonds.push({a:id,b:cId,order:1},{a:cId,b:oId,order:2});
+  if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
+}
+function addCarboxyl(id){
+  if(!isCarbonAvailable(id))return false;
+  const next=cloneMolecule(molecule),target=next.atoms.find(a=>a.id===id);
+  const p=candidatePosition(id,next),dx=p.x-target.x,dy=p.y-target.y,len=Math.hypot(dx,dy)||1;
+  const cId=next.nextId++,oxoId=next.nextId++,ohId=next.nextId++;
+  const nx=-dy/len,ny=dx/len;
+  next.atoms.push(
+    {id:cId,el:"C",x:p.x,y:p.y},
+    {id:oxoId,el:"O",x:p.x+nx*37,y:p.y+ny*37},
+    {id:ohId,el:"O",x:p.x-nx*37,y:p.y-ny*37}
+  );
+  next.bonds.push({a:id,b:cId,order:1},{a:cId,b:oxoId,order:2},{a:cId,b:ohId,order:1});
+  if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true;
+}
+function addThiol(id){return attachAtom(id,"S")}
 function hydrogenateBond(index){
   if(!isCCDoubleBond(index))return false;
   const next=cloneMolecule(molecule);next.bonds[index].order=1;
@@ -677,7 +722,8 @@ function svgMarkup(m,opts={}){
     const a=m.atoms.find(x=>x.id===b.a),c=m.atoms.find(x=>x.id===b.b);
     const dx=c.x-a.x,dy=c.y-a.y,len=Math.hypot(dx,dy)||1,ox=-dy/len*4,oy=dx/len*4;
     s+=`<line class="bond-line" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`;
-    if(b.order===2)s+=`<line class="bond-line secondary" x1="${a.x+ox}" y1="${a.y+oy}" x2="${c.x+ox}" y2="${c.y+oy}"/>`;
+    if(b.order===2||b.order===3)s+=`<line class="bond-line secondary" x1="${a.x+ox}" y1="${a.y+oy}" x2="${c.x+ox}" y2="${c.y+oy}"/>`;
+    if(b.order===3)s+=`<line class="bond-line secondary" x1="${a.x-ox}" y1="${a.y-oy}" x2="${c.x-ox}" y2="${c.y-oy}"/>`;
     if(interactive)s+=`<line class="bond-hit ${selectedBond===i?'selected':''}" data-bond="${i}" x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}"/>`;
   });
   m.atoms.forEach(a=>{
@@ -687,8 +733,8 @@ function svgMarkup(m,opts={}){
       if(selected)s+=`<circle cx="${a.x}" cy="${a.y}" r="13" fill="#f1c87520" stroke="#f1c875" stroke-width="2.8" filter="url(#glow)"/>`;
       else if(allowed)s+=`<circle cx="${a.x}" cy="${a.y}" r="10" fill="#63e2bd12" stroke="#63e2bd88" stroke-width="1.8"/>`;
     }else{
-      const label=a.el==="O"?(atomHydrogens(a.id,m)===1?"OH":"O"):a.el==="N"?(atomHydrogens(a.id,m)===2?"NH₂":atomHydrogens(a.id,m)===1?"NH":"N"):"F";
-      const cls=a.el==="O"?"oxygen":a.el==="N"?"nitrogen":"fluorine";
+      const label=a.el==="O"?(atomHydrogens(a.id,m)===1?"OH":"O"):a.el==="N"?(atomHydrogens(a.id,m)===2?"NH₂":atomHydrogens(a.id,m)===1?"NH":"N"):a.el==="S"?(atomHydrogens(a.id,m)===1?"SH":"S"):"F";
+      const cls=a.el==="O"?"oxygen":a.el==="N"?"nitrogen":a.el==="S"?"sulfur":"fluorine";
       s+=`<text class="atom-label ${cls}" x="${a.x}" y="${a.y}">${label}</text>`;
       if(selected)s+=`<circle cx="${a.x}" cy="${a.y}" r="15" fill="none" stroke="#f1c875" stroke-width="2"/>`;
     }
