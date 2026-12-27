@@ -1856,13 +1856,14 @@ function enemyTurn(){
     }
     if(intent.effect==="fortify"){enemies.filter(x=>x.hp>0).forEach(x=>x.shield=Math.max(x.shield||0,intent.amount));messages.push(foe.name+"が敵全体にシールド +"+intent.amount);continue}
     let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
-    const dealt=Math.max(1,raw-defense);totalDamage+=dealt;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;
-    messages.push(foe.name+"の"+intent.name+" "+dealt+"ダメージ");
+    totalDamage+=raw;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;
+    messages.push(foe.name+"の"+intent.name+"（基礎"+raw+"）");
   }
   if(allEnemiesDefeated()){
     guarding=false;guardFactor=.5;$("battle-log").textContent=messages.join(" ／ ")+"。敵は毒で全滅した！";
     updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return;
   }
+  if(totalDamage>0)totalDamage=Math.max(1,totalDamage-defense);
   guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
   $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
   updateHud();updateEnemyDisplay();
@@ -2133,7 +2134,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
- molecule=startingMolecule();roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives();
+ molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives();
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
