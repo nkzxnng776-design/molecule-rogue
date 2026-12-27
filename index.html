@@ -305,7 +305,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <svg id="map-paths" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="expedition-layers" id="expedition-layers"></div>
   </div>
-  <div class="route-note"><span>✦</span> 各階層で接続されたノードを1つ選択。研究室も道中で遭遇する施設だ。<span class="route-note-right">危険度 <b id="danger-level">Ⅰ</b></span></div>
+  <div class="route-note"><span>✦</span> 各道程で接続されたノードを1つ選択。研究室も道中で遭遇する施設だ。<span class="route-note-right">危険度 <b id="danger-level">Ⅰ</b></span></div>
 </section>
 
 <section class="screen" id="screen-battle">
@@ -673,7 +673,7 @@ function showScreen(name){
   const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
   $("phase-label").textContent=labels[name]||"";
   document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
-  $("floor-label").textContent=`SECTOR ${String(Math.min(roomsCleared+1,6)).padStart(2,"0")}`;
+  $("floor-label").textContent=`STEP ${String(Math.min(roomsCleared+1,5)).padStart(2,"0")} / 05`;
   updateHud();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -746,8 +746,8 @@ function renderMapPaths(){
 }
 function updateMap(){
   if(!dungeonNodes.length)generateDungeonMap();
-  $("map-title").textContent=roomsCleared>=STRUCTURE_TARGET?"反応迷宮・最深部":"反応迷宮・第"+(roomsCleared+1)+"層";
-  $("map-subtitle").textContent=roomsCleared>=STRUCTURE_TARGET?"5つの構造変換を経て、最後の反応炉へ。":"道を選び、5回の構造変換を目指して進もう。";
+  $("map-title").textContent=roomsCleared>=STRUCTURE_TARGET?"反応迷宮・最深部":"反応迷宮・道程 "+(roomsCleared+1)+" / 5";
+  $("map-subtitle").textContent=roomsCleared>=STRUCTURE_TARGET?"5回の構造変換を終え、最後の反応炉へ。":"分岐する道を選び、1回の探索で5回程度の構造変換を目指そう。";
   const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","BOSS"][Math.min(roomsCleared,5)];
   $("room-progress").textContent=`STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
   $("map-progress").textContent=`STRUCTURE ${structureChanges} / ${STRUCTURE_TARGET} · STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
@@ -771,7 +771,7 @@ function updateMap(){
   const bossLayer=document.createElement("div");bossLayer.className="map-layer boss-layer";
   const bossMeta=MAP_NODE_TYPES.boss,boss=document.createElement("button");
   boss.type="button";boss.className="map-node boss-slot";boss.dataset.kind="boss";boss.disabled=roomsCleared<STRUCTURE_TARGET;
-  boss.innerHTML=`<span class="node-icon">${bossMeta.icon}</span><span class="node-copy"><strong>${bossMeta.name}</strong><small>${roomsCleared>=STRUCTURE_TARGET?"最終決戦":"5つの層を踏破すると解放"}</small></span>`;
+  boss.innerHTML=`<span class="node-icon">${bossMeta.icon}</span><span class="node-copy"><strong>${bossMeta.name}</strong><small>${roomsCleared>=STRUCTURE_TARGET?"最終決戦":"5回の構造変換後に解放"}</small></span>`;
   if(roomsCleared>=STRUCTURE_TARGET)boss.addEventListener("click",()=>enterRoom("boss",null));
   bossLayer.appendChild(document.createElement("span"));bossLayer.appendChild(boss);bossLayer.appendChild(document.createElement("span"));
   layers.appendChild(bossLayer);
