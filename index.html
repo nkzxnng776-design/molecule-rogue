@@ -423,6 +423,8 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
 let roomsCleared=0, playerHP=38, maxHP=38, guarding=false, guardFactor=0.5;
+const STRUCTURE_TARGET=5;
+let structureChanges=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
 const MAX_ACTION_POINTS=3, MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
@@ -671,37 +673,109 @@ function showScreen(name){
   const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
   $("phase-label").textContent=labels[name]||"";
   document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
-  $("floor-label").textContent=`SECTOR ${String(Math.min(roomsCleared+1,4)).padStart(2,"0")}`;
+  $("floor-label").textContent=`SECTOR ${String(Math.min(roomsCleared+1,6)).padStart(2,"0")}`;
   updateHud();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function $(id){return document.getElementById(id)}
 function updateHud(){
-  const st=graphStats();
   $("hud-formula").textContent=molecularFormula();
   $("hud-atoms").textContent=molecule.atoms.length;
   $("hud-hp").textContent=Math.max(0,playerHP);
   $("hud-maxhp").textContent=maxHP;
   $("hud-hpbar").style.width=`${Math.max(0,playerHP)/maxHP*100}%`;
+  updateMoleculeDossier();
+}
+function updateMoleculeDossier(){
+  const modal=$("molecule-modal");if(!modal||modal.hidden)return;
+  const st=graphStats();
+  $("dossier-formula").textContent=molecularFormula();
+  $("dossier-hp").textContent=Math.max(0,playerHP)+" / "+maxHP;
+  $("dossier-atk").textContent=st.attack;
+  $("dossier-carbon").textContent=st.carbon;
+  $("dossier-atoms").textContent=molecule.atoms.length;
+  $("dossier-unsat").textContent=st.doubles;
+  $("dossier-rings").textContent=st.rings;
+  $("dossier-branches").textContent=st.branches;
+  $("dossier-energy").textContent=energy+" / "+MAX_ENERGY;
+  $("dossier-trait").textContent="SYNERGY "+st.synergy+" · ゲーム内評価値（実際の物性予測ではありません）";
+  renderMolecule($("dossier-structure"),molecule,false);
+}
+function openMoleculeDossier(){
+  $("molecule-modal").hidden=false;
+  updateMoleculeDossier();
+}
+function closeMoleculeDossier(){$("molecule-modal").hidden=true}
+function shuffleArray(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+const MAP_NODE_TYPES={
+  battle:{icon:"⚔",name:"遭遇戦",desc:"ラジカルとの戦闘",kind:"battle"},
+  elite:{icon:"✦",name:"強敵",desc:"危険な反応種が出現",kind:"elite"},
+  lab:{icon:"⌬",name:"研究室",desc:"試薬の調達と構造変換",kind:"lab"},
+  treasure:{icon:"◇",name:"宝箱",desc:"保管試薬を発見",kind:"treasure"},
+  event:{icon:"◈",name:"未知の反応",desc:"正体不明の反応イベント",kind:"event"},
+  boss:{icon:"♛",name:"最深部：反応炉",desc:"迷宮の主との決戦",kind:"boss"}
+};
+function generateDungeonMap(){
+  const pool=shuffleArray(["battle","battle","elite","lab","treasure","event","battle","lab","treasure","event","lab","treasure","battle","elite","battle"]);
+  dungeonNodes=Array.from({length:STRUCTURE_TARGET},(_,row)=>pool.slice(row*3,row*3+3).map((kind,col)=>({row,col,kind})));
+  mapPath=[];roomsCleared=0;structureChanges=0;activeNode=null;
+}
+function mapPoint(row,col){return {x:[150,450,750][col],y:39+90*row}}
+function renderMapPaths(){
+  const svg=$("map-paths");svg.innerHTML="";
+  const ns="http://www.w3.org/2000/svg";
+  for(let row=0;row<STRUCTURE_TARGET;row++){
+    for(let col=0;col<3;col++){
+      const from=mapPoint(row,col);
+      const targets=row===STRUCTURE_TARGET-1?[1]:[col-1,col,col+1].filter(x=>x>=0&&x<3);
+      targets.forEach(targetCol=>{
+        const to=mapPoint(row+1,targetCol);
+        const line=document.createElementNS(ns,"path");
+        line.setAttribute("d",`M ${from.x} ${from.y} L ${to.x} ${to.y}`);
+        line.setAttribute("class","route-edge");
+        const traveled=mapPath.some((p,i)=>i<mapPath.length-1&&p.row===row&&mapPath[i+1].row===row+1&&p.col===col&&mapPath[i+1].col===targetCol);
+        if(traveled)line.classList.add("traveled");
+        svg.appendChild(line);
+      });
+    }
+  }
 }
 function updateMap(){
-  $("map-title").textContent=roomsCleared>=3?"反応迷宮・最深部":"反応迷宮・第"+(roomsCleared+1)+"層";
-  $("map-subtitle").textContent=roomsCleared>=3?"最後の敵が待ち受けている。":"進む部屋を選択してください。";
-  const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ"][Math.min(roomsCleared,3)];
-  $("room-progress").textContent=`ROOM ${roomsCleared} / 3`;
-  const root=$("room-options");root.innerHTML="";
-  const rooms=roomsCleared>=3?[
-    {kind:"boss",icon:"♛",name:"最深部：反応炉",desc:"迷宮の主との決戦。撃破すれば探索クリア。"}
-  ]:[
-    {kind:"battle",icon:"✳",name:"遭遇戦：ラジカル",desc:"敵とターン制バトル。勝利すると構造変換を獲得。"},
-    {kind:"lab",icon:"⌬",name:"研究室",desc:"敵はいない。反応試薬を1つ選び、分子を改造する。"},
-    {kind:"treasure",icon:"◇",name:"隔離保管庫",desc:"宝箱から珍しい構造変換を発見する。"}
-  ];
-  rooms.forEach(r=>{
-    const b=document.createElement("button");b.className="room";b.dataset.kind=r.kind;
-    b.innerHTML=`<span class="room-icon">${r.icon}</span><span class="room-copy"><strong>${r.name}</strong><small>${r.desc}</small></span><span class="room-arrow">›</span>`;
-    b.addEventListener("click",()=>enterRoom(r.kind));root.append(b);
-  });
+  if(!dungeonNodes.length)generateDungeonMap();
+  $("map-title").textContent=roomsCleared>=STRUCTURE_TARGET?"反応迷宮・最深部":"反応迷宮・第"+(roomsCleared+1)+"層";
+  $("map-subtitle").textContent=roomsCleared>=STRUCTURE_TARGET?"5つの構造変換を経て、最後の反応炉へ。":"道を選び、5回の構造変換を目指して進もう。";
+  const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","BOSS"][Math.min(roomsCleared,5)];
+  $("room-progress").textContent=`STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
+  $("map-progress").textContent=`STRUCTURE ${structureChanges} / ${STRUCTURE_TARGET} · STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
+  const layers=$("expedition-layers");layers.innerHTML="";
+  const previous=mapPath.length?mapPath[mapPath.length-1].col:null;
+  for(let row=0;row<STRUCTURE_TARGET;row++){
+    const layer=document.createElement("div");layer.className="map-layer";
+    for(let col=0;col<3;col++){
+      const node=dungeonNodes[row][col],meta=MAP_NODE_TYPES[node.kind];
+      const available=row===roomsCleared&&(row===0||Math.abs(col-previous)<=1);
+      const visited=row<roomsCleared&&mapPath[row]?.col===col;
+      const b=document.createElement("button");b.type="button";b.className="map-node";b.dataset.kind=node.kind;b.disabled=!available;
+      if(visited)b.classList.add("visited");
+      if(available)b.classList.add("current");
+      b.innerHTML=`<span class="node-icon">${meta.icon}</span><span class="node-copy"><strong>${meta.name}</strong><small>${meta.desc}</small></span>${visited?'<span class="node-check">✓</span>':""}`;
+      if(available)b.addEventListener("click",()=>enterRoom(node.kind,node));
+      layer.appendChild(b);
+    }
+    layers.appendChild(layer);
+  }
+  const bossLayer=document.createElement("div");bossLayer.className="map-layer boss-layer";
+  const bossMeta=MAP_NODE_TYPES.boss,boss=document.createElement("button");
+  boss.type="button";boss.className="map-node boss-slot";boss.dataset.kind="boss";boss.disabled=roomsCleared<STRUCTURE_TARGET;
+  boss.innerHTML=`<span class="node-icon">${bossMeta.icon}</span><span class="node-copy"><strong>${bossMeta.name}</strong><small>${roomsCleared>=STRUCTURE_TARGET?"最終決戦":"5つの層を踏破すると解放"}</small></span>`;
+  if(roomsCleared>=STRUCTURE_TARGET)boss.addEventListener("click",()=>enterRoom("boss",null));
+  bossLayer.appendChild(document.createElement("span"));bossLayer.appendChild(boss);bossLayer.appendChild(document.createElement("span"));
+  layers.appendChild(bossLayer);
+  renderMapPaths();
 }
 
 /* ---------- Roguelike flow ---------- */
@@ -732,18 +806,23 @@ function randomRewards(){
   while(out.length<3&&pool.length){const i=Math.floor(Math.random()*pool.length);out.push(pool.splice(i,1)[0])}
   return out;
 }
-function enterRoom(kind){
-  currentRoom=kind;
-  if(kind==="battle"||kind==="boss"){startBattle(kind==="boss");return}
+function enterRoom(kind,node=null){
+  currentRoom=kind;activeNode=node;
+  if(node)mapPath[node.row]={row:node.row,col:node.col,kind:node.kind};
+  if(kind==="battle"||kind==="elite"||kind==="boss"){startBattle(kind==="boss",kind==="elite");return}
   if(kind==="lab"){
-    playerHP=Math.min(maxHP,playerHP+6);
+    playerHP=Math.min(maxHP,playerHP+8);energy=Math.min(MAX_ENERGY,energy+1);
     $("reward-title").textContent="研究室：反応試薬を調達";
-    $("reward-lead").textContent="HPを少し回復した。研究室の試薬から1つ選び、構造編集を行おう。";
-  }else{
+    $("reward-lead").textContent="研究室に到達した。HPとエナジーを補給し、試薬を1つ選んで構造変換を行おう。";
+  }else if(kind==="treasure"){
+    energy=Math.min(MAX_ENERGY,energy+2);
     $("reward-title").textContent="隔離保管庫：報酬を発見";
-    $("reward-lead").textContent="保管されていた試薬を1つ選択。分子の成長に使える。";
+    $("reward-lead").textContent="宝箱から反応試薬を発見した。エナジーも少し補給された。";
+  }else if(kind==="event"){
+    $("reward-title").textContent="未知の反応：予期せぬ発見";
+    $("reward-lead").textContent="未知の反応痕跡から、構造変換に使える試薬を選択する。";
   }
-  showRewards(randomRewards());
+  updateHud();showRewards(randomRewards());
 }
 function showRewards(cards){
   const root=$("reward-options");root.innerHTML="";
@@ -754,14 +833,16 @@ function showRewards(cards){
   });
   showScreen("reward");
 }
-function startBattle(boss=false){
+function startBattle(boss=false,elite=false){
   isBoss=boss;
   $("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=roomsCleared+1;
-  enemy={name:boss?"迷宮の主・ポリラジカル":"不安定ラジカル",maxHp:boss?42+st.carbon*2:16+level*4,hp:boss?42+st.carbon*2:16+level*4,damage:boss?6:3+Math.floor(level/2)};
+  const baseHp=boss?42+st.carbon*2:16+level*4;
+  const maxEnemyHp=Math.round(baseHp*(elite?1.55:1));
+  enemy={name:boss?"迷宮の主・ポリラジカル":elite?"上位ラジカル":"不安定ラジカル",maxHp:maxEnemyHp,hp:maxEnemyHp,damage:boss?6:elite?5+Math.floor(level/2):3+Math.floor(level/2)};
   guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
-  $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":"遭遇：ラジカル";
-  $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":"不対電子を持つ不安定な敵が現れた。";
+  $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":elite?"ELITE ENCOUNTER：上位ラジカル":"遭遇：ラジカル";
+  $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":elite?"通常種より強力な反応種だ。撃破すれば構造変換を獲得できる。":"不対電子を持つ不安定な敵が現れた。";
   $("enemy-name").textContent=enemy.name;
   $("enemy-hp").textContent=enemy.hp;$("enemy-maxhp").textContent=enemy.maxHp;
   $("enemy-hpbar").style.width="100%";
@@ -871,6 +952,7 @@ function battleVictory(){
 /* ---------- Molecular editor ---------- */
 function openEditor(){
   selectedAtom=null;selectedBond=null;selectedRingAtoms=[];editApplied=false;
+  editBeforeMolecule=cloneMolecule(molecule);
   $("reagent-pill").textContent=reward.symbol;
   $("editor-lead").textContent=`獲得した変換：${reward.name}。構造式上で接続位置を選択してください。`;
   $("editor-log").textContent=reward.desc;
@@ -928,10 +1010,55 @@ function canApply(){
   if(reward.type==="carbonyl")return selectedAtom!==null&&isCarbonylAvailable(selectedAtom);
   return selectedAtom!==null&&isCarbonAvailable(selectedAtom);
 }
+function applySelectedRewardMutation(){
+  if(reward.type==="carbon")return extendCarbon(selectedAtom);
+  if(reward.type==="oh")return addHetero(selectedAtom,"O");
+  if(reward.type==="nh2")return addHetero(selectedAtom,"N");
+  if(reward.type==="f")return addHetero(selectedAtom,"F");
+  if(reward.type==="double")return upgradeBond(selectedBond);
+  if(reward.type==="ring")return connectCarbons(...selectedRingAtoms);
+  if(reward.type==="carbonyl")return addCarbonyl(selectedAtom);
+  if(reward.type==="reduce")return hydrogenateBond(selectedBond);
+  if(reward.type==="hydrate")return hydrateAlkene(selectedBond,selectedAtom);
+  if(reward.type==="epoxide")return epoxidizeBond(selectedBond);
+  if(reward.type==="cleave")return cleaveRingBond(selectedBond);
+  return false;
+}
+function previewSelectedEdit(){
+  if(editApplied)return cloneMolecule(molecule);
+  if(!canApply()||!editBeforeMolecule)return null;
+  const live=molecule;
+  molecule=cloneMolecule(editBeforeMolecule);
+  let preview=null;
+  try{if(applySelectedRewardMutation()&&validateGraph(molecule))preview=cloneMolecule(molecule)}
+  finally{molecule=live}
+  return preview;
+}
+function renderComparison(){
+  const before=editBeforeMolecule||molecule,bs=graphStats(before),after=previewSelectedEdit();
+  $("compare-before-formula").textContent=molecularFormula(before);
+  $("compare-before-hp").textContent=bs.hp;$("compare-before-atk").textContent=bs.attack;
+  $("compare-before-rings").textContent=bs.rings;$("compare-before-double").textContent=bs.doubles;
+  if(!after){
+    $("compare-state").textContent="変換位置を選択";
+    $("compare-after-formula").textContent="—";
+    ["hp","atk","rings","double"].forEach(k=>$("compare-after-"+k).textContent="—");
+    $("compare-note").textContent="変換可能な原子または結合を選ぶと、変換後の分子式・能力値を予測します。";
+    return;
+  }
+  const as=graphStats(after);
+  $("compare-state").textContent=editApplied?"変換完了":"予測可能";
+  $("compare-after-formula").textContent=molecularFormula(after);
+  $("compare-after-hp").textContent=as.hp;$("compare-after-atk").textContent=as.attack;
+  $("compare-after-rings").textContent=as.rings;$("compare-after-double").textContent=as.doubles;
+  const signed=n=>n>0?"+"+n:String(n);
+  $("compare-note").textContent="予測差分：最大HP "+signed(as.hp-bs.hp)+" · ATK "+signed(as.attack-bs.attack)+" · 環 "+signed(as.rings-bs.rings)+" · C=C "+signed(as.doubles-bs.doubles)+"。";
+}
 function renderEditor(){
   renderMolecule($("editor-molecule"),molecule,true);
   const stats=graphStats();
   $("edit-formula").textContent=molecularFormula();$("edit-carbon").textContent=stats.carbon;$("edit-unsat").textContent=stats.doubles;$("edit-synergy").textContent=stats.synergy;
+  renderComparison();
   $("selected-label").textContent=selectedAtom!==null?`C #${selectedAtom+1}`:selectedBond!==null?`BOND #${selectedBond+1}`:selectedRingAtoms.length?`C #${selectedRingAtoms.map(x=>x+1).join(" → ")}`:"未選択";
   $("btn-apply").disabled=!canApply()||editApplied;
   if(selectedBond!==null&&["double","reduce","hydrate","epoxide","cleave"].includes(reward.type)){
@@ -944,18 +1071,7 @@ function renderEditor(){
 }
 function applyEdit(){
   if(!canApply())return;
-  let ok=false;
-  if(reward.type==="carbon")ok=extendCarbon(selectedAtom);
-  else if(reward.type==="oh")ok=addHetero(selectedAtom,"O");
-  else if(reward.type==="nh2")ok=addHetero(selectedAtom,"N");
-  else if(reward.type==="f")ok=addHetero(selectedAtom,"F");
-  else if(reward.type==="double")ok=upgradeBond(selectedBond);
-  else if(reward.type==="ring")ok=connectCarbons(...selectedRingAtoms);
-  else if(reward.type==="carbonyl")ok=addCarbonyl(selectedAtom);
-  else if(reward.type==="reduce")ok=hydrogenateBond(selectedBond);
-  else if(reward.type==="hydrate")ok=hydrateAlkene(selectedBond,selectedAtom);
-  else if(reward.type==="epoxide")ok=epoxidizeBond(selectedBond);
-  else if(reward.type==="cleave")ok=cleaveRingBond(selectedBond);
+  const ok=applySelectedRewardMutation();
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
   editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
@@ -965,17 +1081,22 @@ function applyEdit(){
   renderEditor();$("target-status").textContent="構造変換完了";
 }
 function finishEdit(){
-  roomsCleared++;
-  reward=null;
+  if(editApplied)structureChanges=Math.min(STRUCTURE_TARGET,structureChanges+1);
+  roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+  reward=null;editBeforeMolecule=null;activeNode=null;
   updateMap();showScreen("map");
 }
 function skipEdit(){
-  if(!editApplied){roomsCleared++;reward=null;updateMap();showScreen("map")}
+  if(!editApplied){
+    roomsCleared=Math.min(STRUCTURE_TARGET,roomsCleared+1);
+    reward=null;editBeforeMolecule=null;activeNode=null;
+    updateMap();showScreen("map");
+  }
 }
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;structureChanges=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();updateMap();showScreen("map");
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
@@ -988,6 +1109,10 @@ $("btn-finish-edit").addEventListener("click",finishEdit);
 $("btn-skip-edit").addEventListener("click",skipEdit);
 $("btn-restart").addEventListener("click",restart);
 $("btn-restart-win").addEventListener("click",restart);
+$("btn-molecule-info").addEventListener("click",openMoleculeDossier);
+$("btn-close-molecule-info").addEventListener("click",closeMoleculeDossier);
+$("molecule-modal").addEventListener("click",e=>{if(e.target.id==="molecule-modal")closeMoleculeDossier()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("molecule-modal").hidden)closeMoleculeDossier()});
 
 restart();
 </script>
