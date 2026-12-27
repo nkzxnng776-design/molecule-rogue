@@ -812,7 +812,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 </div>
 <div class="build-modal" id="build-objectives-modal" hidden><div class="build-modal-card" role="dialog" aria-modal="true"><div class="build-modal-head"><div><p class="screen-kicker">RUN DIRECTIVES</p><h2>ビルド目標</h2><p class="lead">今回の探索で目指す分子骨格。完成するとラン内強化を獲得します。</p></div><button class="molecule-modal-close" id="btn-close-build-objectives">×</button></div><div class="objective-summary" id="objective-summary"></div><div class="objective-list" id="objective-list"></div><p class="route-note">一度達成した目標の報酬は、以後その骨格を失っても維持されます。</p></div></div>
 <div class="build-modal" id="skill-loadout-modal" hidden><div class="build-modal-card" role="dialog" aria-modal="true"><div class="build-modal-head"><div><p class="screen-kicker">TACTICAL CONFIGURATION</p><h2>スキル編成</h2><p class="lead">分子構造から解放されたスキルから、戦闘で使う2枠を選択します。</p></div><button class="molecule-modal-close" id="btn-close-skill-loadout">×</button></div><div class="loadout-capacity" id="loadout-capacity"></div><div class="loadout-list" id="loadout-list"></div><p class="route-note">構造から解放条件を失うと、そのスキルは一時的に使用できなくなります。</p></div></div>
-<div class="build-modal" id="research-lab-modal" hidden><div class="build-modal-card research-modal-card" role="dialog" aria-modal="true" aria-labelledby="research-lab-title"><div class="build-modal-head"><div><p class="screen-kicker">PERSISTENT RESEARCH ARCHIVE</p><h2 id="research-lab-title">研究室 · MOLECULAR CODEX</h2><p class="lead">探索で発見した骨格、分子、スキル、研究テーマを記録しています。</p></div><button class="molecule-modal-close" id="btn-close-research-lab">×</button></div><div class="research-overview" id="research-overview"></div><div class="research-tabs"><button class="research-tab active" data-research-tab="codex">骨格図鑑</button><button class="research-tab" data-research-tab="runs">探索履歴</button><button class="research-tab" data-research-tab="themes">研究テーマ</button></div><div class="research-content" id="research-content"></div><div class="research-detail" id="research-detail"><p>記録を選択すると、分子構造・発見時のスキル・能力値を表示します。</p></div><p class="route-note">記録はこのブラウザのローカルストレージに保存されます。同じブラウザ・端末で続きから閲覧できます。</p></div></div>
+<div class="build-modal" id="research-lab-modal" hidden><div class="build-modal-card research-modal-card" role="dialog" aria-modal="true" aria-labelledby="research-lab-title"><div class="build-modal-head"><div><p class="screen-kicker">PERSISTENT RESEARCH ARCHIVE</p><h2 id="research-lab-title">研究室 · MOLECULAR CODEX</h2><p class="lead">探索で発見した骨格、分子、スキル、研究テーマを記録しています。</p></div><button class="molecule-modal-close" id="btn-close-research-lab">×</button></div><div class="research-overview" id="research-overview"></div><div class="research-tabs"><button class="research-tab active" data-research-tab="codex">骨格図鑑</button><button class="research-tab" data-research-tab="specimens">分子標本</button><button class="research-tab" data-research-tab="runs">探索履歴</button><button class="research-tab" data-research-tab="themes">研究テーマ</button></div><div class="research-content" id="research-content"></div><div class="research-detail" id="research-detail"><p>記録を選択すると、分子構造・発見時のスキル・能力値を表示します。</p></div><p class="route-note">記録はこのブラウザのローカルストレージに保存されます。同じブラウザ・端末で続きから閲覧できます。</p></div></div>
 <footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
 </div>
 
@@ -1308,8 +1308,8 @@ function openSkillLoadout(){renderSkillLoadout();$("skill-loadout-modal").hidden
 
 // ---------- Persistent research archive / molecular codex ----------
 function loadResearchData(){
- const empty={version:1,totalRuns:0,clears:0,collapses:0,bestSector:0,researchPoints:0,discoveries:[],runs:[],themeCounts:{}};
- try{const raw=localStorage.getItem(RESEARCH_STORAGE_KEY);if(!raw)return empty;const data=JSON.parse(raw);return {...empty,...data,discoveries:Array.isArray(data.discoveries)?data.discoveries:[],runs:Array.isArray(data.runs)?data.runs:[],themeCounts:data.themeCounts||{}}}catch(e){return empty}
+ const empty={version:1,totalRuns:0,clears:0,collapses:0,bestSector:0,researchPoints:0,discoveries:[],specimens:[],runs:[],themeCounts:{}};
+ try{const raw=localStorage.getItem(RESEARCH_STORAGE_KEY);if(!raw)return empty;const data=JSON.parse(raw);return {...empty,...data,discoveries:Array.isArray(data.discoveries)?data.discoveries:[],specimens:Array.isArray(data.specimens)?data.specimens:[],runs:Array.isArray(data.runs)?data.runs:[],themeCounts:data.themeCounts||{}}}catch(e){return empty}
 }
 function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.stringify(researchData))}catch(e){console.warn("Research archive could not be saved",e)}}
 function researchSnapshot(m=molecule){
@@ -1342,10 +1342,12 @@ function recordMolecularDiscoveries(source="edit"){
  const snap=researchSnapshot(),found=motifCatalog().filter(x=>x.found),now=new Date().toISOString();let added=0;
  found.forEach(motif=>{
   if(researchData.discoveries.some(x=>x.id===motif.id))return;
-  const record={id:motif.id,name:motif.name,description:motif.description,symbol:motif.symbol,firstRunId:currentRunId,firstRun:researchData.totalRuns+1,firstSector:sector,source,discoveredAt:now,...snap};
+  const record={id:motif.id,name:motif.name,description:motif.description,symbol:motif.symbol,firstRunId:currentRunId,firstRun:researchData.totalRuns,firstSector:sector,source,discoveredAt:now,...snap};
   researchData.discoveries.unshift(record);researchData.researchPoints+=10;added++;
  });
- if(added)saveResearchData();
+ const specimen={id:"specimen-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),...snap,motifs:found.map(x=>x.id),newDiscoveries:found.filter(x=>!researchData.discoveries.some(d=>d.id===x.id)).map(x=>x.name),source};
+ researchData.specimens.unshift(specimen);researchData.specimens=researchData.specimens.slice(0,150);
+ saveResearchData();
  return added;
 }
 function beginResearchRun(){
@@ -1361,7 +1363,7 @@ function finalizeRun(outcome){
  if(runFinalized)return;runFinalized=true;
  recordMolecularDiscoveries("run-end");
  const snap=researchSnapshot(),done=buildObjectives.filter(o=>o.completed).map(o=>({id:o.id,name:o.name,reward:o.reward}));
- const run={id:currentRunId||"run-"+Date.now(),outcome,formula:snap.formula,molecule:snap.molecule,stats:snap.stats,unlockedSkills:snap.unlockedSkills,equippedSkills:snap.equippedSkills,theme:snap.runTheme,objectives:done,sector,roomsCleared:totalRoomsCleared,structureChanges,recordedAt:new Date().toISOString()};
+ const run={id:currentRunId||"run-"+Date.now(),outcome,formula:snap.formula,molecule:snap.molecule,stats:snap.stats,unlockedSkills:snap.unlockedSkills,equippedSkills:snap.equippedSkills,theme:snap.runTheme,objectives:buildObjectives.map(o=>({id:o.id,name:o.name,reward:o.reward,completed:o.completed})),sector,roomsCleared:totalRoomsCleared,structureChanges,recordedAt:new Date().toISOString()};
  researchData.runs.unshift(run);researchData.runs=researchData.runs.slice(0,100);
  if(outcome==="clear")researchData.clears++;else researchData.collapses++;
  researchData.bestSector=Math.max(researchData.bestSector,sector);
@@ -1377,6 +1379,7 @@ function renderResearchLab(){
  document.querySelectorAll("[data-research-tab]").forEach(b=>b.classList.toggle("active",b.dataset.researchTab===researchTab));
  const root=$("research-content");let entries=[];
  if(researchTab==="codex")entries=motifCatalog().map(m=>({id:m.id,name:m.name,description:m.description,symbol:m.symbol,found:researchData.discoveries.some(x=>x.id===m.id),record:researchData.discoveries.find(x=>x.id===m.id)}));
+ if(researchTab==="specimens")entries=researchData.specimens.map((r,i)=>({id:r.id,name:r.formula+" · 標本 "+(researchData.specimens.length-i),description:(r.runTheme?.name||"研究テーマ")+" / "+new Date(r.recordedAt).toLocaleString("ja-JP")+" / "+(r.motifs||[]).length+" motifs",symbol:"⌬",record:r}));
  if(researchTab==="runs")entries=researchData.runs.map((r,i)=>({id:r.id,name:(r.outcome==="clear"?"踏破":"崩壊")+" · "+r.formula,description:(r.theme?.name||"研究テーマ未設定")+" / 区画 "+r.sector+" / "+new Date(r.recordedAt).toLocaleString("ja-JP"),symbol:r.outcome==="clear"?"✧":"⌁",record:r}));
  if(researchTab==="themes")entries=Object.entries(researchData.themeCounts).map(([id,count])=>{const o=buildObjectiveCatalog().find(x=>x.id===id);return {id,name:o?.theme||o?.name||id,description:"このテーマで探索した回数："+count,symbol:"⌬",record:{id,name:o?.theme||o?.name||id,count}}});
  root.innerHTML=entries.length?entries.map(e=>'<button class="research-entry '+(selectedResearchRecord?.id===e.id?"selected":"")+'" data-research-entry="'+e.id+'"><span class="research-entry-art">'+(e.found===false?"◇":e.symbol||"⌬")+'</span><span><strong>'+(e.found===false?"未発見 · ???":e.name)+'</strong><small>'+(e.found===false?"探索中に発見すると記録されます":e.description)+'</small></span></button>').join(""):'<div class="research-empty">まだ探索記録がありません。未知の反応領域へ進み、分子骨格を発見しましょう。</div>';
