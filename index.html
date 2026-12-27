@@ -1740,7 +1740,9 @@ function updateEnemyDisplay(){
 }
 function damageEnemy(target,raw){
   if(!target||target.hp<=0)return 0;
-  const reduction=(target.armor||0)+(target.shield||0),actual=Math.max(1,Math.round(raw-reduction));
+  const armor=target.armor||0,shield=target.shield||0,afterArmor=Math.max(0,raw-armor);
+  const actual=Math.max(1,Math.round(raw-armor-shield));
+  target.shield=Math.max(0,shield-afterArmor);
   target.hp=Math.max(0,target.hp-actual);if(target.hp<=0)target.shield=0;return actual;
 }
 function allEnemiesDefeated(){return enemies.length>0&&enemies.every(x=>x.hp<=0)}
@@ -1847,6 +1849,10 @@ function enemyTurn(){
     let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
     const dealt=Math.max(1,raw-defense);totalDamage+=dealt;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;
     messages.push(foe.name+"の"+intent.name+" "+dealt+"ダメージ");
+  }
+  if(allEnemiesDefeated()){
+    guarding=false;guardFactor=.5;$("battle-log").textContent=messages.join(" ／ ")+"。敵は毒で全滅した！";
+    updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return;
   }
   guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
   $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
