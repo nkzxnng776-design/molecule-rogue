@@ -921,11 +921,12 @@ function alcoholOxygens(m=molecule){return m.atoms.filter(a=>a.el==="O"&&atomHyd
 function amineNitrogens(m=molecule){return m.atoms.filter(a=>a.el==="N"&&atomHydrogens(a.id,m)===2&&getNeighbors(a.id,m).length===1&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C").map(a=>a.id)}
 function aromaticBrominatedCarbons(m=molecule){return m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&getNeighbors(a.id,m).some(id=>m.atoms.find(x=>x.id===id)?.el==="Br")).map(a=>a.id)}
 function phenolicOxygens(m=molecule){return alcoholOxygens(m).filter(id=>getNeighbors(id,m).some(n=>isAromaticAtom(n,m)))}
+function thiolSulfurAtoms(m=molecule){return m.atoms.filter(a=>a.el==="S"&&getNeighbors(a.id,m).length===1&&m.atoms.find(x=>x.id===getNeighbors(a.id,m)[0])?.el==="C"&&atomHydrogens(a.id,m)===1).map(a=>a.id)}
 function pairReactionTypes(){return ["etherCyclize","thioether","lactonize","transesterify","amide","phenoxyCyclize","arylCouple"]}
 function canStartPair(type,id,m=molecule){
  const a=m.atoms.find(x=>x.id===id);if(!a)return false;
  if(type==="etherCyclize")return alcoholOxygens(m).includes(id);
- if(type==="thioether")return a.el==="C"&&atomHydrogens(id,m)>0;
+ if(type==="thioether")return a.el==="S"&&thiolSulfurAtoms(m).includes(id);
  if(type==="lactonize"||type==="amide")return !!carboxylMotif(id,m);
  if(type==="transesterify")return !!esterMotif(id,m);
  if(type==="phenoxyCyclize")return phenolicOxygens(m).includes(id);
@@ -936,7 +937,7 @@ function canCompletePair(type,a,b,m=molecule){
  if(a===b)return false;
  const aa=m.atoms.find(x=>x.id===a),bb=m.atoms.find(x=>x.id===b);if(!aa||!bb)return false;
  if(type==="etherCyclize")return alcoholOxygens(m).includes(a)&&alcoholOxygens(m).includes(b)&&getNeighbors(a,m)[0]!==getNeighbors(b,m)[0]&&pathDistance(getNeighbors(a,m)[0],getNeighbors(b,m)[0],m)>=3;
- if(type==="thioether")return aa.el==="C"&&bb.el==="C"&&atomHydrogens(a,m)>0&&atomHydrogens(b,m)>0&&pathDistance(a,b,m)>=3&&!m.bonds.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+ if(type==="thioether"){const origin=getNeighbors(a,m)[0];return aa.el==="S"&&thiolSulfurAtoms(m).includes(a)&&bb.el==="C"&&atomHydrogens(b,m)>0&&pathDistance(origin,b,m)>=3&&!getNeighbors(a,m).includes(b)}
  if(type==="lactonize")return !!carboxylMotif(a,m)&&alcoholOxygens(m).includes(b)&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
  if(type==="transesterify")return !!esterMotif(a,m)&&alcoholOxygens(m).includes(b)&&esterMotif(a,m).esterO!==b&&pathDistance(a,getNeighbors(b,m)[0],m)>=3;
  if(type==="amide")return !!carboxylMotif(a,m)&&amineNitrogens(m).includes(b)&&pathDistance(a,b,m)>=4;
@@ -949,7 +950,7 @@ function canCompletePair(type,a,b,m=molecule){
  return false;
 }
 function hasPairReactionOption(type,m=molecule){
- const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"?m.atoms.filter(a=>a.el==="C"&&atomHydrogens(a.id,m)>0).map(a=>a.id):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
+ const starts=type==="etherCyclize"?alcoholOxygens(m):type==="thioether"?thiolSulfurAtoms(m):type==="lactonize"||type==="amide"?m.atoms.filter(a=>a.el==="C"&&carboxylMotif(a.id,m)).map(a=>a.id):type==="transesterify"?m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m)).map(a=>a.id):type==="phenoxyCyclize"?phenolicOxygens(m):type==="arylCouple"?m.atoms.filter(a=>a.el==="C"&&isAromaticAtom(a.id,m)&&atomHydrogens(a.id,m)>0).map(a=>a.id):[];
  return starts.some(a=>m.atoms.some(b=>b.id!==a&&canCompletePair(type,a,b.id,m)));
 }
 function editorAtomSelectable(id,m=molecule){
@@ -1018,7 +1019,7 @@ function addThiol(id){return attachAtom(id,"S")}
 function addBromine(id){return attachAtom(id,"Br")}
 function removeAtomFromGraph(m,id){m.bonds=m.bonds.filter(b=>b.a!==id&&b.b!==id);m.atoms=m.atoms.filter(a=>a.id!==id)}
 function etherCyclization(o1,o2){if(!canCompletePair("etherCyclize",o1,o2))return false;const c2=getNeighbors(o2)[0],next=cloneMolecule(molecule);removeAtomFromGraph(next,o2);next.bonds.push({a:c2,b:o1,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
-function thioetherBridge(c1,c2){if(!canCompletePair("thioether",c1,c2))return false;const a=atomById(c1),b=atomById(c2),next=cloneMolecule(molecule),id=next.nextId++;next.atoms.push({id,el:"S",x:(a.x+b.x)/2+16,y:(a.y+b.y)/2+20});next.bonds.push({a:c1,b:id,order:1},{a:id,b:c2,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
+function thioetherBridge(thiolS,c2){if(!canCompletePair("thioether",thiolS,c2))return false;const next=cloneMolecule(molecule);next.bonds.push({a:thiolS,b:c2,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularEsterification(acidC,alcoholO){if(!canCompletePair("lactonize",acidC,alcoholO))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularTransesterification(esterC,alcoholO){if(!canCompletePair("transesterify",esterC,alcoholO))return false;const ester=esterMotif(esterC),next=cloneMolecule(molecule);next.bonds=next.bonds.filter(b=>!((b.a===esterC&&b.b===ester.esterO)||(b.b===esterC&&b.a===ester.esterO)));next.bonds.push({a:esterC,b:alcoholO,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
 function intramolecularAmidation(acidC,nitrogen){if(!canCompletePair("amide",acidC,nitrogen))return false;const acid=carboxylMotif(acidC),next=cloneMolecule(molecule);removeAtomFromGraph(next,acid.acidOH);next.bonds.push({a:acidC,b:nitrogen,order:1});if(!validateGraph(next))return false;molecule=next;layoutMolecule(molecule);return true}
@@ -1282,7 +1283,7 @@ const rewardPool=[
  {type:"carboxyl",name:"カルボキシル化",symbol:"–COOH",desc:"炭素骨格にカルボキシ基を導入する。",tag:"FUNCTIONAL GROUP"},
  {type:"sh",name:"チオール化",symbol:"–SH",desc:"硫黄原子を導入し、チオール基を形成する。",tag:"SULFUR CHEMISTRY"},
  {type:"etherCyclize",name:"分子内エーテル化",symbol:"C–O–C",desc:"2つのアルコールから水を脱離し、環状エーテルを形成する。",tag:"RARE · DEHYDRATION",rarity:"rare"},
- {type:"thioether",name:"チオエーテル環化",symbol:"C–S–C",desc:"硫黄を2点架橋し、環状スルフィドを形成する。",tag:"RARE · SULFUR",rarity:"rare"},
+ {type:"thioether",name:"チオエーテル環化",symbol:"C–S–C",desc:"先に導入した–SHを分子内のC–Hと結合し、環状スルフィドを形成する。",tag:"RARE · SH REQUIRED",rarity:"rare"},
  {type:"lactonize",name:"分子内エステル化（ラクトン化）",symbol:"–COO–",desc:"カルボン酸と分子内OHを縮合し、水を脱離して環状エステルを形成する。",tag:"RARE · ESTERIFICATION",rarity:"rare"},
  {type:"transesterify",name:"分子内エステル交換",symbol:"↻ COO",desc:"既存エステルのアルコキシ基を分子内OHと交換し、環化する。",tag:"VERY RARE · TRANSESTERIFICATION",rarity:"veryRare"},
  {type:"amide",name:"分子内アミド化（DCC縮合）",symbol:"–CONH–",desc:"カルボン酸を活性化し、アミンと縮合して環状アミドを形成する。",tag:"VERY RARE · AMIDE COUPLING",rarity:"veryRare"},
@@ -1626,7 +1627,7 @@ function openEditor(){
     phenol:"芳香環上の水素を持つ炭素を選び、フェノール性OHを導入する。",
     arylBr:"芳香環上の水素を持つ炭素を選び、Ar–Brを導入する。",
     etherCyclize:"2つのアルコールOHを順に選択し、分子内脱水で環状エーテルを形成する。",
-    thioether:"硫黄で架橋する2つの炭素を選択する。",
+    thioether:"先にチオール化で導入した–SHのS原子、次に環化先のC–Hを選択する。",
     lactonize:"カルボン酸のカルボニル炭素、次に分子内OHを選択する。",
     transesterify:"既存エステルのカルボニル炭素、次に交換する分子内OHを選択する。",
     amide:"カルボン酸のカルボニル炭素、次にアミノ基のNを選択する。",
