@@ -186,13 +186,81 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 .skill-btn:disabled{opacity:.35;cursor:not-allowed}
 .skill-empty{grid-column:1/-1;padding:10px 12px;border:1px dashed #526171;border-radius:10px;color:#aeb9c0;font-size:11px}
 @media(max-width:680px){.battle-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.skill-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.battle-resource-bar{gap:7px}.resource-box{padding:9px}.skill-btn{padding:10px 8px}}
+/* ===== BUILD 04: branching expedition, molecule dossier, and edit preview ===== */
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.molecule-info-trigger{padding:7px 11px;border:1px solid #8f7951;border-radius:8px;background:linear-gradient(145deg,#453a29,#202b30);color:#f0d99e;font-size:10px;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.molecule-info-trigger:hover{border-color:#efd28c;box-shadow:0 0 16px #e2bd7924}
+.expedition-map{height:540px;position:relative;overflow:hidden;border:1px solid #53666b;border-radius:14px;background:radial-gradient(ellipse at 50% 48%,#263d42 0,#172730 52%,#111b25 100%);box-shadow:inset 0 0 48px #72d7b50d}
+.expedition-map:before{content:"";position:absolute;inset:12px;border:1px solid #bdac7b19;border-radius:9px;pointer-events:none}
+#map-paths{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.route-edge{stroke:#75877f;stroke-width:3;fill:none;opacity:.23;stroke-linecap:round}
+.route-edge.traveled{stroke:#e1c17e;stroke-width:4;opacity:.9;filter:drop-shadow(0 0 5px #e1c17e88)}
+.expedition-layers{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:repeat(6,78px);gap:14px;padding:0}
+.map-layer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;justify-items:center;min-width:0}
+.map-node{width:min(92%,176px);height:68px;display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid #6c7e7a;border-radius:10px;background:linear-gradient(145deg,#2b4145,#182832);color:#efe6d2;text-align:left;cursor:pointer;box-shadow:0 7px 16px #0004;transition:transform .15s,border-color .15s,opacity .15s;position:relative}
+.map-node:hover:not(:disabled),.map-node:focus-visible:not(:disabled){transform:translateY(-2px);border-color:#e5c77d;outline:none;box-shadow:0 0 18px #e2bd7930}
+.map-node:disabled{cursor:default;opacity:.35;filter:saturate(.45)}
+.map-node.visited{border-color:#9e8759;background:linear-gradient(145deg,#443b2c,#202a2c);opacity:.86}
+.map-node.current{border-color:#a7dfc6;box-shadow:0 0 18px #70dbb633}
+.map-node .node-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border:1px solid #71988b;border-radius:9px;background:#24423d;color:#b2efd3;font-size:17px}
+.map-node .node-copy{min-width:0;display:block}
+.map-node .node-copy strong{display:block;font-family:Georgia,"Yu Mincho",serif;font-size:11px;line-height:1.25;color:#f2e5ca}
+.map-node .node-copy small{display:block;font-size:8px;line-height:1.3;color:#b5c0ba;margin-top:3px}
+.map-node[data-kind="elite"] .node-icon{background:#4b2834;border-color:#a65c68;color:#ffc0b6}
+.map-node[data-kind="lab"] .node-icon{background:#342c50;border-color:#8c78b2;color:#dac6ff}
+.map-node[data-kind="treasure"] .node-icon{background:#4b3b22;border-color:#b1935a;color:#ffe0a0}
+.map-node[data-kind="event"] .node-icon{background:#24404b;border-color:#6a9fb0;color:#b9eaff}
+.map-node[data-kind="boss"]{width:min(70%,220px);justify-content:center;border-color:#bd6974;background:linear-gradient(145deg,#67313f,#2a1b29);box-shadow:0 0 24px #ff75852b}
+.map-node[data-kind="boss"] .node-icon{background:#542737;border-color:#d27b84;color:#ffc0bb}
+.map-node .node-check{margin-left:auto;color:#f1d28d;font-size:13px}
+.map-layer.boss-layer{grid-template-columns:1fr 1fr 1fr}
+.map-layer.boss-layer .boss-slot{grid-column:2}
+.map-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;color:#bac8c1;font-size:10px}
+.map-caption strong{color:#e6cf9c;font-size:11px}
+.comparison-panel{margin:0 14px 14px;padding:12px;border:1px solid #647d70;border-radius:12px;background:linear-gradient(145deg,#192d30,#111d26);box-shadow:inset 0 1px #ffffff0a}
+.comparison-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.comparison-head strong{font-family:Georgia,"Yu Mincho",serif;color:#ead7ad;font-size:13px}
+.comparison-head span{font-size:10px;color:#a9d7c2}
+.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.comparison-side{min-width:0;padding:9px;border:1px solid #465c5c;border-radius:9px;background:#101c25}
+.comparison-side.after{border-color:#6b9279;background:#152723}
+.comparison-side small{display:block;color:#9eaaa7;font-size:8px;letter-spacing:.15em;margin-bottom:4px}
+.comparison-side strong{display:block;color:#f3e6ca;font:700 17px Georgia,serif;margin-bottom:8px;overflow-wrap:anywhere}
+.comparison-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.comparison-stats span{font-size:9px;color:#abb9b4}
+.comparison-stats b{color:#e7d6b2;font-size:11px;margin-left:3px}
+.comparison-note{margin:8px 1px 0;color:#aebbb4;font-size:10px;line-height:1.45}
+.molecule-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:#050a10d9;backdrop-filter:blur(7px)}
+.molecule-modal[hidden]{display:none}
+.molecule-modal-card{width:min(760px,100%);max-height:min(90vh,820px);overflow:auto;padding:17px;border:1px solid #887b5d;border-radius:17px;background:linear-gradient(145deg,#28373b,#111d26);box-shadow:0 25px 90px #000b}
+.molecule-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.molecule-modal-head h2{font-size:22px;margin:0}
+.molecule-modal-close{width:34px;height:34px;border:1px solid #65736f;border-radius:9px;background:#1b2a31;color:#f2e5ce;font-size:19px;cursor:pointer}
+.molecule-dossier-stage{height:230px;margin-bottom:12px;padding:8px;border:1px solid #58766c;border-radius:11px;background:radial-gradient(ellipse at center,#253f3c,#0d1821 78%)}
+.molecule-dossier-stage svg{width:100%;height:100%}
+.dossier-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dossier-stat{padding:9px;border:1px solid #526760;border-radius:9px;background:#15252b}
+.dossier-stat small{display:block;color:#a8b4ad;font-size:8px;letter-spacing:.13em;margin-bottom:4px}
+.dossier-stat strong{display:block;color:#f1dfb6;font:700 16px Georgia,serif;overflow-wrap:anywhere}
+.dossier-trait{margin-top:10px;padding:10px 12px;border:1px solid #657b69;border-radius:9px;background:#172b27;color:#c7e3d3;font-size:11px;line-height:1.5}
+@media(max-width:680px){
+ .header-right{gap:4px}.molecule-info-trigger{padding:6px 8px;font-size:9px}
+ .expedition-map{height:510px}.expedition-layers{grid-template-rows:repeat(6,73px);gap:12px}
+ .map-node{width:96%;height:62px;gap:5px;padding:6px 5px;border-radius:8px}
+ .map-node .node-icon{width:25px;height:25px;flex-basis:25px;font-size:14px}
+ .map-node .node-copy strong{font-size:9px}.map-node .node-copy small{font-size:7px}
+ .comparison-panel{margin-left:9px;margin-right:9px;padding:9px}
+ .comparison-grid{gap:6px}.comparison-side{padding:7px}.comparison-stats{gap:4px}
+ .comparison-side strong{font-size:15px}.comparison-stats span{font-size:8px}
+ .molecule-dossier-stage{height:210px}.dossier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
   <div class="brand"><div class="brand-mark">⌬</div><div><p class="eyebrow">THE REACTION DEPTHS</p><h1>MOLECULE ROGUE</h1><span class="brand-subtitle">A CHEMICAL DUNGEON CHRONICLE</span></div></div>
-  <div class="header-right"><span class="floor" id="floor-label">SECTOR 01</span><strong id="phase-label">DUNGEON ROUTE</strong></div>
+  <div class="header-right"><span class="floor" id="floor-label">SECTOR 01</span><strong id="phase-label">DUNGEON ROUTE</strong><button class="molecule-info-trigger" id="btn-molecule-info" type="button">⌬ 分子情報</button></div>
 </header>
 <div class="hud" id="hud">
   <div class="hud-item"><span class="hud-label">MOLECULAR FORMULA</span><span class="hud-value" id="hud-formula">C₄H₁₀</span></div>
@@ -232,8 +300,12 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="map-icon">⌬</div>
   </div>
   <div class="section-head"><div><p class="screen-kicker">CHOOSE YOUR PATH</p><h2>霧の向こうへ進む</h2><p class="lead">崩壊した研究都市の地下には、未知の反応領域が広がっている。道を選び、分子を育てながら最深部を目指せ。</p></div><span class="pill mint" id="room-progress">ROOM 0 / 3</span></div>
-  <div class="route" id="room-options"></div>
-  <div class="route-note"><span>✦</span> 通常区域を3つ突破すると、最深部の反応炉が開く。<span class="route-note-right">危険度 <b id="danger-level">Ⅰ</b></span></div>
+  <div class="map-caption"><strong>ROUTE MEMORY · 分岐ルート</strong><span id="map-progress">STRUCTURE 0 / 5 · STEP 0 / 5</span></div>
+  <div class="expedition-map" id="expedition-map">
+    <svg id="map-paths" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="expedition-layers" id="expedition-layers"></div>
+  </div>
+  <div class="route-note"><span>✦</span> 各階層で接続されたノードを1つ選択。研究室も道中で遭遇する施設だ。<span class="route-note-right">危険度 <b id="danger-level">Ⅰ</b></span></div>
 </section>
 
 <section class="screen" id="screen-battle">
@@ -298,6 +370,14 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <div class="info-cell"><small>UNSAT.</small><strong id="edit-unsat">0</strong></div>
       <div class="info-cell"><small>SYNERGY</small><strong id="edit-synergy">—</strong></div>
     </div>
+    <div class="comparison-panel">
+      <div class="comparison-head"><strong>STRUCTURE COMPARISON · 変換前後</strong><span id="compare-state">変換位置を選択</span></div>
+      <div class="comparison-grid">
+        <div class="comparison-side"><small>BEFORE · 変換前</small><strong id="compare-before-formula">C₄H₁₀</strong><div class="comparison-stats"><span>HP<b id="compare-before-hp">38</b></span><span>ATK<b id="compare-before-atk">5</b></span><span>環<b id="compare-before-rings">0</b></span><span>C=C<b id="compare-before-double">0</b></span></div></div>
+        <div class="comparison-side after"><small>AFTER · 変換後予測</small><strong id="compare-after-formula">—</strong><div class="comparison-stats"><span>HP<b id="compare-after-hp">—</b></span><span>ATK<b id="compare-after-atk">—</b></span><span>環<b id="compare-after-rings">—</b></span><span>C=C<b id="compare-after-double">—</b></span></div></div>
+      </div>
+      <p class="comparison-note" id="compare-note">分子上で変換位置を選ぶと、化学的な価数検証を行った予測値が表示されます。</p>
+    </div>
     <div class="editor-bottom">
       <div class="target-box"><strong id="target-instruction">炭素原子を選択</strong><span id="target-status">接続候補を表示中</span></div>
       <p class="editor-help" id="editor-help">緑色の輪が付いた炭素は、この変換を受け入れられます。化学的に接続できる位置だけを選択できます。</p>
@@ -316,6 +396,23 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">分子を成長させ、最後の敵を撃破した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
 </section>
 </main>
+<div class="molecule-modal" id="molecule-modal" hidden>
+  <div class="molecule-modal-card" role="dialog" aria-modal="true" aria-labelledby="molecule-modal-title">
+    <div class="molecule-modal-head"><div><p class="screen-kicker">MOLECULAR DOSSIER</p><h2 id="molecule-modal-title">分子情報</h2><p class="lead" id="dossier-formula">C₄H₁₀</p></div><button class="molecule-modal-close" id="btn-close-molecule-info" aria-label="閉じる">×</button></div>
+    <div class="molecule-dossier-stage" id="dossier-structure"></div>
+    <div class="dossier-stats">
+      <div class="dossier-stat"><small>VITALITY</small><strong id="dossier-hp">38 / 38</strong></div>
+      <div class="dossier-stat"><small>ATTACK</small><strong id="dossier-atk">5</strong></div>
+      <div class="dossier-stat"><small>CARBON</small><strong id="dossier-carbon">4</strong></div>
+      <div class="dossier-stat"><small>ATOMS</small><strong id="dossier-atoms">4</strong></div>
+      <div class="dossier-stat"><small>UNSATURATION</small><strong id="dossier-unsat">0</strong></div>
+      <div class="dossier-stat"><small>RINGS</small><strong id="dossier-rings">0</strong></div>
+      <div class="dossier-stat"><small>BRANCHES</small><strong id="dossier-branches">0</strong></div>
+      <div class="dossier-stat"><small>ENERGY</small><strong id="dossier-energy">3 / 6</strong></div>
+    </div>
+    <div class="dossier-trait" id="dossier-trait">SYNERGY —</div>
+  </div>
+</div>
 <footer>MOLECULE ROGUE · BUILD YOUR OWN MOLECULE</footer>
 </div>
 
