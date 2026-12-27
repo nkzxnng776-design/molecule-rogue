@@ -613,6 +613,19 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 .loadout-skill{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;padding:12px;border:1px solid #526575;border-radius:11px;background:#192a36;color:#eaf2ee;cursor:pointer}.loadout-skill.equipped{border-color:#68b88f;background:#19352f}
 .loadout-check{width:25px;height:25px;display:grid;place-items:center;border:1px solid #7a9489;border-radius:50%;font-weight:900;color:#a5f0c6}.loadout-skill strong,.loadout-skill small{display:block}.loadout-skill strong{font-size:13px}.loadout-skill small{margin-top:4px;color:#aabdc0;font-size:10px;line-height:1.4}.loadout-skill em{font-style:normal;font-size:9px;font-weight:900;letter-spacing:.08em;color:#9faaa9}.loadout-skill.equipped em{color:#91e7b9}
 @media(max-width:680px){.header-tools{gap:4px}.header-tools .molecule-info-trigger{font-size:8px;padding:6px 7px}.build-modal{padding:9px}.build-modal-card{padding:15px;max-height:90vh}.build-modal-head h2{font-size:20px}.loadout-skill{grid-template-columns:25px 1fr;gap:8px}.loadout-skill em{grid-column:2}}
+/* BUILD 12: enemy formation and tactical targeting */
+.enemy-formation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:1px 0 2px;position:relative;z-index:2}
+.enemy-unit{min-width:0;padding:6px;border:1px solid #75515d;border-radius:8px;background:linear-gradient(145deg,#342431,#1a202b);color:#e9d5d0;text-align:left;cursor:pointer}
+.enemy-unit.selected{border-color:#f0c779;background:linear-gradient(145deg,#51402e,#272632);box-shadow:0 0 13px #f0c77930}
+.enemy-unit:disabled{opacity:.38;filter:grayscale(.7);cursor:default}
+.enemy-unit-top{display:flex;align-items:center;justify-content:space-between;gap:3px}
+.enemy-unit-top b{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemy-unit-top i{font-style:normal;font-size:6px;letter-spacing:.06em;color:#e5bca7}
+.enemy-unit-hp{display:block;height:4px;margin:5px 0 3px;border-radius:5px;background:#160f19;overflow:hidden}
+.enemy-unit-hp i{display:block;height:100%;background:linear-gradient(90deg,#dc5875,#ffb17e)}
+.enemy-unit-bottom{display:block;font-size:7px;color:#b9b2b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enemy-unit.defeated .enemy-unit-hp i{width:0!important}
+@media(max-width:680px){.enemy-formation{gap:4px}.enemy-unit{padding:5px 4px}.enemy-unit-top b{font-size:8px}.enemy-unit-top i{font-size:5px}.enemy-unit-bottom{font-size:6px}}
 </style>
 </head>
 <body>
@@ -1735,7 +1748,7 @@ function focusLivingEnemy(){if(enemy&&enemy.hp>0)return;const next=enemies.find(
 function availableMolecularSkills(){
   const st=graphStats(),skills=[];
   if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+coreAttackBonus+st.doubles*2});
-  if(st.aromatic>0)skills.push({id:"aromatic",name:"芳香族共鳴波",cost:3,desc:"芳香環の非局在化電子を利用した高威力攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.aromatic*8+Math.floor(st.conjugation/6)});
+  if(st.aromatic>0)skills.push({id:"aromatic",name:"芳香族共鳴波",cost:3,desc:"敵全体を非局在化π電子で薙ぎ払う範囲攻撃",effect:"area",target:"all",power:8+st.attack+coreAttackBonus+st.aromatic*5+Math.floor(st.conjugation/10)});
   if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+coreAttackBonus+st.triples*3});
   if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack+coreAttackBonus});
   if(hasAldehyde())skills.push({id:"aldehyde",name:"アルデヒド毒化",cost:2,desc:"CHO由来の毒を付与し、敵に継続ダメージ",effect:"poison",power:4,turns:2});
@@ -1784,11 +1797,10 @@ function updateBattleResources(){
   const apFill=$("battle-ap-fill"),enFill=$("battle-energy-fill");
   if(apFill)apFill.style.width=(actionPoints/MAX_ACTION_POINTS*100)+"%";
   if(enFill)enFill.style.width=(energy/MAX_ENERGY*100)+"%";
-  $("btn-attack").disabled=actionPoints<1||!enemy||enemy.hp<=0;
-  $("btn-guard").disabled=actionPoints<1||!enemy||enemy.hp<=0;
-  $("btn-charge").disabled=actionPoints<1||energy>=MAX_ENERGY||!enemy||enemy.hp<=0;
-  $("btn-end-turn").disabled=!enemy||enemy.hp<=0;
-  document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=actionPoints<1||energy<Number(b.dataset.cost||0)||!enemy||enemy.hp<=0});
+  const hasTargets=enemies.some(x=>x.hp>0);
+  $("btn-attack").disabled=actionPoints<1||!hasTargets;$("btn-guard").disabled=actionPoints<1||!hasTargets;
+  $("btn-charge").disabled=actionPoints<1||energy>=MAX_ENERGY||!hasTargets;$("btn-end-turn").disabled=!hasTargets;
+  document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=actionPoints<1||energy<Number(b.dataset.cost||0)||!hasTargets});
   $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
   const atkPreview=$("attack-preview");if(atkPreview){const atk=graphStats().attack+coreAttackBonus;atkPreview.textContent="DMG "+(atk+2)+"–"+(atk+4);}
   $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
@@ -1801,7 +1813,7 @@ function renderBattleActions(){
   if(!skills.length){root.innerHTML='<div class="skill-empty">装備スキルがありません。右上の SKILL LOADOUT から選択してください。</div>';return}
   skills.forEach(skill=>{
     const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;b.dataset.cost=skill.cost;
-    b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+(skill.effect==="damage"?"DMG "+skill.power+" · ":"")+skill.desc+'</small>';
+    b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+(skill.effect==="area"?"ALL DMG "+skill.power+" · ":skill.effect==="damage"?"DMG "+skill.power+" · ":"")+skill.desc+'</small>';
     b.addEventListener("click",()=>useMolecularSkill(skill.id));root.append(b);
   });
 }
