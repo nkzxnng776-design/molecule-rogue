@@ -1960,24 +1960,24 @@ function playerAction(kind){
  consumeActionCard(kind);updateBattleResources();
 }
 function useMolecularSkill(skillId){
-  if(!enemies.some(x=>x.hp>0)||playerHP<=0||actionPoints<1)return;
+  if(enemyActing||!enemies.some(x=>x.hp>0)||playerHP<=0||actionPoints<1)return;
   focusLivingEnemy();
   const skill=availableMolecularSkills().find(s=>s.id===skillId);
   if(!skill||energy<skill.cost)return;
   energy-=skill.cost;
   if(skill.effect==="area"){
-    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack;let total=0;const hits=[];
+    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack+nextSkillBonus;nextSkillBonus=0;let total=0;const hits=[];
     enemies.filter(x=>x.hp>0).forEach(foe=>{const dealt=damageEnemy(foe,raw);total+=dealt;hits.push(foe.name+" "+dealt);showCombatFloat("enemy",dealt,dealt>=20?"critical":"damage")});
     finishPlayerAction(skill.name+"！ 敵全体に攻撃。"+hits.join(" ／ ")+"。合計 "+total+" ダメージ。",null);
   }else if(skill.effect==="chain"){
-    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack,targets=[enemy,...enemies.filter(x=>x.hp>0&&x.id!==enemy.id).slice(0,1)];let total=0;
+    const raw=skill.power+objectiveAttackBonus+buildTraitState().attack+nextSkillBonus,targets=[enemy,...enemies.filter(x=>x.hp>0&&x.id!==enemy.id).slice(0,1)];nextSkillBonus=0;let total=0;
     targets.forEach((foe,i)=>{const dealt=damageEnemy(foe,Math.round(raw*(i===0?1:.65)));total+=dealt;showCombatFloat("enemy",dealt,"damage")});
     finishPlayerAction(skill.name+"！ "+targets.length+"体へ連鎖。合計 "+total+" ダメージ。",null);
   }else if(skill.effect==="damage"){
     const power=skill.power+objectiveAttackBonus+buildTraitState().attack+nextSkillBonus,dealt=damageEnemy(enemy,power);nextSkillBonus=0;
     finishPlayerAction(skill.name+"！ "+enemy.name+"に"+dealt+" ダメージ。",dealt);
   }else if(skill.effect==="poison"){
-    enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power;
+    enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power+nextSkillBonus;nextSkillBonus=0;
     finishPlayerAction(skill.name+"！ "+skill.turns+"ターン、毎回"+skill.power+"ダメージの毒を付与。");
   }else if(skill.effect==="heal"){
     const healed=Math.min(maxHP-playerHP,skill.power+buildTraitState().heal);playerHP+=healed;
