@@ -569,6 +569,9 @@ function closeRing(a,b){
 }
 function hasCCDouble(m=molecule){return m.bonds.some(b=>b.order===2&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C")}
 function hasCarbonyl(m=molecule){return m.bonds.some(b=>b.order===2&&((m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="O")||(m.atoms.find(a=>a.id===b.b)?.el==="C"&&m.atoms.find(a=>a.id===b.a)?.el==="O")))}
+function hasAldehyde(m=molecule){
+  return m.atoms.some(a=>a.el==="C"&&atomHydrogens(a.id,m)===1&&m.bonds.some(b=>b.order===2&&((b.a===a.id&&m.atoms.find(x=>x.id===b.b)?.el==="O")||(b.b===a.id&&m.atoms.find(x=>x.id===b.a)?.el==="O"))));
+}
 function isCarbonylAvailable(id,m=molecule){const a=m.atoms.find(x=>x.id===id);return !!a&&a.el==="C"&&atomHydrogens(id,m)>=2}
 function isCCDoubleBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==2)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
 function isCCTriBond(index,m=molecule){const b=m.bonds[index];if(!b||b.order!==3)return false;return m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"}
@@ -992,6 +995,7 @@ function availableMolecularSkills(){
   if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+st.doubles*2});
   if(hasCCTriple())skills.push({id:"alkyne",name:"三重結合貫通撃",cost:3,desc:"C≡C由来の高威力貫通攻撃",effect:"damage",power:13+st.attack+st.triples*3});
   if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack});
+  if(hasAldehyde())skills.push({id:"aldehyde",name:"アルデヒド毒化",cost:2,desc:"CHO由来の毒を付与し、敵に継続ダメージ",effect:"poison",power:4,turns:2});
   if(hasCarboxyl())skills.push({id:"acid",name:"カルボキシル・バースト",cost:3,desc:"カルボキシ基由来の酸性攻撃",effect:"damage",power:10+st.attack});
   if(st.sulfur>0)skills.push({id:"thiol",name:"チオール・ラジカル捕捉",cost:2,desc:"硫黄中心で反撃を強く抑える",effect:"guard",power:0});
   if(st.oxygen+st.nitrogen+st.fluorine>0)skills.push({id:"hetero",name:"ヘテロ原子シールド",cost:2,desc:"酸素・窒素・フッ素を利用してHPを回復",effect:"heal",power:7+st.oxygen+st.nitrogen+st.fluorine});
@@ -1061,13 +1065,24 @@ function finishPlayerAction(message){
 }
 function enemyTurn(){
   if(!enemy||enemy.hp<=0)return;
+  let poisonMessage="";
+  if(enemy.poisonTurns>0){
+    enemy.hp=Math.max(0,enemy.hp-enemy.poisonDamage);
+    enemy.poisonTurns--;
+    $("enemy-hp").textContent=enemy.hp;$("enemy-hpbar").style.width=(enemy.hp/enemy.maxHp*100)+"%";
+    poisonMessage="毒の継続ダメージ "+enemy.poisonDamage+"！ ";
+    if(enemy.hp<=0){
+      $("battle-log").textContent=poisonMessage+"敵は毒で倒れた！";
+      updateBattleResources();setTimeout(()=>battleVictory(),450);return;
+    }
+  }
   const intent=enemy.intent||enemyIntentPattern()[0];
   let damage=0;
   for(let hit=0;hit<intent.hits;hit++)damage+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
   guarding=false;guardFactor=0.5;
   playerHP=Math.max(0,playerHP-damage);
   const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;
-  $("battle-log").textContent+=" "+intent.name+"！ "+damage+" ダメージ"+(drained?"、ENを"+drained+"失った":"")+"。";
+  $("battle-log").textContent=poisonMessage+intent.name+"！ "+damage+" ダメージ"+(drained?"、ENを"+drained+"失った":"")+"。";
   updateHud();
   if(playerHP<=0){renderMolecule($("dead-structure"),molecule,false);showScreen("dead");return}
   battleTurn++;actionPoints=MAX_ACTION_POINTS;enemy.intentIndex++;
@@ -1094,6 +1109,9 @@ function useMolecularSkill(skillId){
   if(skill.effect==="damage"){
     enemy.hp=Math.max(0,enemy.hp-skill.power);
     finishPlayerAction(skill.name+"！ "+skill.power+" ダメージ。");
+  }else if(skill.effect==="poison"){
+    enemy.poisonTurns=skill.turns;enemy.poisonDamage=skill.power;
+    finishPlayerAction(skill.name+"！ "+skill.turns+"ターン、毎回"+skill.power+"ダメージの毒を付与。");
   }else if(skill.effect==="heal"){
     const healed=Math.min(maxHP-playerHP,skill.power);playerHP+=healed;
     finishPlayerAction(skill.name+"！ HPを"+healed+"回復した。");
