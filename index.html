@@ -74,6 +74,9 @@ h3{font-size:15px;margin:0}
 .stats-line{display:flex;gap:8px;flex-wrap:wrap}
 .stat-chip{padding:6px 8px;border-radius:8px;background:#1b2c3d;color:#c5d9e9;font-size:10px}
 .battle-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+.action-hand-label{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;color:var(--mint);font-size:10px;letter-spacing:.14em;font-weight:800}.deck-edit-mini{border:1px solid #42677b;background:#142638;color:var(--cyan);border-radius:7px;padding:4px 8px;font-size:9px;cursor:pointer}
+.action-deck-modal-card{max-width:720px}.action-deck-status{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#102330;border:1px solid #315469;border-radius:10px;margin:12px 0;color:var(--mint);font-size:12px}.action-deck-status span{color:var(--muted);font-size:11px}.action-deck-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:48vh;overflow:auto}.deck-option{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#111f2c;border:1px solid #2d4559;border-radius:10px;min-width:0}.deck-option-main{display:flex;align-items:center;gap:9px;min-width:0}.deck-option-symbol{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#1c3547;color:var(--cyan);font-size:18px}.deck-option-main strong,.deck-option-main small,.deck-option-main em{display:block}.deck-option-main strong{font-size:12px}.deck-option-main small{font-size:10px;color:var(--muted);margin-top:3px}.deck-option-main em{font-size:9px;color:var(--gold);font-style:normal;margin-top:4px}.deck-option-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}.deck-option-controls button{width:26px;height:26px;border:1px solid #45627a;border-radius:7px;background:#1a3041;color:var(--text);font-size:16px;cursor:pointer}.deck-option-controls button:disabled{opacity:.25;cursor:not-allowed}.deck-option-controls b{min-width:12px;text-align:center;font-size:12px}.action-deck-preview{margin-top:12px;padding:10px 12px;border:1px solid #2d4559;border-radius:10px;background:#0c1721}.action-deck-preview small{font-size:9px;color:var(--mint);letter-spacing:.15em}.action-deck-preview p{font-size:11px;color:#c8d8e6;line-height:1.6;margin:5px 0 0}.action-deck-footer{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.action-deck-footer .main-btn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:640px){.action-deck-options{grid-template-columns:1fr;max-height:44vh}.action-deck-footer{flex-direction:column}.action-deck-footer button{width:100%}.action-deck-status{align-items:flex-start;flex-direction:column;gap:4px}}
 .action-btn{border:1px solid #3c5c72;border-radius:12px;padding:12px 9px;background:#1b3042;color:var(--text);cursor:pointer;text-align:center}
 .action-btn strong{display:block;font-size:13px}
 .action-btn small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
@@ -771,7 +774,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
       </div>
       <div class="battle-actions">
-        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5</div>
+        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5 <button type="button" class="deck-edit-mini" id="btn-action-deck-edit">DECK</button></div>
         <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · <span id="attack-preview">DMG 8–10</span></small></button>
         <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
         <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
@@ -849,6 +852,16 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="panel result-panel"><div class="result-emblem">✧</div><p class="screen-kicker">DUNGEON CLEARED</p><h2>反応迷宮を制覇した！</h2><p class="lead">3つの区画を踏破し、最後の反応炉を制圧した。これが今回の探索で生まれた分子だ。</p><div class="result-structure" id="win-structure"></div><h3 id="win-formula"></h3><button class="main-btn full" id="btn-restart-win">もう一度、新しい分子で冒険する</button></div>
 </section>
 </main>
+<div class="molecule-modal" id="action-deck-modal" hidden>
+  <div class="molecule-modal-card action-deck-modal-card" role="dialog" aria-modal="true" aria-labelledby="action-deck-title">
+    <div class="molecule-modal-head"><div><p class="screen-kicker">TACTICAL LOADOUT · RESEARCH ARCHIVE</p><h2 id="action-deck-title">行動デッキを編成</h2><p class="lead">解放した研究カードから5枚を選択。通常行動は複数枚採用できます。</p></div></div>
+    <div class="action-deck-status"><strong id="action-deck-count">0 / 5 枚</strong><span>毎ターン3枚ドロー · AP 2</span></div>
+    <div class="action-deck-options" id="action-deck-options"></div>
+    <div class="action-deck-preview"><small>SELECTED DECK</small><p id="action-deck-preview">カードを選択してください</p></div>
+    <div class="action-deck-footer"><button type="button" class="ghost-btn" id="btn-action-deck-reset">初期デッキに戻す</button><button type="button" class="main-btn" id="action-deck-start">このデッキで探索開始</button></div>
+    <p class="route-note">特殊カードは研究室に記録された骨格の発見によって解放されます。解放状態は次回以降の探索にも引き継がれます。</p>
+  </div>
+</div>
 <div class="molecule-modal" id="molecule-modal" hidden>
   <div class="molecule-modal-card" role="dialog" aria-modal="true" aria-labelledby="molecule-modal-title">
     <div class="molecule-modal-head"><div><p class="screen-kicker">MOLECULAR DOSSIER</p><h2 id="molecule-modal-title">分子情報</h2><p class="lead" id="dossier-formula">C₄H₁₀</p></div><button class="molecule-modal-close" id="btn-close-molecule-info" aria-label="閉じる">×</button></div>
@@ -901,8 +914,19 @@ let researchData=loadResearchData();
 const MAX_ACTION_POINTS=2; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null,enemies=[],focusedEnemyId=null,actingEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle",enemyActing=false;
-let actionDeck=[],actionHand=[],actionDiscard=[],nextSkillBonus=0;
-const ACTION_CARDS=[{id:"strike",name:"直接攻撃",symbol:"⚔",desc:"通常ダメージ"},{id:"guard",name:"防御配向",symbol:"◇",desc:"次の反撃を半減"},{id:"charge",name:"エネルギー充填",symbol:"ϟ",desc:"EN +2"},{id:"analyze",name:"反応解析",symbol:"⌬",desc:"次の攻撃 +50%・研究データ +1"},{id:"catalyze",name:"触媒活性化",symbol:"✧",desc:"EN +1・次の分子スキル威力 +4"}];
+let actionDeck=[],actionHand=[],actionDiscard=[],nextSkillBonus=0,counterDamage=0;
+let selectedActionDeck=["strike","guard","charge","analyze","catalyze"];
+const ACTION_CARDS=[
+ {id:"strike",name:"直接攻撃",symbol:"⚔",desc:"通常ダメージ",unlock:"初期解放",maxCopies:3},
+ {id:"guard",name:"防御配向",symbol:"◇",desc:"次の反撃を半減",unlock:"初期解放",maxCopies:3},
+ {id:"charge",name:"エネルギー充填",symbol:"ϟ",desc:"EN +2",unlock:"初期解放",maxCopies:3},
+ {id:"analyze",name:"反応解析",symbol:"⌬",desc:"次の攻撃 +50%・研究データ +1",unlock:"初期解放",maxCopies:2},
+ {id:"catalyze",name:"触媒活性化",symbol:"✧",desc:"EN +1・次の分子スキル威力 +4",unlock:"初期解放",maxCopies:2},
+ {id:"resonance",name:"芳香族共鳴波",symbol:"⌬",desc:"敵全体に中威力ダメージ",unlock:"芳香族研究",motif:"benzene",maxCopies:2},
+ {id:"radicalTrap",name:"ラジカル捕捉",symbol:"⟡",desc:"対象の次の攻撃行動を封じる",unlock:"チオール研究",motif:"thiol",maxCopies:2},
+ {id:"carbonylPoison",name:"求電子毒化",symbol:"☣",desc:"毒を付与し、攻撃力を低下",unlock:"カルボニル研究",motif:"carbonyl",maxCopies:2},
+ {id:"disulfideCounter",name:"ジスルフィド架橋",symbol:"⛨",desc:"次の攻撃を軽減し、反撃",unlock:"ジスルフィド研究",motif:"disulfide",maxCopies:2}
+];
 
 function startingMolecule(){
   const atoms=[
@@ -1379,7 +1403,7 @@ function openSkillLoadout(){renderSkillLoadout();$("skill-loadout-modal").hidden
 
 // ---------- Persistent research archive / molecular codex ----------
 function loadResearchData(){
- const empty={version:1,totalRuns:0,clears:0,collapses:0,bestSector:0,researchPoints:0,discoveries:[],specimens:[],runs:[],themeCounts:{}};
+ const empty={version:1,totalRuns:0,clears:0,collapses:0,bestSector:0,researchPoints:0,discoveries:[],specimens:[],runs:[],themeCounts:{},actionDeck:null};
  try{const raw=localStorage.getItem(RESEARCH_STORAGE_KEY);if(!raw)return empty;const data=JSON.parse(raw);return {...empty,...data,discoveries:Array.isArray(data.discoveries)?data.discoveries:[],specimens:Array.isArray(data.specimens)?data.specimens:[],runs:Array.isArray(data.runs)?data.runs:[],themeCounts:data.themeCounts||{}}}catch(e){return empty}
 }
 function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.stringify(researchData))}catch(e){console.warn("Research archive could not be saved",e)}}
@@ -1762,7 +1786,7 @@ function createEnemyUnit(kind,level,scale=1){
   return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(3,Math.round((3.5+Math.floor(level/2))*c.damage*(1+(sector-1)*.2))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
 }
 function startBattle(boss=false,elite=false){
-  isBoss=boss;enemyActing=false;actingEnemyId=null;actionDeck=ACTION_CARDS.map(x=>x.id);actionHand=[];actionDiscard=[];nextSkillBonus=0;drawActionHand();$("enemy-panel").classList.toggle("boss",boss);
+  isBoss=boss;enemyActing=false;actingEnemyId=null;actionDeck=shuffleActionDeck(selectedActionDeck.slice());actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;drawActionHand();$("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1,group=[];
   if(boss){
     const core=createEnemyUnit("boss",level,1.55);core.maxHp=Math.round((76+st.carbon*4+(sector-1)*30)*.86);core.hp=core.maxHp;core.damage=6+(sector-1)*2;group.push(core);
@@ -1887,7 +1911,7 @@ function updateBattleResources(){
 }
 function shuffleActionDeck(cards){return cards.slice().sort(()=>Math.random()-.5)}
 function drawActionHand(){actionDiscard.push(...actionHand.filter(Boolean));actionHand=[];if(actionDeck.length<3){actionDeck=shuffleActionDeck(actionDeck.concat(actionDiscard));actionDiscard=[]}for(let i=0;i<3;i++){if(!actionDeck.length){actionDeck=shuffleActionDeck(actionDiscard);actionDiscard=[]}actionHand.push(actionDeck.pop()||"strike")}}
-function renderActionHand(){["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{const b=$(id),card=ACTION_CARDS.find(x=>x.id===actionHand[i]);if(!b)return;b.hidden=!card;if(card){b.dataset.cardId=card.id;b.innerHTML="<strong>"+card.symbol+" "+card.name+"</strong><small>AP 1 · "+card.desc+"</small>"}})}
+function renderActionHand(){["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{const b=$(id),card=ACTION_CARDS.find(x=>x.id===actionHand[i]);if(!b)return;b.hidden=!card;if(card){b.dataset.cardId=card.id;b.className="action-btn"+(card.id==="strike"?" primary":card.id==="guard"||card.id==="disulfideCounter"?" defend":"");b.innerHTML="<strong>"+card.symbol+" "+card.name+"</strong><small>AP 1 · "+card.desc+"</small>"}})}
 function consumeActionCard(kind){const i=actionHand.indexOf(kind);if(i>=0){actionDiscard.push(actionHand[i]);actionHand[i]=null}}
 function renderBattleActions(){
   const root=$("skill-actions");if(!root)return;
@@ -1926,14 +1950,15 @@ async function enemyTurn(){
   $("battle-log").textContent="敵行動 "+(idx+1)+" / "+order.length+"："+foe.name+" が行動準備";
   updateEnemyDisplay();updateEnemyIntent();await new Promise(r=>setTimeout(r,500));
   if(foe.poisonTurns>0){foe.hp=Math.max(0,foe.hp-foe.poisonDamage);foe.poisonTurns--;showCombatFloat("enemy",foe.poisonDamage,"poison");messages.push(foe.name+"に毒 "+foe.poisonDamage);$("battle-log").textContent=foe.name+"は毒で "+foe.poisonDamage+" ダメージ";updateEnemyDisplay();await new Promise(r=>setTimeout(r,420));if(foe.hp<=0)continue}
-  if(intent.effect==="heal"){
+  if(foe.staggerTurns>0){foe.staggerTurns--;messages.push(foe.name+"の攻撃行動を捕捉・阻止");$("battle-log").textContent=foe.name+"：ラジカル捕捉により行動不能！";updateEnemyDisplay();}
+  else if(intent.effect==="heal"){
    const ally=enemies.filter(x=>x.hp>0&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
    if(ally){const healed=Math.min(intent.amount,ally.maxHp-ally.hp);ally.hp+=healed;messages.push(foe.name+"が"+ally.name+"を"+healed+"回復");showCombatFloat("enemy",healed,"heal")}else messages.push(foe.name+"は回復対象なし");
    $("battle-log").textContent=foe.name+"："+(ally?ally.name+"を回復！":"回復対象なし");updateEnemyDisplay();
   }else if(intent.effect==="fortify"){
    enemies.filter(x=>x.hp>0).forEach(x=>x.shield=Math.max(x.shield||0,intent.amount));messages.push(foe.name+"が敵全体にシールド +"+intent.amount);$("battle-log").textContent=foe.name+"：全敵にシールドを展開！";updateEnemyDisplay();
   }else{
-   let raw=0;for(let hit=0;hit<intent.hits;hit++)raw+=guarding?Math.max(1,Math.ceil(intent.damage*guardFactor)):intent.damage;
+   const weakened=(foe.weakenedTurns||0)>0;let raw=0;for(let hit=0;hit<intent.hits;hit++){const hitDamage=weakened?Math.max(1,Math.ceil(intent.damage*.65)):intent.damage;raw+=guarding?Math.max(1,Math.ceil(hitDamage*guardFactor)):hitDamage}if(weakened)foe.weakenedTurns--;
    totalDamage+=raw;const drained=Math.min(energy,intent.energyDrain||0);energy-=drained;totalDrain+=drained;messages.push(foe.name+"の"+intent.name+"（基礎"+raw+"）");
    $("battle-log").textContent=foe.name+"："+intent.name+"！ "+(intent.hits>1?intent.hits+"連撃・":"")+"基礎 "+raw+" ダメージ"+(drained?" ／ EN −"+drained:"");updateBattleResources();
   }
@@ -1943,6 +1968,7 @@ async function enemyTurn(){
  if(allEnemiesDefeated()){enemyActing=false;guarding=false;guardFactor=.5;$("battle-log").textContent=messages.join(" ／ ")+"。敵は毒で全滅した！";updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return}
  if(totalDamage>0)totalDamage=Math.max(1,totalDamage-defense);
  guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
+ if(counterDamage>0&&enemy&&enemy.hp>0){const returned=damageEnemy(enemy,counterDamage);messages.push("架橋反撃 "+returned);showCombatFloat("enemy",returned,"damage")}counterDamage=0;
  $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
  updateHud();updateEnemyDisplay();
  if(playerHP<=0){enemyActing=false;renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
@@ -1956,6 +1982,10 @@ function playerAction(kind){
  else if(kind==="charge"){const gained=Math.min(2,MAX_ENERGY-energy);energy+=gained;finishPlayerAction("エナジーチャージ！ ENを"+gained+"回復した。")}
  else if(kind==="analyze"){enemy.exposedTurns=1;researchData.researchPoints=(researchData.researchPoints||0)+1;saveResearchData();finishPlayerAction(enemy.name+"を解析。次の攻撃ダメージ +50% ／ 研究データ +1。")}
  else if(kind==="catalyze"){const gained=Math.min(1,MAX_ENERGY-energy);energy+=gained;nextSkillBonus+=4;finishPlayerAction("触媒を活性化。EN +"+gained+" ／ 次の分子スキル威力 +4。")}
+ else if(kind==="resonance"){let total=0;const hits=[];const raw=Math.max(4,Math.round(5+st.aromatic*2+st.conjugation));enemies.filter(x=>x.hp>0).forEach(foe=>{const dealt=damageEnemy(foe,raw);total+=dealt;hits.push(foe.name+" "+dealt);showCombatFloat("enemy",dealt,"damage")});finishPlayerAction("芳香族共鳴波！ 敵全体に"+raw+"基準の共鳴ダメージ。"+hits.join(" ／ ")+"。合計 "+total+"。")}
+ else if(kind==="radicalTrap"){enemy.staggerTurns=1;finishPlayerAction(enemy.name+"の反応中心を捕捉。次の攻撃行動を封じる。")}
+ else if(kind==="carbonylPoison"){enemy.poisonTurns=Math.max(enemy.poisonTurns||0,3);enemy.poisonDamage=Math.max(enemy.poisonDamage||0,4+Math.floor(st.reactivity/2));enemy.weakenedTurns=Math.max(enemy.weakenedTurns||0,2);finishPlayerAction(enemy.name+"を求電子毒化。毒を付与し、攻撃力を2行動分低下させた。")}
+ else if(kind==="disulfideCounter"){guarding=true;guardFactor=.5;counterDamage=6+st.defense;finishPlayerAction("ジスルフィド架橋を形成。次の敵攻撃を半減し、"+counterDamage+"の反撃を準備。")}
  else return;
  consumeActionCard(kind);updateBattleResources();
 }
@@ -2205,12 +2235,28 @@ function skipEdit(){
 }
 
 /* ---------- Reset and buttons ---------- */
+function unlockedActionCards(){const found=new Set((researchData.discoveries||[]).map(x=>x.id));return ACTION_CARDS.filter(c=>!c.motif||found.has(c.motif))}
+function normalizeActionDeck(deck){const unlocked=new Set(unlockedActionCards().map(c=>c.id));return (Array.isArray(deck)?deck:[]).filter(id=>unlocked.has(id)&&ACTION_CARDS.some(c=>c.id===id)).slice(0,5)}
+function renderActionDeckBuilder(){
+ const root=$("action-deck-options");if(!root)return;
+ const unlocked=unlockedActionCards();
+ root.innerHTML=unlocked.map(card=>{const count=selectedActionDeck.filter(id=>id===card.id).length;return '<article class="deck-option"><div class="deck-option-main"><span class="deck-option-symbol">'+card.symbol+'</span><div><strong>'+card.name+'</strong><small>'+card.desc+'</small><em>'+card.unlock+'</em></div></div><div class="deck-option-controls"><button type="button" data-deck-remove="'+card.id+'" '+(!count?"disabled":"")+' aria-label="'+card.name+'を減らす">−</button><b>'+count+'</b><button type="button" data-deck-add="'+card.id+'" '+(selectedActionDeck.length>=5||count>=card.maxCopies?"disabled":"")+' aria-label="'+card.name+'を追加">＋</button></div></article>'}).join("");
+ root.querySelectorAll("[data-deck-add]").forEach(b=>b.addEventListener("click",()=>{const card=ACTION_CARDS.find(c=>c.id===b.dataset.deckAdd),count=selectedActionDeck.filter(id=>id===b.dataset.deckAdd).length;if(card&&selectedActionDeck.length<5&&count<card.maxCopies){selectedActionDeck.push(card.id);renderActionDeckBuilder()}}));
+ root.querySelectorAll("[data-deck-remove]").forEach(b=>b.addEventListener("click",()=>{const i=selectedActionDeck.indexOf(b.dataset.deckRemove);if(i>=0){selectedActionDeck.splice(i,1);renderActionDeckBuilder()}}));
+ $("action-deck-count").textContent=selectedActionDeck.length+" / 5 枚";$("action-deck-start").disabled=selectedActionDeck.length!==5;
+ $("action-deck-preview").textContent=selectedActionDeck.map(id=>ACTION_CARDS.find(c=>c.id===id)?.name||id).join(" ／ ")||"カードを選択してください";
+}
+function openActionDeckBuilder(){selectedActionDeck=normalizeActionDeck(researchData.actionDeck);if(selectedActionDeck.length!==5)selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder();$("action-deck-modal").hidden=false}
+function startRunWithActionDeck(){if(selectedActionDeck.length!==5)return;researchData.actionDeck=selectedActionDeck.slice();saveResearchData();$("action-deck-modal").hidden=true;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives()}
 function restart(){
- enemyActing=false;actingEnemyId=null;actionDeck=[];actionHand=[];actionDiscard=[];nextSkillBonus=0;
- molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives();
+ enemyActing=false;actingEnemyId=null;actionDeck=[];actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;
+ molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;openActionDeckBuilder();
 }
 ["btn-attack","btn-guard","btn-charge"].forEach(id=>$(id).addEventListener("click",()=>playerAction($(id).dataset.cardId)));
+$("action-deck-start").addEventListener("click",startRunWithActionDeck);
+$("btn-action-deck-reset").addEventListener("click",()=>{selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder()});
 $("btn-end-turn").addEventListener("click",endPlayerTurn);
+$("btn-action-deck-edit").addEventListener("click",()=>{selectedActionDeck=normalizeActionDeck(researchData.actionDeck);if(selectedActionDeck.length!==5)selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder();$("action-deck-modal").hidden=false});
 $("btn-layout").addEventListener("click",()=>{layoutMolecule(molecule);renderEditor();$("editor-log").textContent="分子骨格を再配置しました。結合関係・分子式は変わりません。"});
 $("btn-apply").addEventListener("click",applyEdit);
 $("btn-clear").addEventListener("click",()=>{selectedAtom=null;selectedBond=null;selectedRingAtoms=[];$("target-status").textContent="選択を解除";renderEditor()});
@@ -2232,7 +2278,7 @@ $("btn-close-skill-loadout").addEventListener("click",closeSkillLoadout);
 $("skill-loadout-modal").addEventListener("click",e=>{if(e.target.id==="skill-loadout-modal")closeSkillLoadout()});
 $("btn-close-molecule-info").addEventListener("click",closeMoleculeDossier);
 $("molecule-modal").addEventListener("click",e=>{if(e.target.id==="molecule-modal")closeMoleculeDossier()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("molecule-modal").hidden)closeMoleculeDossier();if(!$("build-objectives-modal").hidden)closeBuildObjectives();if(!$("skill-loadout-modal").hidden)closeSkillLoadout();if(!$("research-lab-modal").hidden)closeResearchLab()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("action-deck-modal").hidden)return;if(!$("molecule-modal").hidden)closeMoleculeDossier();if(!$("build-objectives-modal").hidden)closeBuildObjectives();if(!$("skill-loadout-modal").hidden)closeSkillLoadout();if(!$("research-lab-modal").hidden)closeResearchLab()}});
 
 restart();
 </script>
