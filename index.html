@@ -1317,15 +1317,15 @@ function researchSnapshot(m=molecule){
  return {formula:molecularFormula(m),molecule:cloneMolecule(m),stats:{hp:st.hp,attack:st.attack,defense:st.defense,mass:Number(st.mass.toFixed(2)),aromatic:st.aromatic,rings:st.rings,conjugation:st.conjugation,polarity:st.polarity,reactivity:st.reactivity,hbd:st.hbd,hba:st.hba},unlockedSkills:skills.map(x=>({id:x.id,name:x.name,cost:x.cost,desc:x.desc})),equippedSkills:equippedSkillIds.slice(),sector,runTheme:runTheme?{...runTheme}:null,recordedAt:new Date().toISOString()}
 }
 function motifCatalog(m=molecule){
- const st=graphStats(m),hasAryl=aromaticRings(m).length>0;
+ const st=graphStats(m),aromatics=aromaticRings(m);
  const esterCarbons=m.atoms.filter(a=>a.el==="C"&&esterMotif(a.id,m));
- const lactone=st.rings>0&&esterCarbons.some(a=>{const e=esterMotif(a.id,m);return e&&pathDistance(a.id,e.esterO,m)>=3});
- const amide=m.atoms.some(a=>a.el==="C"&&hasCarbonyl(m)&&getNeighbors(a.id,m).some(n=>m.atoms.find(x=>x.id===n)?.el==="N"));
+ const lactone=esterCarbons.some(a=>{const e=esterMotif(a.id,m),edge=e&&m.bonds.findIndex(b=>(b.a===a.id&&b.b===e.esterO)||(b.b===a.id&&b.a===e.esterO));return e&&edge>=0&&!!shortestPathIds(a.id,e.esterO,m,edge)});
+ const amide=m.atoms.some(a=>a.el==="C"&&m.bonds.some(b=>b.order===2&&(b.a===a.id||b.b===a.id)&&m.atoms.find(x=>x.id===(b.a===a.id?b.b:b.a))?.el==="O")&&getNeighbors(a.id,m).some(n=>m.atoms.find(x=>x.id===n)?.el==="N"));
  const biaryl=aromaticRings(m).length>=2&&m.bonds.some(b=>b.order===1&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"&&isAromaticAtom(b.a,m)&&isAromaticAtom(b.b,m));
  return [
   {id:"benzene",name:"ベンゼン型芳香環",symbol:"⌬",description:"交互二重結合を持つ6員炭素環。芳香族共鳴スキルの基盤。",found:st.aromatic>0},
   {id:"ring",name:"環状骨格",symbol:"⬡",description:"分子内に閉環経路を持つ環状構造。",found:st.rings>0},
-  {id:"alkene",name:"アルケン",symbol:"C=C",description:"炭素–炭素二重結合を持つ不飽和骨格。",found:m.bonds.some(b=>b.order===2&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C")},
+  {id:"alkene",name:"アルケン",symbol:"C=C",description:"炭素–炭素二重結合を持つ不飽和骨格。",found:m.bonds.some(b=>b.order===2&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C"&&!aromatics.some(r=>r.includes(b.a)&&r.includes(b.b)))},
   {id:"alkyne",name:"アルキン",symbol:"C≡C",description:"炭素–炭素三重結合を持つ骨格。",found:m.bonds.some(b=>b.order===3&&m.atoms.find(a=>a.id===b.a)?.el==="C"&&m.atoms.find(a=>a.id===b.b)?.el==="C")},
   {id:"carbonyl",name:"カルボニル",symbol:"C=O",description:"炭素–酸素二重結合を持つ官能基。",found:hasCarbonyl(m)},
   {id:"carboxyl",name:"カルボキシ基",symbol:"CO₂H",description:"カルボニルとヒドロキシ基を併せ持つカルボン酸。",found:hasCarboxyl(m)},
@@ -1395,7 +1395,7 @@ function renderResearchDetail(record){
  const skills=record.unlockedSkills||[];
  html+='<p>発見時のスキル</p><div class="research-detail-skills">'+(skills.length?skills.map(x=>'<span>'+x.name+' · EN '+x.cost+'</span>').join(""):'<span>スキル記録なし</span>')+'</div>';
  if(record.equippedSkills?.length)html+='<p>装備中：'+record.equippedSkills.join(" / ")+'</p>';
- if(record.objectives?.length)html+='<p>達成目標：'+record.objectives.map(x=>x.name).join(" · ")+'</p>';
+ if(record.objectives?.length)html+='<p>達成目標：'+record.objectives.map(x=>(x.completed?"✓ ":"○ ")+x.name).join(" · ")+'</p>';
  box.innerHTML=html;
 }
 
