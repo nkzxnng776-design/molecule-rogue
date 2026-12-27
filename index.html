@@ -411,8 +411,8 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
     <div class="comparison-panel">
       <div class="comparison-head"><strong>STRUCTURE COMPARISON · 変換前後</strong><span id="compare-state">変換位置を選択</span></div>
       <div class="comparison-grid">
-        <div class="comparison-side"><small>BEFORE · 変換前</small><strong id="compare-before-formula">C₄H₁₀</strong><div class="comparison-stats"><span>HP<b id="compare-before-hp">38</b></span><span>ATK<b id="compare-before-atk">5</b></span><span>環<b id="compare-before-rings">0</b></span><span>C=C<b id="compare-before-double">0</b></span></div></div>
-        <div class="comparison-side after"><small>AFTER · 変換後予測</small><strong id="compare-after-formula">—</strong><div class="comparison-stats"><span>HP<b id="compare-after-hp">—</b></span><span>ATK<b id="compare-after-atk">—</b></span><span>環<b id="compare-after-rings">—</b></span><span>C=C<b id="compare-after-double">—</b></span></div></div>
+        <div class="comparison-side"><small>BEFORE · 変換前</small><strong id="compare-before-formula">C₄H₁₀</strong><div class="comparison-stats"><span>HP<b id="compare-before-hp">38</b></span><span>ATK<b id="compare-before-atk">5</b></span><span>環<b id="compare-before-rings">0</b></span><span>C=C<b id="compare-before-double">0</b></span><span>C≡C<b id="compare-before-triples">0</b></span></div></div>
+        <div class="comparison-side after"><small>AFTER · 変換後予測</small><strong id="compare-after-formula">—</strong><div class="comparison-stats"><span>HP<b id="compare-after-hp">—</b></span><span>ATK<b id="compare-after-atk">—</b></span><span>環<b id="compare-after-rings">—</b></span><span>C=C<b id="compare-after-double">—</b></span><span>C≡C<b id="compare-after-triples">—</b></span></div></div>
       </div>
       <p class="comparison-note" id="compare-note">分子上で変換位置を選ぶと、化学的な価数検証を行った予測値が表示されます。</p>
     </div>
@@ -780,7 +780,7 @@ function updateMoleculeDossier(){
   $("dossier-atk").textContent=st.attack;
   $("dossier-carbon").textContent=st.carbon;
   $("dossier-atoms").textContent=molecule.atoms.length;
-  $("dossier-unsat").textContent=st.doubles;
+  $("dossier-unsat").textContent=st.doubles+st.triples*2;
   $("dossier-rings").textContent=st.rings;
   $("dossier-branches").textContent=st.branches;
   $("dossier-energy").textContent=energy+" / "+MAX_ENERGY;
@@ -1218,11 +1218,11 @@ function renderComparison(){
   const before=editBeforeMolecule||molecule,bs=graphStats(before),after=previewSelectedEdit();
   $("compare-before-formula").textContent=molecularFormula(before);
   $("compare-before-hp").textContent=bs.hp;$("compare-before-atk").textContent=bs.attack;
-  $("compare-before-rings").textContent=bs.rings;$("compare-before-double").textContent=bs.doubles;
+  $("compare-before-rings").textContent=bs.rings;$("compare-before-double").textContent=bs.doubles;$("compare-before-triples").textContent=bs.triples;
   if(!after){
     $("compare-state").textContent="変換位置を選択";
     $("compare-after-formula").textContent="—";
-    ["hp","atk","rings","double"].forEach(k=>$("compare-after-"+k).textContent="—");
+    ["hp","atk","rings","double","triples"].forEach(k=>$("compare-after-"+k).textContent="—");
     $("compare-note").textContent="変換可能な原子または結合を選ぶと、変換後の分子式・能力値を予測します。";
     return;
   }
@@ -1230,14 +1230,14 @@ function renderComparison(){
   $("compare-state").textContent=editApplied?"変換完了":"予測可能";
   $("compare-after-formula").textContent=molecularFormula(after);
   $("compare-after-hp").textContent=as.hp;$("compare-after-atk").textContent=as.attack;
-  $("compare-after-rings").textContent=as.rings;$("compare-after-double").textContent=as.doubles;
+  $("compare-after-rings").textContent=as.rings;$("compare-after-double").textContent=as.doubles;$("compare-after-triples").textContent=as.triples;
   const signed=n=>n>0?"+"+n:String(n);
-  $("compare-note").textContent="予測差分：最大HP "+signed(as.hp-bs.hp)+" · ATK "+signed(as.attack-bs.attack)+" · 環 "+signed(as.rings-bs.rings)+" · C=C "+signed(as.doubles-bs.doubles)+"。";
+  $("compare-note").textContent="予測差分：最大HP "+signed(as.hp-bs.hp)+" · ATK "+signed(as.attack-bs.attack)+" · 環 "+signed(as.rings-bs.rings)+" · C=C "+signed(as.doubles-bs.doubles)+" · C≡C "+signed(as.triples-bs.triples)+"。";
 }
 function renderEditor(){
   renderMolecule($("editor-molecule"),molecule,true);
   const stats=graphStats();
-  $("edit-formula").textContent=molecularFormula();$("edit-carbon").textContent=stats.carbon;$("edit-unsat").textContent=stats.doubles;$("edit-synergy").textContent=stats.synergy;
+  $("edit-formula").textContent=molecularFormula();$("edit-carbon").textContent=stats.carbon;$("edit-unsat").textContent=stats.doubles+stats.triples*2;$("edit-synergy").textContent=stats.synergy;
   renderComparison();
   $("selected-label").textContent=selectedAtom!==null?`C #${selectedAtom+1}`:selectedBond!==null?`BOND #${selectedBond+1}`:selectedRingAtoms.length?`C #${selectedRingAtoms.map(x=>x+1).join(" → ")}`:"未選択";
   $("btn-apply").disabled=!canApply()||editApplied;
