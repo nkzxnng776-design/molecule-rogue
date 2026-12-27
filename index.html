@@ -774,7 +774,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
       </div>
       <div class="battle-actions">
-        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5 <button type="button" class="deck-edit-mini" id="btn-action-deck-edit">DECK</button></div>
+        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5</div>
         <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · <span id="attack-preview">DMG 8–10</span></small></button>
         <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
         <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
@@ -1950,7 +1950,7 @@ async function enemyTurn(){
   $("battle-log").textContent="敵行動 "+(idx+1)+" / "+order.length+"："+foe.name+" が行動準備";
   updateEnemyDisplay();updateEnemyIntent();await new Promise(r=>setTimeout(r,500));
   if(foe.poisonTurns>0){foe.hp=Math.max(0,foe.hp-foe.poisonDamage);foe.poisonTurns--;showCombatFloat("enemy",foe.poisonDamage,"poison");messages.push(foe.name+"に毒 "+foe.poisonDamage);$("battle-log").textContent=foe.name+"は毒で "+foe.poisonDamage+" ダメージ";updateEnemyDisplay();await new Promise(r=>setTimeout(r,420));if(foe.hp<=0)continue}
-  if(foe.staggerTurns>0){foe.staggerTurns--;messages.push(foe.name+"の攻撃行動を捕捉・阻止");$("battle-log").textContent=foe.name+"：ラジカル捕捉により行動不能！";updateEnemyDisplay();}
+  if(foe.staggerTurns>0&&intent.effect!=="heal"&&intent.effect!=="fortify"){foe.staggerTurns--;messages.push(foe.name+"の攻撃行動を捕捉・阻止");$("battle-log").textContent=foe.name+"：ラジカル捕捉により行動不能！";updateEnemyDisplay();}
   else if(intent.effect==="heal"){
    const ally=enemies.filter(x=>x.hp>0&&x.hp<x.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
    if(ally){const healed=Math.min(intent.amount,ally.maxHp-ally.hp);ally.hp+=healed;messages.push(foe.name+"が"+ally.name+"を"+healed+"回復");showCombatFloat("enemy",healed,"heal")}else messages.push(foe.name+"は回復対象なし");
@@ -1969,6 +1969,8 @@ async function enemyTurn(){
  if(totalDamage>0)totalDamage=Math.max(1,totalDamage-defense);
  guarding=false;guardFactor=.5;playerHP=Math.max(0,playerHP-totalDamage);if(totalDamage>0)showCombatFloat("player",totalDamage,"damage");
  if(counterDamage>0&&enemy&&enemy.hp>0){const returned=damageEnemy(enemy,counterDamage);messages.push("架橋反撃 "+returned);showCombatFloat("enemy",returned,"damage")}counterDamage=0;
+ if(allEnemiesDefeated()){enemyActing=false;focusLivingEnemy();$("battle-log").textContent=messages.join(" ／ ")+"。架橋反撃で敵編成を全滅させた！";updateEnemyDisplay();updateBattleResources();setTimeout(()=>battleVictory(),450);return}
+ focusLivingEnemy();
  $("battle-log").textContent=messages.join(" ／ ")+(totalDamage?"。合計 "+totalDamage+" ダメージ":"。")+(defense&&totalDamage?"（分子DEF −"+defense+"適用）":"")+(totalDrain?" EN −"+totalDrain:"");
  updateHud();updateEnemyDisplay();
  if(playerHP<=0){enemyActing=false;renderMolecule($("dead-structure"),molecule,false);finalizeRun("collapse");showScreen("dead");return}
@@ -2256,7 +2258,6 @@ function restart(){
 $("action-deck-start").addEventListener("click",startRunWithActionDeck);
 $("btn-action-deck-reset").addEventListener("click",()=>{selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder()});
 $("btn-end-turn").addEventListener("click",endPlayerTurn);
-$("btn-action-deck-edit").addEventListener("click",()=>{selectedActionDeck=normalizeActionDeck(researchData.actionDeck);if(selectedActionDeck.length!==5)selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder();$("action-deck-modal").hidden=false});
 $("btn-layout").addEventListener("click",()=>{layoutMolecule(molecule);renderEditor();$("editor-log").textContent="分子骨格を再配置しました。結合関係・分子式は変わりません。"});
 $("btn-apply").addEventListener("click",applyEdit);
 $("btn-clear").addEventListener("click",()=>{selectedAtom=null;selectedBond=null;selectedRingAtoms=[];$("target-status").textContent="選択を解除";renderEditor()});
