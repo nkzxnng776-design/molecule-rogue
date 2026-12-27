@@ -678,6 +678,9 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 #enemy-panel .enemy-art{min-height:190px}#enemy-panel .enemy-beast{display:block;width:100%;height:230px;max-height:30vh}
 #screen-battle .battle-actions .action-btn{min-height:70px;padding:10px 9px}#screen-battle .battle-actions .action-btn strong{font-size:14px;line-height:1.35}#screen-battle .battle-actions .action-btn small{font-size:10px;line-height:1.4}#screen-battle .battle-actions .action-btn[hidden]{display:none}#screen-battle .battle-log{min-height:46px}
 @media(max-width:680px){#enemy-panel .enemy-art{min-height:140px}#enemy-panel .enemy-beast{height:160px}#screen-battle .battle-actions .action-btn{min-height:64px;padding:8px 6px}}
+
+.action-hand-label{grid-column:1/-1;color:#9fc7bd;font-size:9px;font-weight:900;letter-spacing:.16em;padding:0 2px 3px}
+.enemy-unit.acting .enemy-unit-top i{color:#8ff5d3;font-size:8px}
 </style>
 </head>
 <body>
@@ -768,6 +771,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
       </div>
       <div class="battle-actions">
+        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5</div>
         <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · <span id="attack-preview">DMG 8–10</span></small></button>
         <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
         <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
@@ -1917,7 +1921,7 @@ async function enemyTurn(){
  const defense=graphStats().defense+buildTraitState().defense+objectiveDefenseBonus,order=enemies.filter(x=>x.hp>0);
  for(let idx=0;idx<order.length;idx++){
   const foe=order[idx];if(foe.hp<=0)continue;
-  actingEnemyId=foe.id;enemy=foe;focusedEnemyId=foe.id;
+  actingEnemyId=foe.id;
   const intent=foe.intent||enemyIntentPattern(foe)[0];
   $("battle-log").textContent="敵行動 "+(idx+1)+" / "+order.length+"："+foe.name+" が行動準備";
   updateEnemyDisplay();updateEnemyIntent();await new Promise(r=>setTimeout(r,500));
