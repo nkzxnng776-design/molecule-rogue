@@ -256,7 +256,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
       <div><p class="eyebrow">YOUR MOLECULE</p><h3 id="battle-molecule-name">ブタン</h3></div>
       <div class="molecule-pedestal"><div class="pedestal-label">YOUR MOLECULAR FORM</div><div class="mini-molecule" id="battle-molecule"></div></div>
       <div class="stats-line"><span class="stat-chip" id="battle-atk">ATK 5</span><span class="stat-chip" id="battle-trait">SYNERGY —</span></div>
-      <p class="lead" style="font-size:11px">通常攻撃で反応ゲージが増加。満タンになると構造反応を発動できる。</p>
+      <p class="lead" style="font-size:11px">APの範囲内で攻撃・防御・チャージを組み合わせる。分子構造由来のスキルはエナジーを消費する。</p>
     </div>
   </div>
   <div class="battle-resource-bar">
@@ -325,7 +325,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 /* ---------- Molecular graph ---------- */
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
-let roomsCleared=0, playerHP=38, maxHP=38, reactionGauge=0, guarding=false;
+let roomsCleared=0, playerHP=38, maxHP=38, guarding=false;
 const MAX_ACTION_POINTS=3, MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null, isBoss=false, editApplied=false, currentRoom="battle";
@@ -614,7 +614,7 @@ const rewardPool=[
  {type:"nh2",name:"アミノ化",symbol:"–NH₂",desc:"炭素に窒素を導入する。",tag:"HETEROATOM"},
  {type:"f",name:"フッ素化",symbol:"–F",desc:"炭素にフッ素を導入する。",tag:"HETEROATOM"},
  {type:"double",name:"アルケン形成",symbol:"C=C",desc:"C–C単結合を二重結合へ変換する。",tag:"π BOND"},
- {type:"ring",name:"C–C結合形成",symbol:"C–C",desc:"離れた炭素同士を結び、環や新しい骨格を作る。",tag:"SKELETON"},
+ {type:"ring",name:"C–C結合形成（環化）",symbol:"C–C",desc:"離れた炭素同士を結び、環状骨格へ組み替える。",tag:"SKELETON"},
  {type:"carbonyl",name:"カルボニル化",symbol:"C=O",desc:"炭素に酸素を二重結合で導入する。",tag:"CARBONYL"},
  {type:"reduce",name:"アルケン水素化",symbol:"H₂",desc:"C=CをC–Cへ還元し、飽和結合に変える。",tag:"REDUCTION"},
  {type:"hydrate",name:"アルケン水和",symbol:"H₂O",desc:"C=Cへ水の要素を付加し、アルコールを形成する。",tag:"ADDITION"},
@@ -662,7 +662,7 @@ function startBattle(boss=false){
   $("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=roomsCleared+1;
   enemy={name:boss?"迷宮の主・ポリラジカル":"不安定ラジカル",maxHp:boss?42+st.carbon*2:16+level*4,hp:boss?42+st.carbon*2:16+level*4,damage:boss?6:3+Math.floor(level/2)};
-  reactionGauge=0;guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
+  guarding=false;actionPoints=MAX_ACTION_POINTS;battleTurn=1;
   $("battle-heading").textContent=boss?"BOSS BATTLE：迷宮の主":"遭遇：ラジカル";
   $("battle-description").textContent=boss?"複数の反応中心を持つ大型の敵が立ちはだかる。":"不対電子を持つ不安定な敵が現れた。";
   $("enemy-name").textContent=enemy.name;
@@ -679,7 +679,7 @@ function availableMolecularSkills(){
   const st=graphStats(),skills=[];
   if(hasCCDouble())skills.push({id:"pi",name:"π電子斬撃",cost:2,desc:"C=C由来の集中攻撃",effect:"damage",power:7+st.attack+st.doubles*2});
   if(hasCarbonyl())skills.push({id:"carbonyl",name:"カルボニル衝撃",cost:3,desc:"C=Oを利用した高威力攻撃",effect:"damage",power:12+st.attack});
-  if(st.oxygen+st.nitrogen>0)skills.push({id:"hetero",name:"ヘテロ原子シールド",cost:2,desc:"酸素・窒素を利用してHPを回復",effect:"heal",power:7+st.oxygen+st.nitrogen});
+  if(st.oxygen+st.nitrogen+st.fluorine>0)skills.push({id:"hetero",name:"ヘテロ原子シールド",cost:2,desc:"酸素・窒素・フッ素を利用してHPを回復",effect:"heal",power:7+st.oxygen+st.nitrogen+st.fluorine});
   if(st.rings>0)skills.push({id:"ring",name:"環状骨格ガード",cost:2,desc:"環状骨格で次の反撃を大きく軽減",effect:"guard",power:0});
   return skills;
 }
@@ -878,7 +878,7 @@ function skipEdit(){
 
 /* ---------- Reset and buttons ---------- */
 function restart(){
-  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;reactionGauge=0;guarding=false;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;updateMap();showScreen("map");
+  molecule=startingMolecule();roomsCleared=0;maxHP=graphStats().hp;playerHP=maxHP;guarding=false;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;updateMap();showScreen("map");
 }
 $("btn-attack").addEventListener("click",()=>playerAction("attack"));
 $("btn-guard").addEventListener("click",()=>playerAction("guard"));
