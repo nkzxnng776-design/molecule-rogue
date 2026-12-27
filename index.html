@@ -254,6 +254,30 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
  .comparison-side strong{font-size:15px}.comparison-stats span{font-size:8px}
  .molecule-dossier-stage{height:210px}.dossier-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.hud{grid-template-columns:repeat(4,minmax(0,1fr))}
+.currency-value{color:#f1d28d}
+.enemy-intent{position:relative;z-index:1;margin-top:10px;padding:10px 11px;border:1px solid #b18a56;border-radius:10px;background:linear-gradient(145deg,#392f26,#231f25);box-shadow:0 0 18px #e5b45b18}
+.intent-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e8c98e;font-size:8px;letter-spacing:.16em;font-weight:800}
+.intent-main{display:flex;align-items:center;gap:9px;margin-top:5px}
+.intent-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid #a78958;border-radius:8px;background:#51402a;color:#ffe1a5;font-size:17px}
+.intent-copy{min-width:0;flex:1}
+.intent-copy strong{display:block;color:#fff0d1;font:700 13px Georgia,serif}
+.intent-copy small{display:block;color:#c8bda8;font-size:10px;margin-top:3px;line-height:1.35}
+.intent-damage{margin-left:auto;color:#ffcf9a;font:700 18px Georgia,serif;white-space:nowrap}
+.intent-damage small{display:block;color:#c5b69b;font:500 8px sans-serif;text-align:right}
+.shop-panel{background:radial-gradient(ellipse at 50% 0,#63502f55,transparent 55%),linear-gradient(145deg,#283139,#111c25);border-color:#92764c}
+.shop-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #8b744b;border-radius:11px;background:#342d25;margin-bottom:14px}
+.shop-header strong{font:700 21px Georgia,serif;color:#f2dba9}
+.shop-header small{display:block;color:#c7b99e;font-size:10px;margin-top:3px}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shop-card{display:flex;flex-direction:column;gap:7px;min-height:148px;padding:12px;border:1px solid #6f6a56;border-radius:11px;background:linear-gradient(155deg,#3a3a32,#1b2730);color:#eee5d2}
+.shop-card strong{font:700 15px Georgia,serif;color:#f2e2bd}
+.shop-card small{color:#bac0b8;font-size:10px;line-height:1.45;flex:1}
+.shop-card .shop-price{color:#e8ca88;font-size:11px;font-weight:800}
+.shop-card button{padding:8px 10px;border:1px solid #8d805c;border-radius:8px;background:#4a412d;color:#fff0c7;font-weight:800;font-size:10px;cursor:pointer}
+.shop-card button:disabled{opacity:.35;cursor:not-allowed}
+.shop-exit{margin-top:14px;width:100%}
+@media(max-width:680px){.hud{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-grid{grid-template-columns:1fr}.shop-card{min-height:120px}.intent-damage{font-size:16px}}
 </style>
 </head>
 <body>
@@ -266,6 +290,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="hud-item"><span class="hud-label">MOLECULAR FORMULA</span><span class="hud-value" id="hud-formula">C₄H₁₀</span></div>
   <div class="hud-item"><span class="hud-label">MOLECULE / ATOMS</span><span class="hud-value" id="hud-atoms">4</span></div>
   <div class="hud-item"><span class="hud-label">VITALITY</span><span class="hud-value"><span id="hud-hp">38</span><span style="color:var(--muted);font-size:11px"> / </span><span id="hud-maxhp" style="font-size:11px;color:var(--muted)">38</span></span><div class="hpbar"><i id="hud-hpbar"></i></div></div>
+  <div class="hud-item"><span class="hud-label">CREDITS</span><span class="hud-value currency-value">◈ <span id="hud-credits">12</span></span><small class="hud-label" style="margin:4px 0 0">EXPEDITION FUNDS</small></div>
 </div>
 <nav class="adventure-steps" aria-label="冒険の進行"><span data-step="map" class="active"><i>Ⅰ</i> 探索</span><b></b><span data-step="battle"><i>Ⅱ</i> 戦闘</span><b></b><span data-step="reward"><i>Ⅲ</i> 発見</span><b></b><span data-step="editor"><i>Ⅳ</i> 錬成</span></nav>
 
@@ -322,7 +347,9 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <g fill="#ffe7c4"><ellipse cx="136" cy="112" rx="12" ry="17"/><ellipse cx="186" cy="112" rx="12" ry="17"/></g><g fill="#35142c"><ellipse cx="139" cy="114" rx="5" ry="10"/><ellipse cx="183" cy="114" rx="5" ry="10"/></g><path d="M143 148Q160 161 180 146" fill="none" stroke="#42162e" stroke-width="6" stroke-linecap="round"/>
         <g fill="#ffd889" filter="url(#beastGlow)"><circle cx="70" cy="72" r="8"/><circle cx="245" cy="58" r="7"/><circle cx="88" cy="180" r="6"/><circle cx="236" cy="177" r="8"/></g><g fill="#ffc978"><circle cx="70" cy="72" r="3"/><circle cx="245" cy="58" r="3"/><circle cx="88" cy="180" r="2"/><circle cx="236" cy="177" r="3"/></g>
       </svg></div>
-      <div class="enemy-details"><div class="enemy-title"><strong id="enemy-name">ラジカル</strong><span class="pill red">ENEMY</span></div><div class="enemy-hpbar"><i id="enemy-hpbar" style="width:100%"></i></div><div class="enemy-sub"><span id="enemy-hp">18</span> / <span id="enemy-maxhp">18</span> HP</div></div>
+      <div class="enemy-details"><div class="enemy-title"><strong id="enemy-name">ラジカル</strong><span class="pill red">ENEMY</span></div><div class="enemy-hpbar"><i id="enemy-hpbar" style="width:100%"></i></div><div class="enemy-sub"><span id="enemy-hp">18</span> / <span id="enemy-maxhp">18</span> HP</div>
+        <div class="enemy-intent"><div class="intent-kicker"><span>NEXT ENEMY INTENT</span><span id="intent-turn">TURN 1</span></div><div class="intent-main"><span class="intent-icon" id="intent-icon">⚔</span><span class="intent-copy"><strong id="intent-name">ラジカル・スワイプ</strong><small id="intent-description">単発攻撃</small></span><span class="intent-damage" id="intent-damage">4<small>DAMAGE</small></span></div></div>
+      </div>
     </div>
     <div class="panel player-panel">
       <div><p class="eyebrow">YOUR MOLECULE</p><h3 id="battle-molecule-name">ブタン</h3></div>
@@ -344,6 +371,16 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
   <div class="skill-heading"><span>MOLECULAR SKILLS</span><small>分子構造に応じて解放</small></div>
   <div class="skill-actions" id="skill-actions"></div>
   <div class="battle-log" id="battle-log" role="status">敵がこちらをうかがっている。</div>
+</section>
+
+<section class="screen" id="screen-shop">
+  <div class="panel shop-panel">
+    <div class="section-head"><div><p class="screen-kicker">FIELD SUPPLY DEPOT</p><h2>反応試薬商店</h2><p class="lead">探索で集めたクレジットを使い、回復薬や反応試薬を購入しよう。骨格・官能基アイテムは購入後すぐに錬成へ移る。</p></div><span class="pill gold">SHOP</span></div>
+    <div class="shop-header"><div><strong>⚗ THE REAGENT MERCHANT</strong><small>必要なものだけを選んでいけ。</small></div><strong>◈ <span id="shop-credits">12</span></strong></div>
+    <div class="shop-grid" id="shop-items"></div>
+    <button class="ghost-btn shop-exit" id="btn-leave-shop">買い物を終えて探索へ戻る</button>
+    <p class="route-note">構造編集用の試薬は購入時に即時使用します。所持品枠やインベントリ管理はありません。</p>
+  </div>
 </section>
 
 <section class="screen" id="screen-reward">
