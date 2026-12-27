@@ -210,6 +210,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 .map-node[data-kind="lab"] .node-icon{background:#342c50;border-color:#8c78b2;color:#dac6ff}
 .map-node[data-kind="treasure"] .node-icon{background:#4b3b22;border-color:#b1935a;color:#ffe0a0}
 .map-node[data-kind="event"] .node-icon{background:#24404b;border-color:#6a9fb0;color:#b9eaff}
+.map-node[data-kind="shop"] .node-icon{background:#4a4128;border-color:#b89b5e;color:#ffe2a0}
 .map-node[data-kind="boss"]{width:min(70%,220px);justify-content:center;border-color:#bd6974;background:linear-gradient(145deg,#67313f,#2a1b29);box-shadow:0 0 24px #ff75852b}
 .map-node[data-kind="boss"] .node-icon{background:#542737;border-color:#d27b84;color:#ffc0bb}
 .map-node .node-check{margin-left:auto;color:#f1d28d;font-size:13px}
@@ -521,7 +522,7 @@ function graphStats(m=molecule){
   // Game-only evaluation. This is not a prediction of physical or biological properties.
   let synergy="—",bonus=0;
   if(nitrogen>=1&&doubles>=1){synergy="N / π";bonus+=3}
-  if(oxygen>=2){synergy=synergy==="—"?"多点OH":synergy+" + OH";bonus+=2}
+  if(oxygen>=2){synergy=synergy==="—"?"酸素官能基":synergy+" + O";bonus+=2}
   if(rings>=1){synergy=synergy==="—"?"環状コア":synergy+" + 環";bonus+=2}
   if(fluorine>=2){synergy=synergy==="—"?"Fクラスター":synergy+" + F";bonus+=2}
   if(sulfurCount(m)>=1){synergy=synergy==="—"?"S / SH":synergy+" + SH";bonus+=2}
@@ -1043,7 +1044,7 @@ function updateBattleResources(){
 function renderBattleActions(){
   const root=$("skill-actions");if(!root)return;
   const skills=availableMolecularSkills();root.innerHTML="";
-  if(!skills.length){root.innerHTML='<div class="skill-empty">C=C、C=O、酸素・窒素、環状構造などを導入すると、分子由来スキルが解放されます。</div>';return}
+  if(!skills.length){root.innerHTML='<div class="skill-empty">C=C・C≡C・C=O・COOH・SH・環状構造などを導入すると、分子由来スキルが解放されます。</div>';return}
   skills.forEach(skill=>{
     const b=document.createElement("button");b.className="skill-btn";b.dataset.skill=skill.id;b.dataset.cost=skill.cost;
     b.innerHTML='<strong>'+skill.name+'</strong><small>EN '+skill.cost+' · '+skill.desc+'</small>';
