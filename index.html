@@ -1408,10 +1408,11 @@ function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.s
 function masteryForMode(){const modal=$("action-deck-modal"),mode=modal&&!modal.hidden?selectedGameMode:gameMode;return mode==="endless"?researchData.mastery:runMastery}
 function masteryLevel(xp){return xp>=200?5:xp>=140?4:xp>=90?3:xp>=50?2:xp>=20?1:0}
 function refreshMasteryCardUnlocks(){
- const fixed=["strike","guard","charge"],skills=selectedActionDeck.filter(id=>!fixed.includes(id));
+ const fixed=["strike","guard","charge"],skills=selectedActionDeck.filter(id=>!fixed.includes(id));let added=false;
  unlockedActionCards().filter(c=>c.motif&&hasMolecularMotif(c.motif)).forEach(card=>{
-  if(skills.length<2&&!selectedActionDeck.includes(card.id)){selectedActionDeck.push(card.id);skills.push(card.id)}
+  if(skills.length<2&&!selectedActionDeck.includes(card.id)){selectedActionDeck.push(card.id);skills.push(card.id);added=true}
  });
+ if(added&&gameMode==="endless"){researchData.actionDeck=selectedActionDeck.slice();saveResearchData()}
 }
 function awardMastery(motifId){
  const group=masteryGroupForMotif(motifId);
