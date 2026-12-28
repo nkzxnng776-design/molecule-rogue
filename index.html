@@ -684,7 +684,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 
 .action-hand-label{grid-column:1/-1;color:#9fc7bd;font-size:9px;font-weight:900;letter-spacing:.16em;padding:0 2px 3px}
 .enemy-unit.acting .enemy-unit-top i{color:#8ff5d3;font-size:8px}
-</style>
+.action-hand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.action-hand-grid .action-btn{min-width:0;min-height:68px;text-align:left}.action-hand-grid .action-btn small{display:block}</style>
 </head>
 <body>
 <div class="app">
@@ -774,10 +774,8 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
         <div class="resource-box"><small>ENERGY</small><strong id="battle-energy">3 / 6</strong><div class="resource-track energy-track"><i id="battle-energy-fill" style="width:50%"></i></div></div>
       </div>
       <div class="battle-actions">
-        <div class="action-hand-label">TACTICAL HAND · DRAW 3 / 5</div>
-        <button class="action-btn primary" id="btn-attack"><strong>⚔ 攻撃</strong><small>AP 1 · <span id="attack-preview">DMG 8–10</span></small></button>
-        <button class="action-btn defend" id="btn-guard"><strong>◇ 防御</strong><small>AP 1 · 次の反撃を軽減</small></button>
-        <button class="action-btn" id="btn-charge"><strong>ϟ チャージ</strong><small>AP 1 · EN +2</small></button>
+        <div class="action-hand-label">TACTICAL HAND · DRAW 4 / 8</div>
+        <div class="action-hand-grid" id="action-hand"></div>
         <button class="action-btn end-turn" id="btn-end-turn"><strong>ターン終了</strong><small>敵の行動へ</small></button>
       </div>
     </div>
@@ -854,8 +852,8 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 </main>
 <div class="molecule-modal" id="action-deck-modal" hidden>
   <div class="molecule-modal-card action-deck-modal-card" role="dialog" aria-modal="true" aria-labelledby="action-deck-title">
-    <div class="molecule-modal-head"><div><p class="screen-kicker">TACTICAL LOADOUT · RESEARCH ARCHIVE</p><h2 id="action-deck-title">行動デッキを編成</h2><p class="lead">解放した研究カードから5枚を選択。通常行動は複数枚採用できます。</p></div></div>
-    <div class="mode-choice"><p class="screen-kicker">EXPEDITION PROTOCOL</p><div class="mode-choice-grid"><button type="button" data-game-mode="threeLayer" class="mode-choice-card selected"><strong>3層モード</strong><small>3つの区画を踏破。マスタリーは挑戦ごとにリセット。</small></button><button type="button" data-game-mode="endless" class="mode-choice-card"><strong>エンドレス</strong><small>区画を無限に進行。マスタリーを恒久的に引き継ぐ。</small></button></div><p id="mode-description" class="mode-description">全3層の踏破を目指す。マスタリーは挑戦ごとに初期化され、毎回ゼロから研究する。</p></div><div class="action-deck-status"><strong id="action-deck-count">0 / 5 枚</strong><span>毎ターン3枚ドロー · AP 2</span></div>
+    <div class="molecule-modal-head"><div><p class="screen-kicker">TACTICAL LOADOUT · RESEARCH ARCHIVE</p><h2 id="action-deck-title">行動デッキを編成</h2><p class="lead">通常攻撃・防御・ENチャージを各2枚固定。研究で解放した特殊スキルを最大2枚追加できます。</p></div></div>
+    <div class="mode-choice"><p class="screen-kicker">EXPEDITION PROTOCOL</p><div class="mode-choice-grid"><button type="button" data-game-mode="threeLayer" class="mode-choice-card selected"><strong>3層モード</strong><small>3つの区画を踏破。マスタリーは挑戦ごとにリセット。</small></button><button type="button" data-game-mode="endless" class="mode-choice-card"><strong>エンドレス</strong><small>区画を無限に進行。マスタリーを恒久的に引き継ぐ。</small></button></div><p id="mode-description" class="mode-description">全3層の踏破を目指す。マスタリーは挑戦ごとに初期化され、毎回ゼロから研究する。</p></div><div class="action-deck-status"><strong id="action-deck-count">6 / 8 枚</strong><span>毎ターン4枚ドロー · AP 2</span></div>
     <div class="action-deck-options" id="action-deck-options"></div>
     <div class="action-deck-preview"><small>SELECTED DECK</small><p id="action-deck-preview">カードを選択してください</p></div>
     <div class="action-deck-footer"><button type="button" class="ghost-btn" id="btn-action-deck-reset">初期デッキに戻す</button><button type="button" class="main-btn" id="action-deck-start">このデッキで探索開始</button></div>
@@ -915,7 +913,7 @@ const MAX_ACTION_POINTS=2; let MAX_ENERGY=6;
 let actionPoints=MAX_ACTION_POINTS, energy=3, battleTurn=1;
 let enemy=null,enemies=[],focusedEnemyId=null,actingEnemyId=null,isBoss=false,editApplied=false,currentRoom="battle",enemyActing=false;
 let actionDeck=[],actionHand=[],actionDiscard=[],nextSkillBonus=0,counterDamage=0;
-let selectedActionDeck=["strike","guard","charge","analyze","catalyze"];
+let selectedActionDeck=["strike","strike","guard","guard","charge","charge"];
 const ACTION_CARDS=[
  {id:"strike",name:"直接攻撃",symbol:"⚔",desc:"通常ダメージ",unlock:"初期解放",maxCopies:3},
  {id:"guard",name:"防御配向",symbol:"◇",desc:"次の反撃を半減",unlock:"初期解放",maxCopies:3},
@@ -1804,7 +1802,7 @@ function createEnemyUnit(kind,level,scale=1){
   return {id:"foe-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:c.name,role:c.role,icon:c.icon,tag:c.tag,maxHp:hp,hp,damage:Math.max(3,Math.round((3.5+Math.floor(level/2))*c.damage*(1+(sector-1)*.2))),armor:c.armor,isBoss:kind==="boss",isElite:scale>1,intentIndex:0,poisonTurns:0,poisonDamage:0,shield:0};
 }
 function startBattle(boss=false,elite=false){
-  isBoss=boss;enemyActing=false;actingEnemyId=null;actionDeck=shuffleActionDeck(selectedActionDeck.slice());actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;drawActionHand();$("enemy-panel").classList.toggle("boss",boss);
+  isBoss=boss;enemyActing=false;actingEnemyId=null;actionDeck=shuffleActionDeck(normalizeActionDeck(selectedActionDeck));actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;drawActionHand();$("enemy-panel").classList.toggle("boss",boss);
   const st=graphStats(),level=(sector-1)*STRUCTURE_TARGET+roomsCleared+1,group=[];
   if(boss){
     const core=createEnemyUnit("boss",level,1.55);core.maxHp=Math.round((76+st.carbon*4+(sector-1)*30)*.86);core.hp=core.maxHp;core.damage=6+(sector-1)*2;group.push(core);
@@ -1920,7 +1918,7 @@ function updateBattleResources(){
  const apFill=$("battle-ap-fill"),enFill=$("battle-energy-fill");
  if(apFill)apFill.style.width=(actionPoints/MAX_ACTION_POINTS*100)+"%";if(enFill)enFill.style.width=(energy/MAX_ENERGY*100)+"%";
  const hasTargets=enemies.some(x=>x.hp>0);
- ["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{$(id).disabled=enemyActing||actionPoints<1||!hasTargets||!actionHand[i]});
+ document.querySelectorAll("#action-hand [data-card-id]").forEach(b=>{b.disabled=enemyActing||actionPoints<1||!hasTargets});
  $("btn-end-turn").disabled=enemyActing||!hasTargets;
  document.querySelectorAll(".skill-btn").forEach(b=>{b.disabled=enemyActing||actionPoints<1||energy<Number(b.dataset.cost||0)||!hasTargets});
  $("battle-atk").textContent="ATK "+(graphStats().attack+coreAttackBonus);
@@ -1928,8 +1926,12 @@ function updateBattleResources(){
  $("battle-trait").textContent="SKILLS "+availableMolecularSkills().length;
 }
 function shuffleActionDeck(cards){return cards.slice().sort(()=>Math.random()-.5)}
-function drawActionHand(){actionDiscard.push(...actionHand.filter(Boolean));actionHand=[];if(actionDeck.length<3){actionDeck=shuffleActionDeck(actionDeck.concat(actionDiscard));actionDiscard=[]}for(let i=0;i<3;i++){if(!actionDeck.length){actionDeck=shuffleActionDeck(actionDiscard);actionDiscard=[]}actionHand.push(actionDeck.pop()||"strike")}}
-function renderActionHand(){["btn-attack","btn-guard","btn-charge"].forEach((id,i)=>{const b=$(id),card=ACTION_CARDS.find(x=>x.id===actionHand[i]);if(!b)return;b.hidden=!card;if(card){b.dataset.cardId=card.id;b.className="action-btn"+(card.id==="strike"?" primary":card.id==="guard"||card.id==="disulfideCounter"?" defend":"");b.innerHTML="<strong>"+card.symbol+" "+card.name+"</strong><small>AP 1 · "+card.desc+"</small>"}})}
+function drawActionHand(){actionDiscard.push(...actionHand.filter(Boolean));actionHand=[];if(actionDeck.length<4){actionDeck=shuffleActionDeck(actionDeck.concat(actionDiscard));actionDiscard=[]}for(let i=0;i<4;i++){if(!actionDeck.length){actionDeck=shuffleActionDeck(actionDiscard);actionDiscard=[]}actionHand.push(actionDeck.pop()||"strike")}}
+function renderActionHand(){
+ const root=$("action-hand");if(!root)return;
+ root.innerHTML=actionHand.map((id,i)=>{const card=ACTION_CARDS.find(x=>x.id===id);if(!card)return "";const cls=card.id==="strike"?" primary":card.id==="guard"||card.id==="disulfideCounter"?" defend":"";const preview=card.id==="strike"?'DMG '+(graphStats().attack+coreAttackBonus+2)+'–'+(graphStats().attack+coreAttackBonus+4):"AP 1";return '<button class="action-btn'+cls+'" data-card-id="'+card.id+'" data-hand-index="'+i+'"><strong>'+card.symbol+' '+card.name+'</strong><small>'+preview+' · '+card.desc+'</small></button>'}).join("");
+ root.querySelectorAll("[data-card-id]").forEach(b=>b.addEventListener("click",()=>playerAction(b.dataset.cardId)));
+}
 function consumeActionCard(kind){const i=actionHand.indexOf(kind);if(i>=0){actionDiscard.push(actionHand[i]);actionHand[i]=null}}
 function renderBattleActions(){
   const root=$("skill-actions");if(!root)return;
@@ -2284,27 +2286,36 @@ function unlockedActionCards(){
   return !!group&&masteryLevel(state[group]||0)>=1&&hasMolecularMotif(c.motif);
  })
 }
-function normalizeActionDeck(deck){const unlocked=new Set(unlockedActionCards().map(c=>c.id));return (Array.isArray(deck)?deck:[]).filter(id=>unlocked.has(id)&&ACTION_CARDS.some(c=>c.id===id)).slice(0,5)}
+function normalizeActionDeck(deck){
+ const fixed=["strike","strike","guard","guard","charge","charge"],unlocked=new Set(unlockedActionCards().map(c=>c.id));
+ const extras=(Array.isArray(deck)?deck:[]).filter(id=>!fixed.includes(id)&&unlocked.has(id)&&ACTION_CARDS.some(c=>c.id===id));
+ const chosen=[];for(const id of extras){if(chosen.length>=2)break;if(chosen.filter(x=>x===id).length<(ACTION_CARDS.find(c=>c.id===id)?.maxCopies||1))chosen.push(id)}
+ return fixed.concat(chosen);
+}
 function renderActionDeckBuilder(){
  const root=$("action-deck-options");if(!root)return;
- const unlocked=unlockedActionCards();
- root.innerHTML=unlocked.map(card=>{const count=selectedActionDeck.filter(id=>id===card.id).length;return '<article class="deck-option"><div class="deck-option-main"><span class="deck-option-symbol">'+card.symbol+'</span><div><strong>'+card.name+'</strong><small>'+card.desc+'</small><em>'+card.unlock+'</em></div></div><div class="deck-option-controls"><button type="button" data-deck-remove="'+card.id+'" '+(!count?"disabled":"")+' aria-label="'+card.name+'を減らす">−</button><b>'+count+'</b><button type="button" data-deck-add="'+card.id+'" '+(selectedActionDeck.length>=5||count>=card.maxCopies?"disabled":"")+' aria-label="'+card.name+'を追加">＋</button></div></article>'}).join("");
- root.querySelectorAll("[data-deck-add]").forEach(b=>b.addEventListener("click",()=>{const card=ACTION_CARDS.find(c=>c.id===b.dataset.deckAdd),count=selectedActionDeck.filter(id=>id===b.dataset.deckAdd).length;if(card&&selectedActionDeck.length<5&&count<card.maxCopies){selectedActionDeck.push(card.id);renderActionDeckBuilder()}}));
- root.querySelectorAll("[data-deck-remove]").forEach(b=>b.addEventListener("click",()=>{const i=selectedActionDeck.indexOf(b.dataset.deckRemove);if(i>=0){selectedActionDeck.splice(i,1);renderActionDeckBuilder()}}));
- $("action-deck-count").textContent=selectedActionDeck.length+" / 5 枚";$("action-deck-start").disabled=selectedActionDeck.length!==5;
+ const unlocked=unlockedActionCards(),fixed=["strike","guard","charge"];
+ root.innerHTML=unlocked.map(card=>{
+  const count=selectedActionDeck.filter(id=>id===card.id).length,isFixed=fixed.includes(card.id),atSkillLimit=selectedActionDeck.length>=8||selectedActionDeck.filter(id=>!fixed.includes(id)).length>=2;
+  return '<article class="deck-option"><div class="deck-option-main"><span class="deck-option-symbol">'+card.symbol+'</span><div><strong>'+card.name+'</strong><small>'+card.desc+'</small><em>'+(isFixed?"固定カード · 2枚":card.unlock+(card.motif?" · 構造条件："+card.motif:""))+'</em></div></div><div class="deck-option-controls"><button type="button" data-deck-remove="'+card.id+'" '+(isFixed||!count?"disabled":"")+' aria-label="'+card.name+'を減らす">−</button><b>'+count+(isFixed?"/2":"")+'</b><button type="button" data-deck-add="'+card.id+'" '+(isFixed||atSkillLimit||count>=card.maxCopies?"disabled":"")+' aria-label="'+card.name+'を追加">＋</button></div></article>';
+ }).join("");
+ root.querySelectorAll("[data-deck-add]").forEach(b=>b.addEventListener("click",()=>{const card=ACTION_CARDS.find(c=>c.id===b.dataset.deckAdd),count=selectedActionDeck.filter(id=>id===b.dataset.deckAdd).length,skills=selectedActionDeck.filter(id=>!fixed.includes(id)).length;if(card&&selectedActionDeck.length<8&&skills<2&&count<card.maxCopies){selectedActionDeck.push(card.id);renderActionDeckBuilder()}}));
+ root.querySelectorAll("[data-deck-remove]").forEach(b=>b.addEventListener("click",()=>{const i=selectedActionDeck.indexOf(b.dataset.deckRemove);if(i>=6){selectedActionDeck.splice(i,1);renderActionDeckBuilder()}}));
+ $("action-deck-count").textContent=selectedActionDeck.length+" / 8 枚";
+ $("action-deck-start").disabled=selectedActionDeck.length<6||selectedActionDeck.length>8;
  $("action-deck-preview").textContent=selectedActionDeck.map(id=>ACTION_CARDS.find(c=>c.id===id)?.name||id).join(" ／ ")||"カードを選択してください";
 }
-function openActionDeckBuilder(){selectedGameMode=gameMode||"threeLayer";setGameMode(selectedGameMode);selectedActionDeck=normalizeActionDeck(researchData.actionDeck);if(selectedActionDeck.length!==5)selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder();$("action-deck-modal").hidden=false}
-function startRunWithActionDeck(){if(selectedActionDeck.length!==5)return;gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();researchData.actionDeck=selectedActionDeck.slice();saveResearchData();$("action-deck-modal").hidden=true;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives()}
+function openActionDeckBuilder(){selectedGameMode=gameMode||"threeLayer";setGameMode(selectedGameMode);selectedActionDeck=normalizeActionDeck(researchData.actionDeck);renderActionDeckBuilder();$("action-deck-modal").hidden=false}
+function startRunWithActionDeck(){if(selectedActionDeck.length<6||selectedActionDeck.length>8)return;gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();researchData.actionDeck=selectedActionDeck.slice();saveResearchData();$("action-deck-modal").hidden=true;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives()}
 function restart(){
  gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();
  enemyActing=false;actingEnemyId=null;actionDeck=[];actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;
  molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;openActionDeckBuilder();
 }
-["btn-attack","btn-guard","btn-charge"].forEach(id=>$(id).addEventListener("click",()=>playerAction($(id).dataset.cardId)));
+
 document.querySelectorAll("[data-game-mode]").forEach(b=>b.addEventListener("click",()=>setGameMode(b.dataset.gameMode)));
 $("action-deck-start").addEventListener("click",startRunWithActionDeck);
-$("btn-action-deck-reset").addEventListener("click",()=>{selectedActionDeck=["strike","guard","charge","analyze","catalyze"];renderActionDeckBuilder()});
+$("btn-action-deck-reset").addEventListener("click",()=>{selectedActionDeck=["strike","strike","guard","guard","charge","charge"];renderActionDeckBuilder()});
 $("btn-end-turn").addEventListener("click",endPlayerTurn);
 $("btn-layout").addEventListener("click",()=>{layoutMolecule(molecule);renderEditor();$("editor-log").textContent="分子骨格を再配置しました。結合関係・分子式は変わりません。"});
 $("btn-apply").addEventListener("click",applyEdit);
