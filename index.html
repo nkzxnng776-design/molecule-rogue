@@ -1405,7 +1405,7 @@ function loadResearchData(){
  try{const raw=localStorage.getItem(RESEARCH_STORAGE_KEY);if(!raw)return empty;const data=JSON.parse(raw);return {...empty,...data,discoveries:Array.isArray(data.discoveries)?data.discoveries:[],specimens:Array.isArray(data.specimens)?data.specimens:[],runs:Array.isArray(data.runs)?data.runs:[],themeCounts:data.themeCounts||{},mastery:{...empty.mastery,...(data.mastery||{})}}}catch(e){return empty}
 }
 function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.stringify(researchData))}catch(e){console.warn("Research archive could not be saved",e)}}
-function masteryForMode(){return gameMode==="endless"?researchData.mastery:runMastery}
+function masteryForMode(){const modal=$("action-deck-modal"),mode=modal&&!modal.hidden?selectedGameMode:gameMode;return mode==="endless"?researchData.mastery:runMastery}
 function masteryLevel(xp){return xp>=200?5:xp>=140?4:xp>=90?3:xp>=50?2:xp>=20?1:0}
 function refreshMasteryCardUnlocks(){
  const fixed=["strike","guard","charge"],skills=selectedActionDeck.filter(id=>!fixed.includes(id));
@@ -1442,6 +1442,7 @@ function setGameMode(mode){
  selectedGameMode=mode==="endless"?"endless":"threeLayer";
  document.querySelectorAll("[data-game-mode]").forEach(b=>b.classList.toggle("selected",b.dataset.gameMode===selectedGameMode));
  const note=$("mode-description");if(note)note.textContent=selectedGameMode==="endless"?"研究成果を恒久保存。ボスを倒すたびに次の区画へ進み、どこまで潜れるか挑戦する。":"全3層の踏破を目指す。マスタリーは挑戦ごとに初期化され、毎回ゼロから研究する。";
+ const modal=$("action-deck-modal");if(modal&&!modal.hidden){selectedActionDeck=normalizeActionDeck(selectedActionDeck);renderActionDeckBuilder()}
 }
 function researchSnapshot(m=molecule){
  const st=graphStats(m),skills=availableMolecularSkills();
