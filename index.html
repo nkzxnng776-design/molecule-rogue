@@ -1410,7 +1410,7 @@ function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.s
 function masteryForMode(){return gameMode==="endless"?researchData.mastery:runMastery}
 function masteryLevel(xp){return xp>=200?5:xp>=140?4:xp>=90?3:xp>=50?2:xp>=20?1:0}
 function awardMastery(motifId){
- const group=({benzene:"aromatic",phenol:"aromatic",biaryl:"aromatic",carbonyl:"carbonyl",aldehyde:"carbonyl",carboxyl:"carbonyl",ester:"carbonyl",lactone:"carbonyl",amide:"nitrogen",hbond:"nitrogen",thiol:"sulfur",disulfide:"sulfur",thioetherRing:"sulfur"})[motifId];
+ const group=masteryGroupForMotif(motifId);
  if(!group||runMasterySeen.has(motifId))return;
  runMasterySeen.add(motifId);const state=masteryForMode();state[group]=(state[group]||0)+10;
  if(gameMode==="endless")saveResearchData();
@@ -1665,7 +1665,7 @@ const rewardPool=[
 ];
 
 function canOfferReward(card){
- if(!card)return false;
+ if(!card||!transformationUnlockStatus(card.type).unlocked)return false;
  if(["carbon","oh","nh2","f","br","aldehyde","carboxyl","sh"].includes(card.type))return molecule.atoms.some(a=>isCarbonAvailable(a.id));
  if(card.type==="phenol"||card.type==="arylBr")return molecule.atoms.some(a=>a.el==="C"&&isAromaticAtom(a.id)&&isCarbonAvailable(a.id));
  if(card.type==="double")return molecule.bonds.some((b,i)=>isBondAvailable(i));
@@ -1996,6 +1996,8 @@ async function enemyTurn(){
 }
 function playerAction(kind){
  if(enemyActing||!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
+ const card=ACTION_CARDS.find(x=>x.id===kind);
+ if(card?.motif&&!hasMolecularMotif(card.motif)){ $("battle-log").textContent="構造条件不成立："+card.name+"には"+card.motif+"骨格が必要です。";return }
  const st=graphStats();
  if(kind==="attack"||kind==="strike"){const raw=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);const damage=damageEnemy(enemy,raw);finishPlayerAction(enemy.name+"へ通常攻撃！ "+damage+" ダメージ。",damage)}
  else if(kind==="guard"){guarding=true;guardFactor=.5;finishPlayerAction("防御態勢を取った。次の反撃を半減する。")}
@@ -2230,6 +2232,8 @@ function renderEditor(){
 }
 function applyEdit(){
   if(!canApply())return;
+  const unlock=transformationUnlockStatus(reward.type);
+  if(!unlock.unlocked){$("editor-log").textContent="研究条件未達成："+unlock.label+(unlock.also?" ＋ "+unlock.also:"");return}
   const ok=applySelectedRewardMutation();
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
@@ -2255,7 +2259,31 @@ function skipEdit(){
 }
 
 /* ---------- Reset and buttons ---------- */
-function unlockedActionCards(){const found=new Set((researchData.discoveries||[]).map(x=>x.id));return ACTION_CARDS.filter(c=>!c.motif||found.has(c.motif))}
+function masteryGroupForMotif(motifId){return ({benzene:"aromatic",phenol:"aromatic",biaryl:"aromatic",carbonyl:"carbonyl",aldehyde:"carbonyl",carboxyl:"carbonyl",ester:"carbonyl",lactone:"carbonyl",amide:"nitrogen",hbond:"nitrogen",thiol:"sulfur",disulfide:"sulfur",thioetherRing:"sulfur"})[motifId]||null}
+function hasMolecularMotif(motifId,m=molecule){return motifCatalog(m).some(x=>x.id===motifId&&x.found)}
+function masteryRequirementForTransform(type){
+ const requirements={
+  phenol:{group:"aromatic",level:1,label:"芳香族 Lv.1"},arylBr:{group:"aromatic",level:2,label:"芳香族 Lv.2"},
+  phenoxyCyclize:{group:"aromatic",level:3,label:"芳香族 Lv.3"},arylCouple:{group:"aromatic",level:4,label:"芳香族 Lv.4"},
+  aldehyde:{group:"carbonyl",level:1,label:"カルボニル Lv.1"},carboxyl:{group:"carbonyl",level:2,label:"カルボニル Lv.2"},
+  lactonize:{group:"carbonyl",level:3,label:"カルボニル Lv.3"},transesterify:{group:"carbonyl",level:4,label:"カルボニル Lv.4"},
+  amide:{group:"nitrogen",level:2,label:"含窒素 Lv.2",also:{group:"carbonyl",level:2,label:"カルボニル Lv.2"}},
+  sh:{group:"sulfur",level:1,label:"硫黄 Lv.1"},thioether:{group:"sulfur",level:2,label:"硫黄 Lv.2"},disulfide:{group:"sulfur",level:3,label:"硫黄 Lv.3"}
+ };
+ return requirements[type]||null;
+}
+function transformationUnlockStatus(type){
+ const req=masteryRequirementForTransform(type);if(!req)return {unlocked:true,label:""};
+ const state=masteryForMode(),ok=masteryLevel(state[req.group]||0)>=req.level&&(!req.also||masteryLevel(state[req.also.group]||0)>=req.also.level);
+ return {unlocked:ok,label:req.label,also:req.also?.label||""};
+}
+function unlockedActionCards(){
+ return ACTION_CARDS.filter(c=>{
+  if(!c.motif)return true;
+  const group=masteryGroupForMotif(c.motif),state=masteryForMode();
+  return !!group&&masteryLevel(state[group]||0)>=1&&hasMolecularMotif(c.motif);
+ })
+}
 function normalizeActionDeck(deck){const unlocked=new Set(unlockedActionCards().map(c=>c.id));return (Array.isArray(deck)?deck:[]).filter(id=>unlocked.has(id)&&ACTION_CARDS.some(c=>c.id===id)).slice(0,5)}
 function renderActionDeckBuilder(){
  const root=$("action-deck-options");if(!root)return;
