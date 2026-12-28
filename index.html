@@ -903,7 +903,7 @@ h1{font-family:Georgia,"Yu Mincho",serif;font-size:20px;letter-spacing:.16em;col
 const ELEMENT_VALENCE = {C:4,O:2,N:3,F:1,S:2,Br:1};
 let molecule, selectedAtom=null, selectedBond=null, selectedRingAtoms=[], reward=null;
 let roomsCleared=0, totalRoomsCleared=0, sector=1, playerHP=38, maxHP=38, currency=12, guarding=false, guardFactor=0.5;
-const STRUCTURE_TARGET=5;let MAX_SECTORS=3,TOTAL_FLOORS=STRUCTURE_TARGET*MAX_SECTORS;let gameMode="threeLayer",selectedGameMode="threeLayer",runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0},runMasterySeen=new Set();
+const STRUCTURE_TARGET=5;let MAX_SECTORS=3,TOTAL_FLOORS=STRUCTURE_TARGET*MAX_SECTORS;let gameMode="threeLayer",selectedGameMode="threeLayer",runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0},runMasterySeen=new Set(),runMasteryActionSeen=new Set();
 let structureChanges=0, coreAttackBonus=0, bonusMaxHP=0, dungeonNodes=[], mapPath=[], activeNode=null, editBeforeMolecule=null;
 const MAX_SKILL_SLOTS=2;let equippedSkillIds=[],buildObjectives=[],objectiveAttackBonus=0,objectiveMaxHpBonus=0,objectiveDefenseBonus=0;
 let runTheme=null,runFinalized=false,currentRunId=null,researchTab="codex",selectedResearchRecord=null;
@@ -920,10 +920,10 @@ const ACTION_CARDS=[
  {id:"charge",name:"エネルギー充填",symbol:"ϟ",desc:"EN +2",unlock:"初期解放",maxCopies:3},
  {id:"analyze",name:"反応解析",symbol:"⌬",desc:"次の攻撃 +50%・研究データ +1",unlock:"初期解放",maxCopies:2},
  {id:"catalyze",name:"触媒活性化",symbol:"✧",desc:"EN +1・次の分子スキル威力 +4",unlock:"初期解放",maxCopies:2},
- {id:"resonance",name:"芳香族共鳴波",symbol:"⌬",desc:"敵全体に中威力ダメージ",unlock:"芳香族研究",motif:"benzene",maxCopies:2},
- {id:"radicalTrap",name:"ラジカル捕捉",symbol:"⟡",desc:"対象の次の攻撃行動を封じる",unlock:"チオール研究",motif:"thiol",maxCopies:2},
- {id:"carbonylPoison",name:"求電子毒化",symbol:"☣",desc:"毒を付与し、攻撃力を低下",unlock:"カルボニル研究",motif:"carbonyl",maxCopies:2},
- {id:"disulfideCounter",name:"ジスルフィド架橋",symbol:"⛨",desc:"次の攻撃を軽減し、反撃",unlock:"ジスルフィド研究",motif:"disulfide",maxCopies:2}
+ {id:"resonance",name:"芳香族共鳴波",symbol:"⌬",desc:"敵全体に中威力ダメージ",unlock:"芳香族研究",motif:"benzene",requiredLevel:1,maxCopies:2},
+ {id:"radicalTrap",name:"ラジカル捕捉",symbol:"⟡",desc:"対象の次の攻撃行動を封じる",unlock:"チオール研究",motif:"thiol",requiredLevel:1,maxCopies:2},
+ {id:"carbonylPoison",name:"求電子毒化",symbol:"☣",desc:"毒を付与し、攻撃力を低下",unlock:"カルボニル研究",motif:"carbonyl",requiredLevel:1,maxCopies:2},
+ {id:"disulfideCounter",name:"ジスルフィド架橋",symbol:"⛨",desc:"次の攻撃を軽減し、反撃",unlock:"ジスルフィド研究",motif:"disulfide",requiredLevel:3,maxCopies:2}
 ];
 
 function startingMolecule(){
@@ -1407,11 +1407,27 @@ function loadResearchData(){
 function saveResearchData(){try{localStorage.setItem(RESEARCH_STORAGE_KEY,JSON.stringify(researchData))}catch(e){console.warn("Research archive could not be saved",e)}}
 function masteryForMode(){return gameMode==="endless"?researchData.mastery:runMastery}
 function masteryLevel(xp){return xp>=200?5:xp>=140?4:xp>=90?3:xp>=50?2:xp>=20?1:0}
+function refreshMasteryCardUnlocks(){
+ const fixed=["strike","guard","charge"],skills=selectedActionDeck.filter(id=>!fixed.includes(id));
+ unlockedActionCards().filter(c=>c.motif&&hasMolecularMotif(c.motif)).forEach(card=>{
+  if(skills.length<2&&!selectedActionDeck.includes(card.id)){selectedActionDeck.push(card.id);skills.push(card.id)}
+ });
+}
 function awardMastery(motifId){
  const group=masteryGroupForMotif(motifId);
  if(!group||runMasterySeen.has(motifId))return;
  runMasterySeen.add(motifId);const state=masteryForMode();state[group]=(state[group]||0)+10;
+ refreshMasteryCardUnlocks();
  if(gameMode==="endless")saveResearchData();
+}
+function awardMasteryAction(type){
+ if(runMasteryActionSeen.has(type))return;
+ const map={double:"aromatic",ring:"aromatic",phenol:"aromatic",arylBr:"aromatic",arylCouple:"aromatic",phenoxyCyclize:"aromatic",carbonyl:"carbonyl",aldehyde:"carbonyl",carboxyl:"carbonyl",lactonize:"carbonyl",transesterify:"carbonyl",amide:"nitrogen",nh2:"nitrogen",sh:"sulfur",thioether:"sulfur",disulfide:"sulfur"};
+ const group=map[type];if(!group)return;
+ const motifCheck={aromatic:hasMolecularMotif("benzene"),carbonyl:hasMolecularMotif("carbonyl")||hasMolecularMotif("carboxyl")||hasMolecularMotif("ester"),nitrogen:molecule.atoms.some(a=>a.el==="N"),sulfur:molecule.atoms.some(a=>a.el==="S")};
+ if(!motifCheck[group])return;
+ runMasteryActionSeen.add(type);const state=masteryForMode();state[group]=(state[group]||0)+10;
+ refreshMasteryCardUnlocks();if(gameMode==="endless")saveResearchData();
 }
 function masterySummary(){
  const state=masteryForMode(),names={aromatic:"芳香族",carbonyl:"カルボニル",sulfur:"硫黄",nitrogen:"含窒素"};
@@ -1999,7 +2015,7 @@ async function enemyTurn(){
 function playerAction(kind){
  if(enemyActing||!enemy||enemy.hp<=0||playerHP<=0||actionPoints<1)return;
  const card=ACTION_CARDS.find(x=>x.id===kind);
- if(card?.motif&&!hasMolecularMotif(card.motif)){ $("battle-log").textContent="構造条件不成立："+card.name+"には"+card.motif+"骨格が必要です。";return }
+ if(card?.motif&&!hasMolecularMotif(card.motif)){consumeActionCard(kind);const gained=Math.min(1,MAX_ENERGY-energy);energy+=gained;finishPlayerAction("構造条件不成立："+card.name+"は休眠。カードを再配向し、EN +"+gained+"。");updateBattleResources();return}
  const st=graphStats();
  if(kind==="attack"||kind==="strike"){const raw=2+st.attack+coreAttackBonus+objectiveAttackBonus+buildTraitState().attack+Math.floor(Math.random()*3);const damage=damageEnemy(enemy,raw);finishPlayerAction(enemy.name+"へ通常攻撃！ "+damage+" ダメージ。",damage)}
  else if(kind==="guard"){guarding=true;guardFactor=.5;finishPlayerAction("防御態勢を取った。次の反撃を半減する。")}
@@ -2240,7 +2256,7 @@ function applyEdit(){
   if(!ok){$("editor-log").textContent="構造検証で拒否されました。別の位置を選んでください。";return}
   if(!validateGraph(molecule)){$("editor-log").textContent="構造検証に失敗しました。";return}
   editApplied=true;selectedAtom=null;selectedBond=null;selectedRingAtoms=[];
-  updateBuildObjectives();syncSkillLoadout(true);recordMolecularDiscoveries("edit");
+  updateBuildObjectives();syncSkillLoadout(true);recordMolecularDiscoveries("edit");awardMasteryAction(reward.type);
   const st=graphStats();maxHP=st.hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=Math.min(maxHP,playerHP+3);
   $("editor-log").textContent=`変換成功：${reward.name}。分子式は ${molecularFormula()}。原子数 ${molecule.atoms.length}。`;
   $("btn-apply").hidden=true;$("btn-finish-edit").hidden=false;$("btn-skip-edit").hidden=true;
@@ -2269,7 +2285,7 @@ function masteryRequirementForTransform(type){
   phenoxyCyclize:{group:"aromatic",level:3,label:"芳香族 Lv.3"},arylCouple:{group:"aromatic",level:4,label:"芳香族 Lv.4"},
   aldehyde:{group:"carbonyl",level:1,label:"カルボニル Lv.1"},carboxyl:{group:"carbonyl",level:2,label:"カルボニル Lv.2"},
   lactonize:{group:"carbonyl",level:3,label:"カルボニル Lv.3"},transesterify:{group:"carbonyl",level:4,label:"カルボニル Lv.4"},
-  amide:{group:"nitrogen",level:2,label:"含窒素 Lv.2",also:{group:"carbonyl",level:2,label:"カルボニル Lv.2"}},
+  amide:{group:"nitrogen",level:1,label:"含窒素 Lv.1",also:{group:"carbonyl",level:2,label:"カルボニル Lv.2"}},
   sh:{group:"sulfur",level:1,label:"硫黄 Lv.1"},thioether:{group:"sulfur",level:2,label:"硫黄 Lv.2"},disulfide:{group:"sulfur",level:3,label:"硫黄 Lv.3"}
  };
  return requirements[type]||null;
@@ -2283,7 +2299,7 @@ function unlockedActionCards(){
  return ACTION_CARDS.filter(c=>{
   if(!c.motif)return true;
   const group=masteryGroupForMotif(c.motif),state=masteryForMode();
-  return !!group&&masteryLevel(state[group]||0)>=1&&hasMolecularMotif(c.motif);
+  return !!group&&masteryLevel(state[group]||0)>=(c.requiredLevel||1);
  })
 }
 function normalizeActionDeck(deck){
@@ -2306,9 +2322,9 @@ function renderActionDeckBuilder(){
  $("action-deck-preview").textContent=selectedActionDeck.map(id=>ACTION_CARDS.find(c=>c.id===id)?.name||id).join(" ／ ")||"カードを選択してください";
 }
 function openActionDeckBuilder(){selectedGameMode=gameMode||"threeLayer";setGameMode(selectedGameMode);selectedActionDeck=normalizeActionDeck(researchData.actionDeck);renderActionDeckBuilder();$("action-deck-modal").hidden=false}
-function startRunWithActionDeck(){if(selectedActionDeck.length<6||selectedActionDeck.length>8)return;gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();researchData.actionDeck=selectedActionDeck.slice();saveResearchData();$("action-deck-modal").hidden=true;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives()}
+function startRunWithActionDeck(){if(selectedActionDeck.length<6||selectedActionDeck.length>8)return;gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();runMasteryActionSeen=new Set();researchData.actionDeck=selectedActionDeck.slice();saveResearchData();$("action-deck-modal").hidden=true;generateDungeonMap();beginResearchRun();updateMap();showScreen("map");openBuildObjectives()}
 function restart(){
- gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();
+ gameMode=selectedGameMode;MAX_SECTORS=gameMode==="endless"?Infinity:3;TOTAL_FLOORS=gameMode==="endless"?Infinity:STRUCTURE_TARGET*MAX_SECTORS;runMastery={aromatic:0,carbonyl:0,sulfur:0,nitrogen:0};runMasterySeen=new Set();runMasteryActionSeen=new Set();
  enemyActing=false;actingEnemyId=null;actionDeck=[];actionHand=[];actionDiscard=[];nextSkillBonus=0;counterDamage=0;
  molecule=startingMolecule();enemies=[];enemy=null;focusedEnemyId=null;roomsCleared=0;totalRoomsCleared=0;sector=1;structureChanges=0;coreAttackBonus=0;bonusMaxHP=0;MAX_ENERGY=6;currency=12;equippedSkillIds=[];runFinalized=false;currentRunId="run-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);initializeBuildObjectives();maxHP=graphStats().hp+bonusMaxHP+objectiveMaxHpBonus;playerHP=maxHP;guarding=false;guardFactor=0.5;actionPoints=MAX_ACTION_POINTS;energy=3;battleTurn=1;reward=null;enemy=null;editBeforeMolecule=null;activeNode=null;openActionDeckBuilder();
 }
