@@ -1522,7 +1522,7 @@ function showScreen(name){
   const labels={map:"DUNGEON ROUTE",battle:"TURN BATTLE",shop:"FIELD SHOP",reward:"REWARD",editor:"MOLECULAR EDITOR",dead:"GAME OVER",win:"CLEAR"};
   $("phase-label").textContent=labels[name]||"";
   document.querySelectorAll(".adventure-steps [data-step]").forEach(el=>el.classList.toggle("active",el.dataset.step===name));
-  $("floor-label").textContent=`AREA ${String(sector).padStart(2,"0")}/${MAX_SECTORS} · ${String(Math.min(roomsCleared+1,STRUCTURE_TARGET)).padStart(2,"0")}/${String(STRUCTURE_TARGET).padStart(2,"0")}`;
+  $("floor-label").textContent=`AREA ${String(sector).padStart(2,"0")}/${gameMode==="endless"?"∞":MAX_SECTORS} · ${String(Math.min(roomsCleared+1,STRUCTURE_TARGET)).padStart(2,"0")}/${String(STRUCTURE_TARGET).padStart(2,"0")}`;
   updateHud();
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -1606,7 +1606,7 @@ function updateMap(){
   $("map-location-depth").innerHTML=`<i></i>未踏査区域 — 区画 ${sector}/${gameMode==="endless"?"∞":MAX_SECTORS}`;
   const danger=$("danger-level");if(danger)danger.textContent=["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ","BOSS"][Math.min(roomsCleared,5)];
   $("room-progress").textContent=`AREA ${sector}/${gameMode==="endless"?"∞":MAX_SECTORS} · STEP ${roomsCleared} / ${STRUCTURE_TARGET}`;
-  $("map-progress").textContent=`TOTAL STEP ${totalRoomsCleared}/${TOTAL_FLOORS} · STRUCTURE ${structureChanges} · CORE ATK +${coreAttackBonus} / HP +${bonusMaxHP} / EN +${MAX_ENERGY-6}`;
+  $("map-progress").textContent=`TOTAL STEP ${totalRoomsCleared}/${gameMode==="endless"?"∞":TOTAL_FLOORS} · STRUCTURE ${structureChanges} · CORE ATK +${coreAttackBonus} / HP +${bonusMaxHP} / EN +${MAX_ENERGY-6}`;
   const layers=$("expedition-layers");layers.innerHTML="";
   const previous=mapPath.length?mapPath[mapPath.length-1].col:null;
   for(let row=0;row<STRUCTURE_TARGET;row++){
